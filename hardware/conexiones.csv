@@ -1,0 +1,29 @@
+red,desde,hacia,ancho_pista_mm,nota
++5V,ESP32 DevKit pin 5V (VIN),MAX98357A VIN,5,corriente de pico del amplificador ~1-1.5 A
++5V,ESP32 DevKit pin 5V (VIN),microSD VCC,3,solo si el modulo SD tiene regulador a 3.3 V; si no usar +3V3
++3V3,ESP32 DevKit pin 3V3,INMP441 VDD,2.5,condensador 100 nF junto al microfono
++3V3,ESP32 DevKit pin 3V3,potenciometros (extremo alto),2.5,
+GND,ESP32 DevKit GND,todos los GND,plano,plano de tierra continuo en la cara inferior
+MIC_SCK,ESP32 GPIO32,INMP441 SCK,2.5,linea I2S corta y lejos de la salida del amplificador
+MIC_WS,ESP32 GPIO33,INMP441 WS,2.5,
+MIC_SD,ESP32 GPIO35,INMP441 SD,2.5,GPIO35 es solo entrada
+MIC_LR,GND,INMP441 L/R,2.5,a GND = canal izquierdo
+AMP_BCLK,ESP32 GPIO27,MAX98357A BCLK,2.5,
+AMP_LRC,ESP32 GPIO26,MAX98357A LRC,2.5,
+AMP_DIN,ESP32 GPIO13,MAX98357A DIN,2.5,
+AMP_GAIN,sin conectar,MAX98357A GAIN,-,flotante = 9 dB
+AMP_SD,sin conectar,MAX98357A SD,-,flotante = mezcla (L+R)/2
+SPK+,MAX98357A OUT+,parlante +,5,no conectar ninguna salida a GND
+SPK-,MAX98357A OUT-,parlante -,5,
+SD_SCK,ESP32 GPIO18,microSD SCK,2.5,
+SD_MISO,ESP32 GPIO19,microSD MISO,2.5,
+SD_MOSI,ESP32 GPIO23,microSD MOSI,2.5,
+SD_CS,ESP32 GPIO5,microSD CS,2.5,GPIO5 es pin de arranque: no forzarlo a GND
+POT_GRAVES,ESP32 GPIO34,potenciometro graves (cursor),2.5,ADC1
+POT_MEDIOS,ESP32 GPIO36,potenciometro medios (cursor),2.5,ADC1
+POT_AGUDOS,ESP32 GPIO39,potenciometro agudos (cursor),2.5,ADC1
+BTN_MODO,ESP32 GPIO4,pulsador a GND,2.5,pull-up interno
+BTN_ACCION,ESP32 GPIO14,pulsador a GND,2.5,pull-up interno
+BTN_SEL,ESP32 GPIO0,boton BOOT de la placa,-,ya esta en el DevKit
+OLED_SDA,ESP32 GPIO21,OLED SDA,2.5,opcional
+OLED_SCL,ESP32 GPIO22,OLED SCL,2.5,opcional

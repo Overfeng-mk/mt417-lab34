@@ -1,0 +1,12 @@
+% P8
+% Generado por p8_filtros.m el 2026-10-20 22:47 con MATLAB 25.2.0.2998904 (R2025b)
+Corte -3 dB con predistorsion (Hz): 4000
+Corte -3 dB sin predistorsion (Hz): 3391.22
+SNR float32 DF-I, DF-II, DF-IT, DF-IIT (dB): 92.8661      87.2498      87.3599      93.0668
+Pico del estado interno / pico de entrada: 1.90593      782.407      793.544      1.23968
+Orden 8 directa: |p| max float32: 1.19207
+Orden 8 en SOS: |p| max float32: 0.994457
+Radio polos low-shelf a 16 kHz y 44.1 kHz: 0.961436     0.985836
+Desviacion float32 a 16 kHz y 44.1 kHz (dB): 8.87987e-05    0.0001798
+Desviacion Q2.14 a 16 kHz y 44.1 kHz (dB): 0.0468795     0.718075
+Retardo de grupo FIR (muestras): 32
