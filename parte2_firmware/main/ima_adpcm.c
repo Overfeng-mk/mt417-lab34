@@ -54,18 +54,24 @@ void ima_codificar_bloque(ima_estado_t *st, const int16_t *x, int n, uint8_t *bl
     }
 }
 
-void ima_decodificar_bloque(const uint8_t *bloque, int16_t *y)
+int ima_decodificar_bloque_n(const uint8_t *bloque, int bytes, int16_t *y)
 {
     ima_estado_t st;
     st.pred = (int16_t)(bloque[0] | (bloque[1] << 8));
     st.indice = bloque[2] > 88 ? 88 : bloque[2];
     y[0] = st.pred;
-    for (int k = 0; k < 252; k++) {
+    for (int k = 0; k < bytes - 4; k++) {
         actualizar(&st, bloque[4 + k] & 0x0F);
         y[1 + 2 * k] = st.pred;
         actualizar(&st, bloque[4 + k] >> 4);
         y[2 + 2 * k] = st.pred;
     }
+    return 1 + 2 * (bytes - 4);
+}
+
+void ima_decodificar_bloque(const uint8_t *bloque, int16_t *y)
+{
+    ima_decodificar_bloque_n(bloque, IMA_BLOQUE_BYTES, y);
 }
 
 static uint8_t *u32(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; return p + 4; }

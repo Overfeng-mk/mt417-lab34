@@ -13,5 +13,7 @@ void audio_tx_fijar_fs(uint32_t fs);
 // canal: 0 izquierdo, 1 derecho (depende de como este conectado L/R)
 void audio_leer_bloque(float *x, int canal);
 
-// Envia n muestras float en [-1, 1) al amplificador (se duplican en ambos canales)
+// Envia n muestras float en [-1, 1) al amplificador (se duplican en ambos canales). n puede ser > TAM_BLOQUE
 void audio_escribir_bloque(const float *y, size_t n);
+// Veces que el DMA de salida se quedo sin datos desde el arranque
+uint32_t audio_subdesbordes(void);

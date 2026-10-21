@@ -31,4 +31,9 @@
 #define FS_GRABACION     32000      // Hz, decision del contrato del grupo
 #define TAM_BLOQUE       256        // muestras por bloque de procesamiento
 #define FC_DC_HZ         20.0f      // corte del paso-alto que quita la componente continua
-#define CAPTURA_MAX_S    15         // segundos maximos de captura en PSRAM
+#define CAPTURA_MAX_S    15         // segundos maximos de captura en PSRAM (sin PSRAM: lo que quepa en RAM interna)
+
+// microSD (P10, P11)
+#define SD_FREQ_KHZ        20000    // reloj SPI; bajar a 10000 si hay errores con cables largos
+#define SD_BUF_GRAB_BYTES  32768    // memoria circular de grabacion: 512 ms a 32 kHz; dimensionar con 'latencia' (P10a)
+#define SD_BUF_REPR_BYTES  16384    // memoria circular de reproduccion: 1 s de MP3 a 128 kbit/s, 186 ms de WAV a 44.1 kHz

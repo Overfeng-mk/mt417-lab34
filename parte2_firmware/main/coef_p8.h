@@ -21,5 +21,5 @@ static const float FIR_PB4K_16K[65] = {
 
 // Biquad pasa-bajo Butterworth de 2.o orden (butter). Convencion de esp-dsp: {b0, b1, b2, a1, a2}
 static const float BIQUAD_PB4K_16K[5] = {
-    0.292893231f, 0.585786462f, 0.292893231f, -3.33066907e-16f, 0.171572879f
+    0.292893231f, 0.585786462f, 0.292893231f, -1.66533454e-16f, 0.171572879f
 };

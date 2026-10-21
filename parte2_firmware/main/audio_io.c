@@ -4,6 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "driver/i2s_std.h"
 #include "esp_err.h"
+#include "esp_attr.h"
 
 static i2s_chan_handle_t rx_chan;
 static i2s_chan_handle_t tx_chan;
@@ -11,6 +12,15 @@ static int32_t raw_rx[TAM_BLOQUE * 2];      // estereo: L, R, L, R...
 static int16_t raw_tx[TAM_BLOQUE * 2];
 static float a_dc;                          // polo del paso-alto de primer orden
 static float x_ant = 0.0f, y_ant = 0.0f;
+static volatile uint32_t subdesbordes = 0;
+
+// El DMA de salida se quedo sin datos nuevos (subdesbordamiento del I2S, P11c)
+static bool IRAM_ATTR al_vaciarse_tx(i2s_chan_handle_t h, i2s_event_data_t *ev, void *ctx)
+{
+    (void)h; (void)ev; (void)ctx;
+    subdesbordes++;
+    return false;
+}
 
 void audio_io_init(uint32_t fs)
 {
@@ -53,6 +63,8 @@ void audio_io_init(uint32_t fs)
         },
     };
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(tx_chan, &tx_std));
+    i2s_event_callbacks_t cb = { .on_send_q_ovf = al_vaciarse_tx };
+    ESP_ERROR_CHECK(i2s_channel_register_event_callback(tx_chan, &cb, NULL));
     ESP_ERROR_CHECK(i2s_channel_enable(tx_chan));
 
     // Paso-alto y[n] = x[n] - x[n-1] + a y[n-1], con a = exp(-2 pi fc / fs)
@@ -92,14 +104,25 @@ void audio_leer_bloque(float *x, int canal)
 
 void audio_escribir_bloque(const float *y, size_t n)
 {
-    for (size_t k = 0; k < n; k++) {
-        float v = y[k];
-        if (v > 0.99997f) v = 0.99997f;
-        if (v < -1.0f) v = -1.0f;
-        int16_t s = (int16_t)lrintf(v * 32767.0f);
-        raw_tx[2 * k] = s;
-        raw_tx[2 * k + 1] = s;
+    // Por trozos de TAM_BLOQUE (el reproductor entrega tramas MP3 de 1152 muestras)
+    while (n > 0) {
+        size_t m = n > TAM_BLOQUE ? TAM_BLOQUE : n;
+        for (size_t k = 0; k < m; k++) {
+            float v = y[k];
+            if (v > 0.99997f) v = 0.99997f;
+            if (v < -1.0f) v = -1.0f;
+            int16_t s = (int16_t)lrintf(v * 32767.0f);
+            raw_tx[2 * k] = s;
+            raw_tx[2 * k + 1] = s;
+        }
+        size_t escritos = 0;
+        i2s_channel_write(tx_chan, raw_tx, m * 2 * sizeof(int16_t), &escritos, portMAX_DELAY);
+        y += m;
+        n -= m;
     }
-    size_t escritos = 0;
-    i2s_channel_write(tx_chan, raw_tx, n * 2 * sizeof(int16_t), &escritos, portMAX_DELAY);
+}
+
+uint32_t audio_subdesbordes(void)
+{
+    return subdesbordes;
 }

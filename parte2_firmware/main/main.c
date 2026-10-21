@@ -1,38 +1,43 @@
-// MT417 Lab 3-4, Parte II: firmware base y de medicion
-// Nucleo 0: E/S (I2S RX, interfaz, potenciometros). Nucleo 1: DSP (filtro, ecualizador y limitador).
-#include <string.h>
+// MT417 Lab 3-4, Parte II: firmware del sistema de audio (P7 a P13)
+// Nucleo 0: E/S (microfono, microSD, comandos, pulsadores, potenciometros).
+// Nucleo 1: DSP (decodificadores, filtro, ecualizador, limitador, wavelet) y salida al amplificador.
+//
+// Tarea      Nucleo  Prioridad  Comunicacion
+// i2s_rx     0       6          -> cola g_q_entrada (8 bloques de 256 float)
+// sd_io      0       4          <- memoria circular de grabacion (32 kB), -> memoria circular de reproduccion (16 kB)
+// ui         0       3          comandos del puerto serie; escribe pedidos en g_estado
+// botones    0       3          pulsadores; mismas acciones que los comandos
+// pots       0       2          potenciometros -> banco inactivo del ecualizador
+// dsp        1       5          <- cola o memoria circular de reproduccion, -> I2S1
 #include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "freertos/queue.h"
-#include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "esp_cpu.h"
+#include "esp_system.h"
 #include "config.h"
 #include "estado.h"
 #include "audio_io.h"
 #include "comandos.h"
 #include "dsp_cadena.h"
 #include "potenciometros.h"
+#include "sd_io.h"
+#include "interfaz.h"
+#include "tarea_dsp.h"
 
 static const char *TAG = "main";
 
-typedef struct {
-    float x[TAM_BLOQUE];
-} bloque_t;
-
 estado_t g_estado = {
-    .monitor = false,
+    .modo = MODO_TONO,
+    .modo_pedido = MODO_TONO,
     .tono_hz = 1000.0f,
     .tono_amp = 0.25f,
     .canal_mic = 0,
+    .mic_a_dsp = true,
     .fs_pedida = FS_GRABACION,
     .fs_rx = FS_GRABACION,
     .fs_tx = FS_GRABACION,
+    .ram_segundos = 5,
 };
-
-static QueueHandle_t q_entrada;
-dsp_cadena_t g_dsp;                 // cadena de la tarea DSP (la interfaz solo escribe sus bancos inactivos)
 
 // Nucleo 0: microfono -> cola de entrada
 static void task_i2s_rx(void *p)
@@ -52,77 +57,29 @@ static void task_i2s_rx(void *p)
         }
         g_estado.nivel_rms = sqrtf(suma / TAM_BLOQUE);
         g_estado.nivel_pico = pico;
-        if (xQueueSend(q_entrada, &b, 0) != pdTRUE) {
+        // Durante la reproduccion el DSP marca el ritmo con la salida y no lee el microfono
+        if (g_estado.mic_a_dsp && xQueueSend(g_q_entrada, &b, 0) != pdTRUE) {
             g_estado.bloques_perdidos++;
         }
     }
 }
 
-// Nucleo 1: procesamiento y salida al amplificador
-static void task_dsp(void *p)
-{
-    bloque_t b;
-    float y[TAM_BLOQUE];
-    float fase = 0.0f;
-    while (1) {
-        xQueueReceive(q_entrada, &b, portMAX_DELAY);
-        if (g_estado.fs_tx != g_estado.fs_pedida) {
-            uint32_t fs = g_estado.fs_pedida;
-            audio_tx_fijar_fs(fs);
-            dsp_fijar_fs(&g_dsp, fs);               // los coeficientes dependen de fs (P9b)
-            g_estado.fs_tx = fs;
-        }
-
-        if (g_estado.capturando) {
-            for (int n = 0; n < TAM_BLOQUE && g_estado.cap_idx < g_estado.cap_len; n++) {
-                float v = b.x[n] * 32767.0f;
-                if (v > 32767.0f) v = 32767.0f;
-                if (v < -32768.0f) v = -32768.0f;
-                g_estado.cap_buf[g_estado.cap_idx++] = (int16_t)lrintf(v);
-            }
-            if (g_estado.cap_idx >= g_estado.cap_len) g_estado.capturando = false;
-        }
-
-        if (g_estado.monitor) {
-            memcpy(y, b.x, sizeof(y));
-        } else {
-            float df = 2.0f * (float)M_PI * g_estado.tono_hz / g_estado.fs_tx;
-            for (int n = 0; n < TAM_BLOQUE; n++) {
-                y[n] = g_estado.tono_amp * sinf(fase);
-                fase += df;
-                if (fase > 2.0f * (float)M_PI) fase -= 2.0f * (float)M_PI;
-            }
-        }
-        uint32_t c0 = esp_cpu_get_cycle_count();
-        dsp_procesar(&g_dsp, y, TAM_BLOQUE);         // filtro seleccionado -> ecualizador -> limitador
-        g_estado.ciclos_dsp = esp_cpu_get_cycle_count() - c0;
-        audio_escribir_bloque(y, TAM_BLOQUE);
-    }
-}
-
 void app_main(void)
 {
-    // Memoria de captura: PSRAM si existe, si no un buffer pequeno en RAM interna
-    uint32_t max_muestras = CAPTURA_MAX_S * FS_GRABACION;
-    g_estado.cap_buf = heap_caps_malloc(max_muestras * sizeof(int16_t), MALLOC_CAP_SPIRAM);
-    if (g_estado.cap_buf == NULL) {
-        max_muestras = 2 * FS_GRABACION;
-        g_estado.cap_buf = heap_caps_malloc(max_muestras * sizeof(int16_t), MALLOC_CAP_8BIT);
-        ESP_LOGW(TAG, "Sin PSRAM: captura limitada a 2 s");
-    }
-    g_estado.cap_max = max_muestras;
-
+    uint32_t reinicios = ui_reinicios();
     dsp_init(&g_dsp, FS_GRABACION);
     pots_init();
     audio_io_init(FS_GRABACION);
-    q_entrada = xQueueCreate(8, sizeof(bloque_t));
+    tarea_dsp_iniciar();
+    bool sd = sd_iniciar();
 
     xTaskCreatePinnedToCore(task_i2s_rx, "i2s_rx", 4096, NULL, 6, NULL, 0);
-    xTaskCreatePinnedToCore(task_dsp, "dsp", 4096, NULL, 5, NULL, 1);
+    xTaskCreatePinnedToCore(tarea_dsp, "dsp", 6144, NULL, 5, NULL, 1);
+    xTaskCreatePinnedToCore(sd_tarea, "sd_io", 4096, NULL, 4, NULL, 0);
     xTaskCreatePinnedToCore(comandos_tarea, "ui", 6144, NULL, 3, NULL, 0);
+    xTaskCreatePinnedToCore(pulsadores_tarea, "botones", 4096, NULL, 3, NULL, 0);
     xTaskCreatePinnedToCore(pots_tarea, "pots", 3072, NULL, 2, NULL, 0);
-    // task_sd_io se agrega en el Problema 10
 
-    ESP_LOGI(TAG, "Listo: fs = %d Hz, captura maxima %lu muestras. Escribe 'ayuda'.",
-             FS_GRABACION, (unsigned long)max_muestras);
+    ESP_LOGI(TAG, "Listo: fs = %d Hz, microSD %s, reinicios %lu (motivo %d). Escribe 'ayuda'.",
+             FS_GRABACION, sd ? "montada" : "ausente", (unsigned long)reinicios, (int)esp_reset_reason());
 }

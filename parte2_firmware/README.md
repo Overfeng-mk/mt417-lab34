@@ -1,15 +1,29 @@
 # Firmware (ESP-IDF 5.x)
 
-Estado actual: firmware de medición más la cadena de procesamiento de P8 y P9.
-- Micrófono INMP441 a 32 kHz; tono o monitor (micrófono → parlante) por el MAX98357A.
-- Cadena DSP: filtro seleccionado → ecualizador de 3 bandas → limitador.
-- Potenciómetros en ADC1 y captura del micrófono por el puerto serie.
+Estado actual: firmware completo de P7 a P13 (compila con ESP-IDF 5.5; falta probarlo con el hardware).
+- Modos: `tono`, `monitor`, `grabar` (WAV PCM16 o IMA ADPCM en la microSD), `reproducir` (MP3, WAV, ADPCM),
+  `ram` (5 s en RAM → EQ → parlante) y `wavelet` (monitor a 16 kHz con umbralado DWT).
+- Toda señal pasa por la misma cadena: [wavelet] → filtro seleccionado → ecualizador de 3 bandas → limitador → I2S1.
+- Potenciómetros en ADC1, pulsadores, captura del micrófono por el puerto serie y mediciones (`bench`, `carga`, `eco`, `latencia`, `repr`).
 
-Tareas: `i2s_rx`, `ui` y `pots` en el núcleo 0; `dsp` en el núcleo 1, unidas por una cola de bloques de 256 muestras.
-Funciona con ESP32-WROOM-32 (sin PSRAM, la captura queda limitada a 2 s) y con WROVER.
+| Tarea | Núcleo | Prioridad | Comunicación |
+| --- | --- | --- | --- |
+| `i2s_rx` | 0 | 6 | → cola de 8 bloques de 256 muestras |
+| `sd_io` | 0 | 4 | ← memoria circular de grabación (32 kB), → memoria circular de reproducción (16 kB) |
+| `ui`, `botones` | 0 | 3 | escriben pedidos en `g_estado`; la tarea DSP los atiende al inicio de un bloque |
+| `pots` | 0 | 2 | → banco inactivo del ecualizador |
+| `dsp` | 1 | 5 | ← cola (modos con micrófono) o memoria circular (reproducción), → I2S1 |
 
-El ecualizador usa esp-dsp (`dsps_biquad_f32`). El gestor de componentes lo descarga solo en la primera compilación
-(`main/idf_component.yml`), así que esa vez hace falta internet.
+En los modos con micrófono el ritmo lo marca la entrada; al reproducir lo marca la salida (`i2s_channel_write` se
+bloquea cuando el DMA está lleno) y el micrófono deja de alimentar la cola.
+
+Funciona con ESP32-WROOM-32 (sin PSRAM: la captura usa la RAM interna libre y la grabación en RAM va en ADPCM) y con WROVER.
+
+Dependencias: esp-dsp (lo descarga el gestor de componentes la primera vez, `main/idf_component.yml`) y el
+decodificador MP3 Helix, que ya viene dentro del repositorio en `components/libhelix-mp3`.
+
+**Después de actualizar `sdkconfig.defaults`** (nombres largos en la microSD, estadísticas de FreeRTOS) hay que
+borrar el archivo `sdkconfig` de esta carpeta antes de compilar; si no, se siguen usando las opciones viejas.
 
 ## Compilar y cargar
 
@@ -39,6 +53,46 @@ El ecualizador usa esp-dsp (`dsps_biquad_f32`). El gestor de componentes lo desc
 | `adc` | Lectura cruda y en mV de los tres potenciómetros (P9e) |
 | `bench` | Ciclos por muestra de esp-dsp optimizado contra C genérico (P8e) |
 | `prueba biquad 16000` | Barrido digital por el filtro y envío de entrada y salida (usar `herramientas/esp32_prueba.m`) |
+| `modo monitor` | Cambia de modo: `tono`, `monitor`, `grabar`, `reproducir`, `ram`, `wavelet` |
+| `estado` | Modo, fs, ecualizador, filtro y archivo en uso |
+| `grabar wav 60` | Graba 60 s en la microSD (`grabar adpcm 60` en IMA ADPCM; sin segundos, hasta `parar`). Al cerrar imprime la latencia de escritura |
+| `parar` | Detiene la grabación, la reproducción o la RAM |
+| `ls` | Archivos `.wav` y `.mp3` de la raíz de la microSD, numerados |
+| `reproducir 2` | Reproduce el archivo 2 de `ls`; `sig` pasa al siguiente |
+| `repr` | Tiempo de decodificación y de procesamiento por trama, carga del núcleo 1 y subdesbordamientos (P11c) |
+| `latencia` | Histograma de latencia de escritura de la última grabación y tamaño de la memoria circular (P10a) |
+| `ram 5` | Graba 5 s en RAM (ADPCM) y los reproduce en bucle con filtro y EQ; imprime la memoria en int16, float y ADPCM (P10e) |
+| `dac 1000` | Tono por el DAC interno de 8 bits en GPIO25 (P11e); `dac 0` lo apaga |
+| `wavelet 1` | Etapa wavelet en el modo actual (en `modo wavelet` siempre está); retarda 1024 muestras |
+| `umbral suave` | Umbral de Donoho-Johnstone: `no`, `suave`, `duro` (P13d) |
+| `energias 1` | Imprime la energía por nivel de la DWT cada 0.5 s y las bandas a la fs actual (P13c) |
+| `eco` | Emite un pulso y mide la latencia parlante → micrófono (P12b) |
+| `carga 5` | CPU por tarea y por núcleo durante 5 s, pila libre mínima de cada tarea y memoria (P12c) |
+| `resistencia 30` | Prueba de 30 min alternando modos con un resumen por ciclo (P12d); repetir el comando la detiene |
+
+## Pulsadores (activos en bajo)
+
+| Pulsador | Toque corto | Sostenido (> 0.7 s) |
+| --- | --- | --- |
+| MODO (GPIO4) | Siguiente modo: monitor → grabar → reproducir → ram → wavelet → tono | EQ sí/no |
+| ACCIÓN (GPIO14) | Tono: 1 kHz sí/no · Monitor: medir latencia · Grabar: empezar/parar · Reproducir: play/stop · RAM: grabar 5 s · Wavelet: siguiente umbral | Filtro elegido sí/no |
+| SEL (GPIO0, BOOT) | Reproducir: siguiente archivo · Grabar: WAV ↔ ADPCM · otros: siguiente filtro | Potenciómetros sí/no |
+
+## Problemas 10 a 13 con el hardware
+
+1. microSD en FAT32 con canciones en la raíz: una MP3 a 128 kbit/s y otra a 320 kbit/s (44.1 kHz), una WAV a 16 kHz
+   para P13c y las grabaciones que se hagan. Nombres cortos ayudan, pero se aceptan largos.
+2. P10a: `grabar wav 60` → `latencia`. El peor caso debe ser menor que la duración de la memoria circular (512 ms).
+3. P10d: `bench` da los ciclos por muestra de ADPCM; las grabaciones `G000.WAV` y `A000.WAV` se copian a la PC y se
+   comparan con `matlab/p10_adpcm.m`.
+4. P10e: `ram 5`, luego mover los potenciómetros (`pots 1`) o usar `ganancias` mientras suena.
+5. P11c: `reproducir n` de cada canción completa y `repr` al terminar; `carga 5` mientras suena.
+6. P11d: reproducir una canción a 44.1 kHz y luego una grabación a 32 kHz: no debe oírse clic.
+7. P11e: `tono 1000 -6` por el MAX98357A y `dac 1000` por GPIO25, capturando con el micrófono a distancia fija
+   (`captura 5` en modo tono).
+8. P12b: `modo monitor` → `eco` (o el pulsador ACCIÓN).
+9. P13b: `bench` (ciclos por trama de Haar y db2 por lifting y convolución, y error de reconstrucción).
+10. P13c: `modo wavelet` no reproduce; para una canción: `reproducir n` de la WAV a 16 kHz con `wavelet 1` y `energias 1`.
 
 ## Prueba del Hito 1
 

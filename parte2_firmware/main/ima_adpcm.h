@@ -18,6 +18,8 @@ typedef struct {
 void ima_codificar_bloque(ima_estado_t *st, const int16_t *x, int n, uint8_t *bloque);
 // Decodifica un bloque completo: escribe 505 muestras en y
 void ima_decodificar_bloque(const uint8_t *bloque, int16_t *y);
+// Igual, para cualquier nBlockAlign (archivos de otros programas): devuelve 1 + 2 (bytes - 4) muestras
+int ima_decodificar_bloque_n(const uint8_t *bloque, int bytes, int16_t *y);
 
 // Cabeceras WAV. Al cerrar el archivo se vuelven a escribir con los tamanos finales (P10a).
 size_t wav_ima_cabecera(uint8_t *buf, uint32_t fs, uint32_t muestras, uint32_t bytes_datos);

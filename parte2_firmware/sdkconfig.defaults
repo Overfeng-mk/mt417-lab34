@@ -13,3 +13,12 @@ CONFIG_SPIRAM_IGNORE_NOTFOUND=y
 # Menos mensajes de arranque
 CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# microSD: nombres largos de archivo (las canciones copiadas desde la PC) con la memoria dinamica
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+
+# Estadisticas de FreeRTOS para el comando 'carga' (P12c)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y

@@ -2,6 +2,13 @@
 #include <math.h>
 #include <string.h>
 #include "coef_p8.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+
+// Protege el calculo en los bancos inactivos: lo hacen la tarea de potenciometros, la de comandos y la DSP (al cambiar fs)
+static SemaphoreHandle_t candado = NULL;
+static void tomar(void) { if (candado) xSemaphoreTake(candado, portMAX_DELAY); }
+static void soltar(void) { if (candado) xSemaphoreGive(candado); }
 
 const char *const FILTRO_NOMBRES[FILTRO_CANTIDAD] = {
     "ninguno", "pb_biquad", "pb_fir", "pa", "notch", "voz"
@@ -123,6 +130,7 @@ static void calcular_filtro(dsp_cadena_t *d, int banco, filtro_t tipo)
 
 void dsp_init(dsp_cadena_t *d, float fs)
 {
+    if (candado == NULL) candado = xSemaphoreCreateMutex();
     memset(d, 0, sizeof(*d));
     d->fs = fs;
     d->limitador = true;
@@ -137,19 +145,24 @@ void dsp_init(dsp_cadena_t *d, float fs)
 void dsp_fijar_fs(dsp_cadena_t *d, float fs)
 {
     // Se recalculan en los bancos inactivos y se conmutan en el siguiente bloque, igual que un cambio de ganancia
+    tomar();
     d->fs = fs;
     float g[3];
     memcpy(g, d->g_db, sizeof(g));
     int e = d->eq_activo ^ 1, f = d->fil_activo ^ 1;
+    // Si habia un cambio sin conmutar, el banco inactivo ya trae el tipo de filtro nuevo
+    filtro_t tipo = d->fil_pendiente ? d->fil[f].tipo : d->fil[d->fil_activo].tipo;
     calcular_eq(d, e, g);
-    calcular_filtro(d, f, d->fil[d->fil_activo].tipo);
+    calcular_filtro(d, f, tipo);
     d->eq_pendiente = true;
     d->fil_pendiente = true;
+    soltar();
 }
 
 bool dsp_fijar_eq(dsp_cadena_t *d, float g_graves, float g_medios, float g_agudos)
 {
-    if (d->eq_pendiente) return false;
+    tomar();
+    if (d->eq_pendiente) { soltar(); return false; }
     float g[3] = {g_graves, g_medios, g_agudos};
     for (int k = 0; k < 3; k++) {
         if (g[k] > EQ_MAX_DB) g[k] = EQ_MAX_DB;
@@ -157,14 +170,18 @@ bool dsp_fijar_eq(dsp_cadena_t *d, float g_graves, float g_medios, float g_agudo
     }
     calcular_eq(d, d->eq_activo ^ 1, g);
     d->eq_pendiente = true;                 // el DSP conmuta al inicio del siguiente bloque
+    soltar();
     return true;
 }
 
 bool dsp_fijar_filtro(dsp_cadena_t *d, filtro_t tipo)
 {
-    if (d->fil_pendiente || tipo >= FILTRO_CANTIDAD) return false;
+    if (tipo >= FILTRO_CANTIDAD) return false;
+    tomar();
+    if (d->fil_pendiente) { soltar(); return false; }
     calcular_filtro(d, d->fil_activo ^ 1, tipo);
     d->fil_pendiente = true;
+    soltar();
     return true;
 }
 
