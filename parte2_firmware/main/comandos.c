@@ -463,11 +463,14 @@ void comandos_tarea(void *p)
                    g_estado.energias_db[3], g_estado.energias_db[4], g_estado.energias_db[5]);
         }
         if (uart_read_bytes(UART_CONSOLA, &c, 1, pdMS_TO_TICKS(50)) == 1) {
-            if (c == '\r') continue;
-            if (c == '\n') {
+            // Enter puede llegar como CR (monitor de VS Code en Windows), LF (MATLAB) o CR LF
+            if (c == '\r' || c == '\n') {
+                if (len == 0) continue;
                 linea[len] = 0;
                 procesar(linea);
                 len = 0;
+            } else if (c == 8 || c == 127) {           // retroceso
+                if (len > 0) len--;
             } else if (len < (int)sizeof(linea) - 1) {
                 linea[len++] = (char)c;
             }

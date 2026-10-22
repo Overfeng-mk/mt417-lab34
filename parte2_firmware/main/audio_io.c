@@ -22,6 +22,17 @@ static bool IRAM_ATTR al_vaciarse_tx(i2s_chan_handle_t h, i2s_event_data_t *ev, 
     return false;
 }
 
+// Reloj de la salida al MAX98357A desde la APLL. Con el PLL de 160 MHz, MCLK = 256 fs sale de un
+// divisor fraccional (160 MHz / 8.192 MHz = 19.53 a 32 kHz): el jitter se oia como raspado en los
+// tonos de 4 y 8 kHz (prueba_modulos, tecla 'a'). La APLL da la MCLK exacta. Hay una sola APLL:
+// la usa solo la salida, que es la que cambia de fs al reproducir; el microfono sigue con el PLL.
+static i2s_std_clk_config_t reloj_tx(uint32_t fs)
+{
+    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(fs);
+    clk.clk_src = I2S_CLK_SRC_APLL;
+    return clk;
+}
+
 void audio_io_init(uint32_t fs)
 {
     // Microfono INMP441: 24 bits justificados a la izquierda en ranuras de 32 bits
@@ -51,7 +62,7 @@ void audio_io_init(uint32_t fs)
     tx_cfg.auto_clear = true;               // silencio si no llegan datos a tiempo
     ESP_ERROR_CHECK(i2s_new_channel(&tx_cfg, &tx_chan, NULL));
     i2s_std_config_t tx_std = {
-        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(fs),
+        .clk_cfg = reloj_tx(fs),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
             .mclk = I2S_GPIO_UNUSED,
@@ -82,7 +93,7 @@ void audio_rx_fijar_fs(uint32_t fs)
 
 void audio_tx_fijar_fs(uint32_t fs)
 {
-    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(fs);
+    i2s_std_clk_config_t clk = reloj_tx(fs);
     ESP_ERROR_CHECK(i2s_channel_disable(tx_chan));
     ESP_ERROR_CHECK(i2s_channel_reconfig_std_clock(tx_chan, &clk));
     ESP_ERROR_CHECK(i2s_channel_enable(tx_chan));
