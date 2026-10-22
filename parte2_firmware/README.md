@@ -54,6 +54,7 @@ el sistema arranca igual. Si la imagen sale corrida, la pantalla es un SH1106: p
 | `pots 1` | Las ganancias salen de los potenciómetros (solo con los potenciómetros conectados) |
 | `filtro pb_biquad` | Filtro antes del ecualizador: `ninguno`, `pb_biquad`, `pb_fir`, `pa`, `notch`, `voz` |
 | `limitador 0` | Quita el limitador de salida (por defecto está activo) |
+| `volumen 12` | Ganancia de salida en dB antes del limitador (−40 a +30; 0 por defecto). En Monitorear la voz llega a unos −30 dBFS: 12 a 18 dB la hacen audible |
 | `adc` | Lectura cruda y en mV de los tres potenciómetros (P9e) |
 | `bench` | Ciclos por muestra de esp-dsp optimizado contra C genérico (P8e) |
 | `prueba biquad 16000` | Barrido digital por el filtro y envío de entrada y salida (usar `herramientas/esp32_prueba.m`) |
@@ -62,6 +63,7 @@ el sistema arranca igual. Si la imagen sale corrida, la pantalla es un SH1106: p
 | `grabar wav 60` | Graba 60 s en la microSD (`grabar adpcm 60` en IMA ADPCM; sin segundos, hasta `parar`). Al cerrar imprime la latencia de escritura |
 | `parar` | Detiene la grabación, la reproducción o la RAM |
 | `ls` | Archivos `.wav` y `.mp3` de la raíz de la microSD, numerados |
+| `borrar <n>` / `borrar grabaciones` | Borra el archivo `n` de `ls`, o todas las grabaciones `G###.WAV` y `A###.WAV` (no toca las canciones) |
 | `reproducir 2` | Reproduce el archivo 2 de `ls`; `sig` pasa al siguiente |
 | `repr` | Tiempo de decodificación y de procesamiento por trama, carga del núcleo 1 y subdesbordamientos (P11c) |
 | `latencia` | Histograma de latencia de escritura de la última grabación y tamaño de la memoria circular (P10a) |

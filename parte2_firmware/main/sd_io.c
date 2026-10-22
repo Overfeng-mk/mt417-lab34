@@ -1,4 +1,6 @@
 #include "sd_io.h"
+#include <ctype.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <string.h>
 #include <dirent.h>
@@ -58,7 +60,17 @@ bool sd_iniciar(void)
         .max_files = 3,
         .allocation_unit_size = 16 * 1024,
     };
-    esp_err_t e = esp_vfs_fat_sdspi_mount(SD_RAIZ, &host, &dev, &mc, &tarjeta);
+    // Tras inicializar a 400 kHz, el driver sube a max_freq_khz y vuelve a leer el registro SCR: si llega
+    // con error de CRC (0x109) es integridad de senal (cables Dupont y protoboard). Se reintenta mas lento.
+    static const int frecs[] = {SD_FREQ_KHZ, 10000, 5000, 2000};
+    esp_err_t e = ESP_FAIL;
+    for (int k = 0; k < 4 && e != ESP_OK; k++) {
+        if (k > 0 && frecs[k] >= SD_FREQ_KHZ) continue;
+        host.max_freq_khz = frecs[k];
+        e = esp_vfs_fat_sdspi_mount(SD_RAIZ, &host, &dev, &mc, &tarjeta);
+        if (e != ESP_OK) ESP_LOGW(TAG, "microSD a %d kHz: %s", frecs[k], esp_err_to_name(e));
+        else if (k > 0) ESP_LOGW(TAG, "microSD montada a %d kHz (a mas velocidad falla: acortar los cables)", frecs[k]);
+    }
     if (e != ESP_OK) {
         ESP_LOGW(TAG, "No se pudo montar la microSD (%s)", esp_err_to_name(e));
         tarjeta = NULL;
@@ -102,6 +114,28 @@ int sd_listar(void)
 }
 
 const char *sd_archivo(int i) { return (i >= 0 && i < n_lista) ? lista[i] : NULL; }
+
+// Grabacion del propio sistema: G000.WAV (PCM) o A000.WAV (ADPCM)
+static bool es_grabacion(const char *n)
+{
+    return strlen(n) == 8 && (n[0] == 'G' || n[0] == 'A') && isdigit((unsigned char)n[1]) &&
+           isdigit((unsigned char)n[2]) && isdigit((unsigned char)n[3]) && strcasecmp(n + 4, ".WAV") == 0;
+}
+
+int sd_borrar(int i, bool grabaciones)
+{
+    if (!tarjeta || modo != SD_LIBRE) return -1;
+    char ruta[300];
+    int n = 0;
+    sd_listar();
+    for (int k = 0; k < n_lista; k++) {
+        if (grabaciones ? !es_grabacion(lista[k]) : k != i) continue;
+        snprintf(ruta, sizeof(ruta), SD_RAIZ "/%s", lista[k]);
+        if (unlink(ruta) == 0) { printf("Borrado %s\n", lista[k]); n++; }
+    }
+    sd_listar();
+    return n;
+}
 
 // ---------------------------------------------------------------- grabacion
 bool sd_grabar_iniciar(bool adpcm, uint32_t fs, char *nombre, size_t tam_nombre)

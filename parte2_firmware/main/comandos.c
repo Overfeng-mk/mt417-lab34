@@ -12,6 +12,7 @@
 //   pots <0|1>                     ganancias desde los potenciometros
 //   filtro <nombre>                ninguno | pb_biquad | pb_fir | pa | notch | voz
 //   limitador <0|1>                limitador suave a la salida
+//   volumen <dB>                   ganancia de salida antes del limitador (-40 a +30 dB; 0 por defecto)
 //   adc                            lectura cruda y calibrada de los tres potenciometros (P9e)
 //   bench                          ciclos de esp-dsp optimizado contra C generico, ADPCM y DWT (P8e, P10d, P13b)
 //   prueba <obj> [fs] [g m a]      obj = biquad | fir | eq: pasa un barrido (o ruido para eq) y envia entrada y salida
@@ -23,6 +24,7 @@
 //   ls                             archivos .wav y .mp3 de la microSD
 //   reproducir [n]                 reproduce el archivo n de 'ls' (P11)
 //   sig                            siguiente archivo
+//   borrar <n|grabaciones>         borra el archivo n de 'ls' o todas las G###.WAV / A###.WAV (no toca MP3)
 //   latencia                       latencia de escritura en la microSD de la ultima grabacion (P10a)
 //   repr                           estadisticas de la reproduccion (P11c)
 //   ram [s]                        graba s segundos (5) en RAM en ADPCM y los reproduce en bucle con EQ (P10e)
@@ -290,10 +292,10 @@ static void procesar(char *linea)
 
     if (strcmp(cmd, "ayuda") == 0) {
         printf("Comandos: tono <Hz> [dBFS] | monitor <0|1> | canal <0|1> | nivel | captura <s> | fs <Hz> | info\n"
-               "          eq <0|1> | ganancias <g> <m> <a> | pots <0|1> | filtro <nombre> | limitador <0|1>\n"
+               "          eq <0|1> | ganancias <g> <m> <a> | pots <0|1> | filtro <nombre> | limitador <0|1> | volumen <dB>\n"
                "          adc | bench | prueba <biquad|fir|eq> [fs] [g m a]\n"
                "          modo <nombre> | estado | grabar <wav|adpcm> [s] | parar | ls | reproducir [n] | sig\n"
-               "          latencia | repr | ram [s] | dac <Hz> | wavelet <0|1> | umbral <no|suave|duro>\n"
+               "          borrar <n|grabaciones> | latencia | repr | ram [s] | dac <Hz> | wavelet <0|1> | umbral <no|suave|duro>\n"
                "          energias <0|1> | eco | carga [s] | resistencia [min]\n"
                "Modos: tono monitor grabar reproducir ram wavelet. Filtros: ninguno pb_biquad pb_fir pa notch voz\n");
     } else if (strcmp(cmd, "tono") == 0 && a[0]) {
@@ -366,6 +368,12 @@ static void procesar(char *linea)
         if (t < 0) { printf("Filtro desconocido\n"); return; }
         while (!dsp_fijar_filtro(&g_dsp, (filtro_t)t)) vTaskDelay(1);
         printf("OK filtro %s\n", FILTRO_NOMBRES[t]);
+    } else if (strcmp(cmd, "volumen") == 0 && a[0]) {
+        float db = atof(a[0]);
+        if (db > 30.0f) db = 30.0f;
+        if (db < -40.0f) db = -40.0f;
+        g_dsp.volumen = powf(10.0f, db / 20.0f);
+        printf("OK volumen %.1f dB\n", db);
     } else if (strcmp(cmd, "limitador") == 0 && a[0]) {
         g_dsp.limitador = atoi(a[0]) != 0;
         printf("OK limitador %d\n", g_dsp.limitador);
@@ -398,6 +406,12 @@ static void procesar(char *linea)
         int n = sd_listar();
         for (int k = 0; k < n; k++) printf("%2d %s\n", k, sd_archivo(k));
         printf("%d archivo(s)\n", n);
+    } else if (strcmp(cmd, "borrar") == 0 && a[0]) {
+        if (!sd_montada()) { printf("No hay microSD montada\n"); return; }
+        bool todas = strcmp(a[0], "grabaciones") == 0;
+        int n = sd_borrar(todas ? -1 : atoi(a[0]), todas);
+        if (n < 0) printf("La microSD esta ocupada: 'parar' primero\n");
+        else printf("%d archivo(s) borrado(s); 'ls' para ver la lista\n", n);
     } else if (strcmp(cmd, "reproducir") == 0) {
         ui_reproducir(a[0] ? atoi(a[0]) : g_estado.repr_indice);
     } else if (strcmp(cmd, "sig") == 0) {

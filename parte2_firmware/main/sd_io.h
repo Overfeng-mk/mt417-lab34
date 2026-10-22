@@ -15,6 +15,7 @@ bool sd_iniciar(void);                  // monta la tarjeta y crea las memorias 
 bool sd_montada(void);
 int sd_listar(void);                    // actualiza la lista de .wav y .mp3; devuelve cuantos hay
 const char *sd_archivo(int i);          // nombre del archivo i de la lista (o NULL)
+int sd_borrar(int i, bool grabaciones); // borra el archivo i, o todas las grabaciones G###/A###; -1 si ocupada
 
 // Grabacion
 bool sd_grabar_iniciar(bool adpcm, uint32_t fs, char *nombre, size_t tam_nombre);

@@ -58,6 +58,7 @@ typedef struct {
     float fir_delay[FIR_N];
     // Limitador de seguridad
     volatile bool limitador;
+    volatile float volumen;       // ganancia de salida antes del limitador (lineal; 1 = 0 dB)
     uint32_t recortes;            // muestras que entraron a la zona del limitador
 } dsp_cadena_t;
 

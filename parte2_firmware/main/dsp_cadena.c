@@ -134,6 +134,7 @@ void dsp_init(dsp_cadena_t *d, float fs)
     memset(d, 0, sizeof(*d));
     d->fs = fs;
     d->limitador = true;
+    d->volumen = 1.0f;
     // El FIR de esp-dsp multiplica coeffs[0] por la muestra mas antigua: se guarda h invertido
     for (int k = 0; k < FIR_N; k++) d->fir_coef[k] = FIR_PB4K_16K[FIR_N - 1 - k];
     dsps_fir_init_f32(&d->fir, d->fir_coef, d->fir_delay, FIR_N);
@@ -229,6 +230,13 @@ void dsp_procesar(dsp_cadena_t *d, float *x, int n)
         float pre = d->pre[d->eq_activo];
         for (int k = 0; k < n; k++) x[k] *= pre;
         for (int s = 0; s < 3; s++) dsps_biquad_f32(x, x, n, b->coef[s], b->w[s]);
+    }
+
+    // Volumen de salida: la voz llega del microfono a unos -30 dBFS y el ecualizador preatenua el
+    // refuerzo maximo (P9c), de modo que en Monitorear hace falta ganancia; el limitador evita el recorte.
+    float v = d->volumen;
+    if (v != 1.0f) {
+        for (int k = 0; k < n; k++) x[k] *= v;
     }
 
     if (d->limitador) {
