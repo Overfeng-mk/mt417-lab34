@@ -31,3 +31,4 @@ size_t sd_fuente_leer(void *ctx, uint8_t *buf, size_t n);   // fuente para lecto
 
 void sd_tarea(void *p);
 void sd_imprimir_estadisticas(void);
+const char *sd_nombre_grabacion(void);   // archivo de la grabacion en curso o de la ultima

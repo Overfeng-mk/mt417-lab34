@@ -22,10 +22,18 @@
 #define PIN_POT_MEDIOS   36
 #define PIN_POT_AGUDOS   39
 
-// Pulsadores (modo, accion, seleccion)
+// Pulsadores de panel a GND (modo, accion, seleccion). La DevKit de 30 pines no saca el GPIO0 (BOOT),
+// por eso SEL va al GPIO16 (RX2), libre porque el ESP32-WROOM-32 no tiene PSRAM
 #define PIN_BTN_MODO     4
 #define PIN_BTN_ACCION   14
-#define PIN_BTN_SEL      0
+#define PIN_BTN_SEL      16
+
+// Pantalla OLED de 0.96" (128 x 64, I2C). La mayoria usa el SSD1306; si la imagen sale corrida 2 puntos o
+// con basura en el borde derecho es un SH1106: poner OLED_SH1106 en 1
+#define PIN_OLED_SDA     21
+#define PIN_OLED_SCL     22
+#define OLED_DIRECCION   0x3C
+#define OLED_SH1106      0
 
 // Audio
 #define FS_GRABACION     32000      // Hz, decision del contrato del grupo

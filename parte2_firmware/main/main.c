@@ -8,6 +8,7 @@
 // ui         0       3          comandos del puerto serie; escribe pedidos en g_estado
 // botones    0       3          pulsadores; mismas acciones que los comandos
 // pots       0       2          potenciometros -> banco inactivo del ecualizador
+// oled       0       1          lee g_estado y dibuja la pantalla cada 200 ms (I2C)
 // dsp        1       5          <- cola o memoria circular de reproduccion, -> I2S1
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -23,6 +24,7 @@
 #include "sd_io.h"
 #include "interfaz.h"
 #include "tarea_dsp.h"
+#include "pantalla.h"
 
 static const char *TAG = "main";
 
@@ -72,6 +74,7 @@ void app_main(void)
     audio_io_init(FS_GRABACION);
     tarea_dsp_iniciar();
     bool sd = sd_iniciar();
+    bool oled = pantalla_iniciar();
 
     xTaskCreatePinnedToCore(task_i2s_rx, "i2s_rx", 4096, NULL, 6, NULL, 0);
     xTaskCreatePinnedToCore(tarea_dsp, "dsp", 6144, NULL, 5, NULL, 1);
@@ -79,7 +82,8 @@ void app_main(void)
     xTaskCreatePinnedToCore(comandos_tarea, "ui", 6144, NULL, 3, NULL, 0);
     xTaskCreatePinnedToCore(pulsadores_tarea, "botones", 4096, NULL, 3, NULL, 0);
     xTaskCreatePinnedToCore(pots_tarea, "pots", 3072, NULL, 2, NULL, 0);
+    if (oled) xTaskCreatePinnedToCore(pantalla_tarea, "oled", 3072, NULL, 1, NULL, 0);
 
-    ESP_LOGI(TAG, "Listo: fs = %d Hz, microSD %s, reinicios %lu (motivo %d). Escribe 'ayuda'.",
-             FS_GRABACION, sd ? "montada" : "ausente", (unsigned long)reinicios, (int)esp_reset_reason());
+    ESP_LOGI(TAG, "Listo: fs = %d Hz, microSD %s, pantalla %s, reinicios %lu (motivo %d). Escribe 'ayuda'.",
+             FS_GRABACION, sd ? "montada" : "ausente", oled ? "si" : "no", (unsigned long)reinicios, (int)esp_reset_reason());
 }

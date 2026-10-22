@@ -22,8 +22,12 @@ Funciona con ESP32-WROOM-32 (sin PSRAM: la captura usa la RAM interna libre y la
 Dependencias: esp-dsp (lo descarga el gestor de componentes la primera vez, `main/idf_component.yml`) y el
 decodificador MP3 Helix, que ya viene dentro del repositorio en `components/libhelix-mp3`.
 
-**Después de actualizar `sdkconfig.defaults`** (nombres largos en la microSD, estadísticas de FreeRTOS) hay que
+**Después de actualizar `sdkconfig.defaults`** (nombres largos en la microSD, estadísticas de FreeRTOS, sin PSRAM) hay que
 borrar el archivo `sdkconfig` de esta carpeta antes de compilar; si no, se siguen usando las opciones viejas.
+
+Pantalla OLED de 0.96" por I2C (SDA 21, SCL 22, dirección 0x3C): muestra el modo, la fs, el ecualizador, el filtro y
+una línea propia de cada modo (nivel, archivo, tiempo de grabación, barras de energía de la DWT). Si no está conectada,
+el sistema arranca igual. Si la imagen sale corrida, la pantalla es un SH1106: poner `OLED_SH1106` en 1 en `config.h`.
 
 ## Compilar y cargar
 
@@ -70,13 +74,13 @@ borrar el archivo `sdkconfig` de esta carpeta antes de compilar; si no, se sigue
 | `carga 5` | CPU por tarea y por núcleo durante 5 s, pila libre mínima de cada tarea y memoria (P12c) |
 | `resistencia 30` | Prueba de 30 min alternando modos con un resumen por ciclo (P12d); repetir el comando la detiene |
 
-## Pulsadores (activos en bajo)
+## Pulsadores (de panel, a GND)
 
 | Pulsador | Toque corto | Sostenido (> 0.7 s) |
 | --- | --- | --- |
 | MODO (GPIO4) | Siguiente modo: monitor → grabar → reproducir → ram → wavelet → tono | EQ sí/no |
 | ACCIÓN (GPIO14) | Tono: 1 kHz sí/no · Monitor: medir latencia · Grabar: empezar/parar · Reproducir: play/stop · RAM: grabar 5 s · Wavelet: siguiente umbral | Filtro elegido sí/no |
-| SEL (GPIO0, BOOT) | Reproducir: siguiente archivo · Grabar: WAV ↔ ADPCM · otros: siguiente filtro | Potenciómetros sí/no |
+| SEL (GPIO16, RX2) | Reproducir: siguiente archivo · Grabar: WAV ↔ ADPCM · otros: siguiente filtro | Potenciómetros sí/no |
 
 ## Problemas 10 a 13 con el hardware
 

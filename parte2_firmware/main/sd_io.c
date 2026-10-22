@@ -25,6 +25,7 @@ static StreamBufferHandle_t sb_grab, sb_repr;
 static volatile sd_modo_t modo = SD_LIBRE;
 static volatile bool parar_repr = false, fin_archivo = false;
 static grabador_t grab;
+static char nombre_grab[16] = "";
 static FILE *f_repr = NULL;
 static char lista[SD_MAX_ARCHIVOS][64];
 static int n_lista = 0;
@@ -120,7 +121,8 @@ bool sd_grabar_iniciar(bool adpcm, uint32_t fs, char *nombre, size_t tam_nombre)
     xStreamBufferReset(sb_grab);
     perdidos_grab = 0;
     grab_abrir(&grab, f, fs, adpcm, reloj_us);
-    if (nombre) snprintf(nombre, tam_nombre, "%s", ruta + strlen(SD_RAIZ) + 1);
+    strlcpy(nombre_grab, ruta + strlen(SD_RAIZ) + 1, sizeof(nombre_grab));   // "G000.WAV": 8 caracteres
+    if (nombre) snprintf(nombre, tam_nombre, "%s", nombre_grab);
     modo = SD_GRABANDO;
     return true;
 }
@@ -233,6 +235,8 @@ void sd_tarea(void *p)
         }
     }
 }
+
+const char *sd_nombre_grabacion(void) { return nombre_grab; }
 
 void sd_imprimir_estadisticas(void)
 {
