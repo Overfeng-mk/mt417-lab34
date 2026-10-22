@@ -3,11 +3,13 @@
 *.mex*
 slprj/
 
-# ESP-IDF
-parte2_firmware/build/
-parte2_firmware/sdkconfig
-parte2_firmware/sdkconfig.old
-parte2_firmware/managed_components/
+# ESP-IDF (firmware principal y prueba_modulos)
+parte2_firmware/**/build/
+parte2_firmware/**/sdkconfig
+parte2_firmware/**/sdkconfig.old
+parte2_firmware/**/managed_components/
+parte2_firmware/**/dependencies.lock
+parte2_firmware/**/.vscode/
 
 # LaTeX
 informe/**/*.aux
@@ -19,4 +21,3 @@ informe/**/*.synctex.gz
 # Sistema
 .DS_Store
 Thumbs.db
-parte2_firmware/.vscode/
