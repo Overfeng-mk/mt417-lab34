@@ -13,8 +13,10 @@
 #define EQ_MAX_DB     12.0f
 #define FIR_N         65          // orden 64 (P8d)
 // Agudos cuando 8 kHz no cabe (fs = 16 kHz del modo wavelet, donde w0 = pi y el high-shelf degenera, P9b).
-// 0: la seccion de agudos queda en 0 dB (pasa todo). 1: se baja a 0.4 fs (6.4 kHz). Pendiente de acordar en el grupo.
-#define EQ_AGUDOS_DESPLAZAR  0
+// 0: la seccion de agudos queda en 0 dB (pasa todo). 1: se baja a 0.4 fs (6.4 kHz a 16 kHz).
+// DECISIONES 4, opcion B: a 16 kHz (modo wavelet) el high-shelf de 8 kHz cae en Nyquist y
+// degenera en H = 1; se desplaza a 0.4 fs para que la perilla de agudos siga actuando (la guia lo permite, P9).
+#define EQ_AGUDOS_DESPLAZAR  1
 
 typedef enum { RBJ_PB, RBJ_PA, RBJ_PASABANDA, RBJ_NOTCH, RBJ_PEAKING, RBJ_LOWSHELF, RBJ_HIGHSHELF } rbj_tipo_t;
 
