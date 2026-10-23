@@ -200,6 +200,12 @@ bool sd_reproducir_iniciar(const char *nombre)
     fin_archivo = false;
     esperas_repr = 0;
     modo = SD_REPRODUCIENDO;
+    // Precarga: se espera a que la tarea de la SD llene media memoria circular (8 kB, unos 0.5 s de MP3 a
+    // 128 kbit/s) antes de que arranque el decodificador. Sin esto, las primeras tramas esperaban a la tarjeta
+    // hasta 52 ms, mas que los 34.8 ms del DMA de salida a 44.1 kHz, y el I2S se quedaba sin datos al inicio.
+    for (int t = 0; t < 50 && !fin_archivo && xStreamBufferBytesAvailable(sb_repr) < SD_BUF_REPR_BYTES / 2; t++) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
     return true;
 }
 
@@ -210,13 +216,19 @@ bool sd_reproduciendo(void) { return modo == SD_REPRODUCIENDO; }
 size_t sd_fuente_leer(void *ctx, uint8_t *buf, size_t n)
 {
     (void)ctx;
+    bool espero = false;
     while (1) {
-        size_t r = xStreamBufferReceive(sb_repr, buf, n, pdMS_TO_TICKS(50));
+        // Fin del archivo: se responde de inmediato. Antes se esperaba el tiempo limite completo (50 ms) en la
+        // ultima lectura, el DMA de salida (34.8 ms a 44.1 kHz) se vaciaba y aparecian 4 subdesbordes al final.
+        if (fin_archivo && xStreamBufferIsEmpty(sb_repr)) return 0;
+        size_t r = xStreamBufferReceive(sb_repr, buf, n, pdMS_TO_TICKS(5));
         if (r > 0) return r;
         if (parar_repr || modo != SD_REPRODUCIENDO) return 0;
         if (g_estado.repr_parar) return 0;           // la interfaz pidio detener mientras se esperaba a la tarjeta
-        if (fin_archivo && xStreamBufferIsEmpty(sb_repr)) return 0;
-        esperas_repr++;                            // la tarjeta no alcanzo a llenar la memoria circular
+        if (!fin_archivo && !espero) {
+            esperas_repr++;                        // la tarjeta no alcanzo a llenar la memoria circular
+            espero = true;
+        }
     }
 }
 
