@@ -9,9 +9,9 @@ addpath(aqui, fullfile(repo, 'parte1_mp3', 'util'), fullfile(fileparts(aqui), 'h
 r = rutas();
 dirMed = fullfile(repo, 'datos', 'mediciones');
 
-% Ciclos por muestra del comando "bench" (reemplazar con los valores medidos)
-ciclos = [NaN NaN;      % biquad: ae32, ansi
-          NaN NaN];     % FIR 65: ae32, ansi
+% Ciclos por muestra del comando "bench" (medidos el 22/10/2026, datos/mediciones/bench.txt)
+ciclos = [ 17.0   44.0;      % biquad: ae32, ansi
+          290.4 1421.5];     % FIR 65: ae32, ansi
 
 fs = 16000;
 hFir = fir1(64, 4000/(fs/2), hamming(65));
@@ -28,10 +28,16 @@ for k = 1:2
         m = load(archivo); hayDatos = true;
         [H, fe] = tfestimate(m.x, m.y, hann(2048), 1024, 2048, m.fs);
         plot(fe, 20*log10(abs(H)), '--', 'LineWidth', 1);
-        idx = fe > 50 & fe < 0.4*fs;
-        Ht = reshape(freqz(casos{k,2}, casos{k,3}, fe(idx), fs), [], 1);
-        fprintf('%s: diferencia maxima medido - MATLAB hasta %.0f Hz: %.3f dB\n', casos{k,4}, 0.4*fs, ...
-            max(abs(20*log10(abs(H(idx))) - 20*log10(abs(Ht)))));
+        % Comparacion en frecuencia solo donde |H| > -40 dB: en los ceros del FIR (-85 dB) la estimacion con
+        % tfestimate queda limitada por la fuga espectral y la diferencia en dB no significa nada.
+        Ht = reshape(freqz(casos{k,2}, casos{k,3}, fe, fs), [], 1);
+        idx = fe > 50 & fe < 0.4*fs & 20*log10(abs(Ht)) > -40;
+        fprintf('%s: diferencia maxima medido - MATLAB donde |H| > -40 dB (hasta %.0f Hz): %.3f dB\n', ...
+            casos{k,4}, 0.4*fs, max(abs(20*log10(abs(H(idx))) - 20*log10(abs(Ht(idx))))));
+        % Comparacion exacta en el tiempo: la misma entrada filtrada en MATLAB
+        yM = filter(casos{k,2}, casos{k,3}, m.x);
+        fprintf('%s: error en el tiempo ESP32 - MATLAB: %.1f dB respecto a la salida\n', casos{k,4}, ...
+            20*log10(rms(m.y - yM) / rms(yM)));
         legend('MATLAB', 'ESP32 (barrido)', 'Location', 'southwest');
     else
         legend('MATLAB (falta la medicion del ESP32)', 'Location', 'southwest');

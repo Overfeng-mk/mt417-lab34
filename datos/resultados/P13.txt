@@ -1,5 +1,5 @@
 % P13
-% Generado por p13_wavelet.m el 2026-10-20 22:47 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p13_wavelet.m el 2026-10-22 22:07 con MATLAB 25.2.0.2998904 (R2025b)
 Bandas d1..d5 a 16 kHz, limite inferior (Hz): 4000         2000         1000          500          250
 Multiplicaciones por muestra Haar lifting / convolucion: 2.90625        3.875
 Multiplicaciones por muestra db2 lifting / convolucion: 4.84375         7.75

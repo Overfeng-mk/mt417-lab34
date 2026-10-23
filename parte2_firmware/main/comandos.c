@@ -131,7 +131,7 @@ static uint32_t ciclos(void (*f)(void))
 
 static float bq_coef[5], bq_w[2];
 static fir_f32_t bfir;
-static float bfir_coef[FIR_N], bfir_delay[FIR_N];
+static float bfir_coef[FIR_N], bfir_delay[FIR_N + 4];   // esp-dsp usa N + 4
 static dsp_cadena_t bcad;
 
 static void f_bq_ae32(void) { dsps_biquad_f32_ae32(bx, by, NB, bq_coef, bq_w); }
@@ -239,10 +239,8 @@ static void bench(void)
 }
 
 // ---------------------------------------------------------------- barrido o ruido a traves de la cadena (P8e, P9d)
-static void prueba(const char *obj, float fs, float g1, float g2, float g3)
+static void prueba_preparar(const char *obj, float fs, float g1, float g2, float g3)
 {
-    const int n = 32768;
-    if (!reservar_banco()) return;
     dsp_init(&bcad, fs);
     bcad.limitador = false;
     if (strcmp(obj, "biquad") == 0) {
@@ -253,6 +251,13 @@ static void prueba(const char *obj, float fs, float g1, float g2, float g3)
         bcad.eq_on = true;
         dsp_fijar_eq(&bcad, g1, g2, g3);
     }
+}
+
+static void prueba(const char *obj, float fs, float g1, float g2, float g3)
+{
+    const int n = 32768;
+    if (!reservar_banco()) return;
+    prueba_preparar(obj, fs, g1, g2, g3);
     char cab[48];
     int len = snprintf(cab, sizeof(cab), "PRUEBA %d %d\n", n, (int)fs);
     fflush(stdout);

@@ -55,7 +55,7 @@ typedef struct {
     volatile bool fil_pendiente;
     fir_f32_t fir;
     float fir_coef[FIR_N];
-    float fir_delay[FIR_N];
+    float fir_delay[FIR_N + 4];   // dsps_fir_init_f32 pone en cero N + 4 posiciones (ver su documentacion)
     // Limitador de seguridad
     volatile bool limitador;
     volatile float volumen;       // ganancia de salida antes del limitador (lineal; 1 = 0 dB)
