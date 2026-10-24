@@ -2,6 +2,10 @@
 import sys
 from collections import defaultdict
 from perfboard import COLS, FILAS, COMPONENTES, CABLES, BUS_GND, TAPA, CABLES_ARRIBA
+try:
+    from perfboard import ZONAS
+except ImportError:
+    ZONAS = []
 
 P = 14          # pixeles por paso de 2.54 mm en el SVG
 M = 30          # margen
@@ -18,7 +22,7 @@ RED_PIN = {
     ("U2", "LRC"): "AMP_LRC", ("U2", "BCLK"): "AMP_BCLK", ("U2", "DIN"): "AMP_DIN", ("U2", "GND"): "GND",
     ("U2", "Vin"): "+5V",
     ("TB1", "+5V"): "+5V", ("TB1", "GND"): "GND",
-    ("J9", "+5V"): "+5V", ("J9", "GND"): "GND", ("J9", "AUD"): "DAC_R",
+    ("J9", "PWR+"): "+5V", ("J9", "PWR-"): "GND", ("J9", "L"): "DAC_R", ("J9", "G"): "GND",
     ("J3", "3V3"): "+3V3", ("J3", "GND"): "GND", ("J3", "SCK"): "MIC_SCK", ("J3", "WS"): "MIC_WS",
     ("J3", "SD"): "MIC_SD", ("J3", "L/R"): "GND",
     ("J4", "3V3"): "+3V3", ("J4", "GND"): "GND", ("J4", "GRA"): "POT_GRAVES", ("J4", "MED"): "POT_MEDIOS",
@@ -166,7 +170,9 @@ def svg_placa(espejo):
             else:
                 cls = {"electrolitico": "cap", "ceramico": "cer", "resistencia": "res", "bornera": "born"}.get(tipo, "comp")
                 s.append(f'<rect x="{x0 - pad}" y="{y0 - pad}" width="{x1 - x0 + 2 * pad}" height="{y1 - y0 + 2 * pad}" rx="4" class="{cls}"/>')
-                if tipo == "header":
+                if tipo == "header" and x1 == x0:
+                    s.append(f'<text x="{x0}" y="{y0 - pad - 6}" class="ref">{ref}</text>')
+                elif tipo == "header":
                     s.append(f'<text x="{x0 - pad - 4}" y="{y0 + 4}" class="ref der">{ref}</text>')
                 elif tipo in ("modulo", "bornera"):
                     s.append(f'<text x="{(x0 + x1) / 2}" y="{y1 + pad + 13}" class="ref">{ref}</text>')
@@ -179,13 +185,26 @@ def svg_placa(espejo):
             for c, f, e in pines:
                 x, y = xy(c, f)
                 s.append(f'<circle cx="{x}" cy="{y}" r="4.2" class="pin"/>')
-                if e and tipo in ("header", "modulo", "esp32", "bornera"):
+                vertical = tipo == "header" and len({p[0] for p in pines}) == 1
+                if e and tipo == "electrolitico":
+                    horiz = len({p[1] for p in pines}) == 1
+                    tx, ty = (x, y - 12) if horiz else (x - 15, y + 4.5)
+                    s.append(f'<text x="{tx}" y="{ty}" class="pol {"pos" if e == "+" else "neg"}">'
+                             f'{"+" if e == "+" else "−"}</text>')
+                elif e and vertical:
+                    s.append(f'<text x="{x + 9}" y="{y + 3.5}" class="etq izq">{e}</text>')
+                elif e and tipo in ("header", "modulo", "esp32", "bornera"):
                     dy = -12 if (tipo == "esp32" and f == 5) or tipo in ("modulo", "bornera", "header") else 15
                     s.append(f'<text x="{x}" y="{y + dy}" class="etq" transform="rotate(-60 {x} {y + dy})">{e}</text>')
         x0, y = xy(BUS_GND[1], BUS_GND[0])
         x1, _ = xy(BUS_GND[2], BUS_GND[0])
         s.append(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" class="bus-arriba"/>')
-        s.append(f'<text x="{(x0 + x1) / 2}" y="{y + 16}" class="nota">bus de GND (por debajo, fila 31)</text>')
+        for texto, c0, f0, c1, f1 in ZONAS:
+            xa, ya = xy(c0, f0)
+            xb, yb = xy(c1, f1)
+            s.append(f'<rect x="{xa - 6}" y="{ya - 6}" width="{xb - xa + 12}" height="{yb - ya + 12}" rx="5" class="zona"/>')
+            s.append(f'<text x="{(xa + xb) / 2}" y="{(ya + yb) / 2 + 4}" class="nota">{texto}</text>')
+        s.append(f'<text x="{(x0 + x1) / 2}" y="{y + 16}" class="nota">bus de GND (por debajo, fila {BUS_GND[0]})</text>')
     else:
         x0, y = xy(BUS_GND[1], BUS_GND[0], True)
         x1, _ = xy(BUS_GND[2], BUS_GND[0], True)
@@ -243,9 +262,26 @@ def tabla_md():
     return "\n".join(lineas)
 
 
+def escribir_md(ruta):
+    fila_bus, c0, c1 = BUS_GND
+    l = [f"# Perfboard de 12 × 18 cm ({FILAS} × {COLS} agujeros)", "",
+         "Generado por `generador/gen_perfboard.py` desde `generador/perfboard.py`, que además verifica que cada red quede",
+         "unida y sin cortos. Los diagramas (cara de componentes y vista por debajo) están en `montaje.html`.", "",
+         f"Columnas 1 a {COLS} de izquierda a derecha y filas 1 a {FILAS} de arriba abajo, mirando la cara de componentes con",
+         f"el USB-C de la ESP32 a la izquierda. Bus de tierra: alambre desnudo por debajo en la fila {fila_bus}, columnas {c0} a {c1}.",
+         "", "## Componentes", "", "| Ref. | Componente | Agujeros (col,fila) |", "| --- | --- | --- |"]
+    for ref, (desc, tipo, pines) in COMPONENTES.items():
+        l.append(f"| {ref} | {desc} | " + " ".join(f"{c},{f}" + (f"={e}" if e else "") for c, f, e in pines) + " |")
+    l += ["", "## Uniones por debajo", "", tabla_md(), "", "## Cables a la tapa", "", "| Conector | Va a | Cómo |", "| --- | --- | --- |"]
+    l += [f"| {j} | {d} | {n} |" for j, d, n in TAPA]
+    open(ruta, "w").write("\n".join(l) + "\n")
+
+
 if __name__ == "__main__":
     err = verificar()
     if err:
         print("\n".join(err))
         sys.exit(1)
     print("Distribucion verificada:", len(COMPONENTES), "componentes,", len(CABLES), "uniones")
+    import os
+    escribir_md(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "perfboard.md"))

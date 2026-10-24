@@ -1,8 +1,9 @@
 # Esquemático en EasyEDA y montaje
 
-El montaje final es en **perfboard de 9 × 15 cm** con los módulos enchufados y cableado punto a punto por debajo,
-dentro de un gabinete impreso en 3D. La distribución, la lista de cables y el gabinete están en `perfboard.md`,
-`montaje.html` y `gabinete/` (STL para la Bambu P2S). Esta guía queda para el esquemático, que el informe pide igual.
+El montaje final es en **perfboard de 12 × 18 cm** (46 × 64 agujeros, doble cara) con los módulos enchufados y
+cableado punto a punto por debajo, dentro del gabinete que diseña Erick. La distribución y la lista de cables están en
+`perfboard.md` y `montaje.html` (sección «Datos para el gabinete» con las medidas). Los STL de `gabinete/` eran para una
+placa de 9 × 15 cm y quedaron obsoletos. Esta guía queda para el esquemático, que el informe pide igual.
 
 Las redes están en `conexiones.csv`. Todos los módulos van enchufados en tiras de espadines hembra
 de 2.54 mm; la PCB lleva solo conectores, potenciómetros, condensadores y borneras. Los pulsadores son

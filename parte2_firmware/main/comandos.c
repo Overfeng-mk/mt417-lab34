@@ -13,6 +13,7 @@
 //   filtro <nombre>                ninguno | pb_biquad | pb_fir | pa | notch | voz
 //   limitador <0|1>                limitador suave a la salida
 //   volumen <dB>                   ganancia de salida antes del limitador (-40 a +30 dB; 0 por defecto)
+//   fuerza <0..3>                  corriente de las salidas BCLK, LRC y DIN (prueba de clics por rebote en los cables)
 //   adc                            lectura cruda y calibrada de los tres potenciometros (P9e)
 //   bench                          ciclos de esp-dsp optimizado contra C generico, ADPCM y DWT (P8e, P10d, P13b)
 //   prueba <obj> [fs] [g m a]      obj = biquad | fir | eq: pasa un barrido (o ruido para eq) y envia entrada y salida
@@ -43,6 +44,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/uart.h"
+#include "driver/gpio.h"
 #include "esp_heap_caps.h"
 #include "esp_cpu.h"
 #include "config.h"
@@ -379,6 +381,14 @@ static void procesar(char *linea)
         if (db < -40.0f) db = -40.0f;
         g_dsp.volumen = powf(10.0f, db / 20.0f);
         printf("OK volumen %.1f dB\n", db);
+    } else if (strcmp(cmd, "fuerza") == 0 && a[0]) {
+        // Corriente de salida de BCLK, LRC y DIN (0 = ~5 mA ... 3 = ~40 mA; por defecto 2). Con cables largos en la
+        // perfboard, flancos mas lentos (0 o 1) reducen el rebote en las lineas I2S que puede producir clics.
+        int n = atoi(a[0]);
+        if (n < 0 || n > 3) { printf("Uso: fuerza <0..3>\n"); return; }
+        const int pines[3] = {PIN_AMP_BCLK, PIN_AMP_LRC, PIN_AMP_DIN};
+        for (int k = 0; k < 3; k++) gpio_set_drive_capability(pines[k], (gpio_drive_cap_t)n);
+        printf("OK fuerza %d en BCLK, LRC y DIN\n", n);
     } else if (strcmp(cmd, "limitador") == 0 && a[0]) {
         g_dsp.limitador = atoi(a[0]) != 0;
         printf("OK limitador %d\n", g_dsp.limitador);
