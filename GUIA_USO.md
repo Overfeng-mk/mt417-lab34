@@ -83,17 +83,17 @@ Los nombres de los archivos siguen `CONTRATO.md`: `datos/mediciones/<problema>_<
 
 | Problema | Qué hacer | Qué guardar |
 | --- | --- | --- |
-| P7c | Ver `hardware/procedimiento_P7.md` (tonos de 100 Hz a 8 kHz a 30 cm) | `P7c_tono_<f>.wav` y `P7c_niveles.csv` |
-| P7d | En silencio: `esp32_capturas("COM4", 48000, 8, 1.3, "P7d_silencio_48k")` | `P7d_silencio_48k_*.wav` |
+| P7c | Ver `hardware/procedimiento_P7.md` (tonos de 100 Hz a 8 kHz a 30 cm). Análisis: `p7c_respuesta.m` | `P7c_tono_<f>.wav` y `P7c_niveles.csv` |
+| P7d | En silencio: `esp32_capturas("COM4", 48000, 8, 1.3, "P7d_silencio_48k")`. Análisis: `p7d_ruido.m` | `P7d_silencio_48k_*.wav` |
 | P10 | `grabar wav 20` hablando y luego `grabar adpcm 20` con lo mismo; pasar `G###.WAV` y `A###.WAV` a `datos/grabaciones/` y correr `parte2_firmware/matlab/p10_adpcm.m` | Los WAV |
 | P11c | `reproducir n` de `L2_128.MP3` completa; mientras suena, `carga 5`; al terminar, `repr`. Repetir con `L2_320.MP3` | `P11c_repr.txt` |
 | P11d | Reproducir una canción (44.1 kHz) y luego una grabación (32 kHz): no debe oírse un clic al cambiar | Anotarlo en `P11d_notas.txt` |
-| P11e | (1) Parlante en el MAX: `esp32_captura("COM4", 1, "P11e_max", "tono 1000 -6")`. (2) Apagado, pasar los 2 cables del parlante a **Lout** del PAM8403 (nunca las dos salidas a la vez), perilla del PAM baja: `esp32_captura("COM4", 1, "P11e_dac", ["tono 0", "dac 1000"])`. Misma distancia en las dos. Al terminar, devolver el parlante al MAX | `P11e_max.wav`, `P11e_dac.wav` |
+| P11e | (1) Parlante en el MAX: `esp32_captura("COM4", 1, "P11e_max", "tono 1000 -6")`. (2) Apagado, pasar los 2 cables del parlante a **Lout** del PAM8403 (nunca las dos salidas a la vez), perilla del PAM baja: `esp32_captura("COM4", 1, "P11e_dac", ["tono 0", "dac 1000"])`. Misma distancia en las dos. Al terminar, devolver el parlante al MAX. Análisis: `p11e_dac.m` | `P11e_max.wav`, `P11e_dac.wav` |
 | P12b | `modo monitor` y luego `eco` 4 veces (o ACC en modo monitor) | `P12b_eco.txt` |
 | P12c | En cada modo (monitor, grabar, reproducir, ram, wavelet): `carga 5` | `P12c_carga.txt` |
 | P12d | `resistencia 30` y dejar 30 min sin tocar | `P12d_resistencia.txt` (el resumen de cada ciclo) |
 
-Subir todo al repositorio (`git add -A`, `git commit -m "..."`, `git push`). Manuel corre el análisis en MATLAB.
+Subir todo al repositorio (`git add -A`, `git commit -m "..."`, `git push`). El análisis se corre en MATLAB con `parte2_firmware/matlab/main_parte2.m` (o cada script por separado): deja las figuras en `informe/figuras/` y los números en `datos/resultados/`.
 
 ## 9. Problemas conocidos
 
