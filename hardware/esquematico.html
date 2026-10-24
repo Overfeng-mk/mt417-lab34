@@ -1,0 +1,437 @@
+<title>Esquemático MT417 Lab 3-4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: hoja de dibujo técnico. Cabecera con cajetín, leyenda de grupos de red,
+   bloques del esquemático en rejilla (conexión por etiqueta de red), luego tablas. */
+:root {
+  --paper: #f5f6f2;
+  --sheet: #fbfbf8;
+  --ink: #1f2a2b;
+  --muted: #5c6866;
+  --rule: #d5d9d2;
+  --grid: #e8ebe4;
+  --box: #fffef9;
+  --g-mic: #1d67a8;
+  --g-amp: #7445b8;
+  --g-sd: #0d7f70;
+  --g-adc: #a96a08;
+  --g-ui: #55652a;
+  --g-5v: #b83224;
+  --g-33: #c8640f;
+  --g-nc: #8a938f;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111718; --sheet: #161d1f; --ink: #dde6e4; --muted: #95a3a0;
+    --rule: #2c3739; --grid: #1c2527; --box: #1a2224;
+    --g-mic: #74b4ee; --g-amp: #b796ef; --g-sd: #4fcdb8; --g-adc: #efb455;
+    --g-ui: #aac36d; --g-5v: #ff7d6e; --g-33: #ffaa5e; --g-nc: #6f7b78;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111718; --sheet: #161d1f; --ink: #dde6e4; --muted: #95a3a0;
+  --rule: #2c3739; --grid: #1c2527; --box: #1a2224;
+  --g-mic: #74b4ee; --g-amp: #b796ef; --g-sd: #4fcdb8; --g-adc: #efb455;
+  --g-ui: #aac36d; --g-5v: #ff7d6e; --g-33: #ffaa5e; --g-nc: #6f7b78;
+  color-scheme: dark;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.wrap > * { min-width: 0; }
+header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.1; }
+h2 { font-size: 22px; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--muted); }
+.cajetin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  border: 1.5px solid var(--ink);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  max-width: 760px;
+}
+.cajetin div { padding: 6px 10px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-width: 0; }
+.cajetin span { display: block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.leyenda i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.hoja {
+  background: var(--sheet);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1.5px solid var(--ink);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 18px;
+}
+.bloque {
+  min-width: 0;
+  background: var(--sheet);
+  border: 1px dashed var(--rule);
+  padding: 10px 10px 6px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.bloque.ancho { grid-column: 1 / -1; }
+.bloque h3 {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bloque .nota { font-size: 12.5px; color: var(--muted); }
+.dibujo { overflow-x: auto; }
+.dibujo svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+
+svg text { font-family: var(--f-mono); }
+.tabla { overflow-x: auto; border: 1px solid var(--rule); background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--paper); }
+td.mono, td code { font-family: var(--f-mono); font-size: 12.5px; }
+tr:last-child td { border-bottom: 0; }
+.red { font-family: var(--f-mono); font-weight: 600; white-space: nowrap; }
+section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.avisos { display: grid; gap: 8px; padding-left: 1.2em; margin: 0; max-width: 78ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Esquemático del sistema de audio</h1>
+    <p class="lead">Circuito tal como quedó montado en la perfboard de 12 × 18 cm (las referencias U, J, C y R son las de <code>hardware/perfboard.md</code>). Cada bloque se dibuja por separado y se une con etiquetas de red: dos pines con la misma etiqueta están conectados.</p>
+    <div class="cajetin" aria-label="Cajetín del plano">
+      <div><span>Proyecto</span>MT417 Lab 3-4</div>
+      <div><span>Hoja</span>1 / 1</div>
+      <div><span>Revisión</span>B (montaje final)</div>
+      <div><span>Fecha</span>2026-10-23</div>
+      <div><span>Dibujó</span>Manuel Ramos</div>
+    </div>
+    <div class="leyenda" aria-label="Grupos de red">
+      <span><i style="background:var(--g-mic)"></i>I²S micrófono</span>
+      <span><i style="background:var(--g-amp)"></i>I²S amplificador, DAC y parlante</span>
+      <span><i style="background:var(--g-sd)"></i>SPI microSD</span>
+      <span><i style="background:var(--g-adc)"></i>ADC1 potenciómetros</span>
+      <span><i style="background:var(--g-ui)"></i>Pulsadores y OLED</span>
+      <span><i style="background:var(--g-5v)"></i>+5V</span>
+      <span><i style="background:var(--g-33)"></i>+3V3</span>
+    </div>
+  </header>
+
+  <div class="hoja" id="hoja"></div>
+
+  <section>
+    <h2>Lista de redes</h2>
+    <div class="tabla"><table id="tablaRedes">
+      <thead><tr><th>Red</th><th>ESP32 (U1)</th><th>Destino</th><th>Nota</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Lista de materiales</h2>
+    <div class="tabla"><table>
+      <thead><tr><th>Ref.</th><th>Valor / modelo</th><th>Montaje</th><th>Cant.</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">U1</td><td>ESP32 DevKit V1, 30 pines (ESP32-WROOM-32, USB-C, CP2102)</td><td>2 tiras hembra 1×15</td><td>1</td></tr>
+        <tr><td class="mono">U2</td><td>Módulo MAX98357A</td><td>Tira hembra 1×8 (usa 7)</td><td>1</td></tr>
+        <tr><td class="mono">J3</td><td>Módulo INMP441</td><td>6 cables Dupont soldados</td><td>1</td></tr>
+        <tr><td class="mono">J6</td><td>OLED I²C 0.96" (SSD1306)</td><td>4 cables Dupont soldados</td><td>1</td></tr>
+        <tr><td class="mono">J7</td><td>Módulo microSD SPI (AMS1117 + 74HC125)</td><td>6 cables Dupont soldados</td><td>1</td></tr>
+        <tr><td class="mono">J9</td><td>Módulo PAM8403 con perilla</td><td>4 cables soldados</td><td>1</td></tr>
+        <tr><td class="mono">J8</td><td>Parlante 4 Ω 3 W</td><td>2 puntos, cable 22 AWG</td><td>1</td></tr>
+        <tr><td class="mono">TB1</td><td>Jack DC-022B 5.5 × 2.1 mm, fuente 5 V 3 A</td><td>2 puntos, cable 22 AWG</td><td>1</td></tr>
+        <tr><td class="mono">RV1–RV3</td><td>Potenciómetro lineal 10 kΩ (en la tapa)</td><td>Cables a J4</td><td>3</td></tr>
+        <tr><td class="mono">SW1–SW3</td><td>Pulsador de panel normalmente abierto (en la tapa)</td><td>Cables a J5</td><td>3</td></tr>
+        <tr><td class="mono">R1</td><td>1 kΩ, 1/4 W</td><td>Axial</td><td>1</td></tr>
+        <tr><td class="mono">C1</td><td>470 µF, 16 V electrolítico</td><td>Radial</td><td>1</td></tr>
+        <tr><td class="mono">C10, C11</td><td>10 µF electrolítico</td><td>Radial</td><td>2</td></tr>
+        <tr><td class="mono">C2–C9</td><td>100 nF cerámico</td><td>Disco</td><td>8</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Notas del montaje</h2>
+    <ul class="avisos">
+      <li>Los módulos van por cable (Dupont o 22 AWG) a puntos de soldadura de la perfboard; solo la ESP32 y el MAX98357A van en tiras hembra. La distribución está en <code>hardware/montaje.html</code>.</li>
+      <li>El DevKit de 30 pines no saca el GPIO0, por eso el pulsador SEL va al GPIO16 (libre sin PSRAM). Ningún pulsador usa pines de arranque.</li>
+      <li>C1 y C2 van junto al Vin del MAX98357A, que toma picos de ~1 A; la línea de +5V del amplificador sale directo de TB1 con cable 22 AWG.</li>
+      <li>El parlante va a la salida del MAX98357A. Solo para la prueba del Problema 11(e) se pasa a Lout del PAM8403; nunca a las dos salidas a la vez (ambas son en puente).</li>
+      <li>GPIO5 (CS de la microSD) es pin de arranque: el módulo no debe forzarlo a GND.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var GRUPO = {
+    MIC: 'var(--g-mic)', AMP: 'var(--g-amp)', SPK: 'var(--g-amp)', DAC: 'var(--g-amp)', PAM: 'var(--g-amp)', SD: 'var(--g-sd)',
+    POT: 'var(--g-adc)', BTN: 'var(--g-ui)', OLED: 'var(--g-ui)'
+  };
+  function colorRed(net) {
+    if (net === '+5V') return 'var(--g-5v)';
+    if (net === '+3V3') return 'var(--g-33)';
+    if (net === 'GND') return 'var(--ink)';
+    if (net === 'NC') return 'var(--g-nc)';
+    var k = net.split('_')[0].replace(/[+-]$/, '');
+    if (net.indexOf('SPK') === 0) k = 'SPK';
+    return GRUPO[k] || 'var(--ink)';
+  }
+  var CW = 6.7;                       // ancho aproximado de un caracter a 11 px
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  // Terminal de red en el extremo de un cable: d = -1 hacia la izquierda, +1 hacia la derecha
+  function terminal(net, x, y, d) {
+    var c = colorRed(net), s = '';
+    if (net === 'GND') {
+      var gx = x + d * 12;
+      s += '<path d="M' + x + ' ' + y + 'H' + gx + 'V' + (y + 8) + '" stroke="var(--ink)" stroke-width="1.4" fill="none"/>';
+      s += '<path d="M' + (gx - 8) + ' ' + (y + 8) + 'H' + (gx + 8) + 'M' + (gx - 5) + ' ' + (y + 11) + 'H' + (gx + 5) + 'M' + (gx - 2) + ' ' + (y + 14) + 'H' + (gx + 2) + '" stroke="var(--ink)" stroke-width="1.4" fill="none"/>';
+      return s;
+    }
+    if (net === 'NC') {
+      s += '<path d="M' + (x - 4) + ' ' + (y - 4) + 'L' + (x + 4) + ' ' + (y + 4) + 'M' + (x - 4) + ' ' + (y + 4) + 'L' + (x + 4) + ' ' + (y - 4) + '" stroke="' + c + '" stroke-width="1.6" fill="none"/>';
+      s += '<text x="' + (x + d * 10) + '" y="' + (y + 4) + '" font-size="10.5" fill="' + c + '" text-anchor="' + (d < 0 ? 'end' : 'start') + '">sin conectar</text>';
+      return s;
+    }
+    var tw = net.length * CW, h = 8, p = 6, L = tw + 10;
+    var x1 = x + d * p, x2 = x + d * (p + L);
+    s += '<path d="M' + x + ' ' + y + 'L' + x1 + ' ' + (y - h) + 'H' + x2 + 'V' + (y + h) + 'H' + x1 + 'Z" fill="var(--box)" stroke="' + c + '" stroke-width="1.4"/>';
+    s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y + 3.8) + '" font-size="11" font-weight="600" fill="' + c + '" text-anchor="middle">' + esc(net) + '</text>';
+    return s;
+  }
+  function anchoEtiqueta(lista) {
+    var m = 0;
+    lista.forEach(function (p) {
+      var w = p.net === 'GND' ? 30 : p.net === 'NC' ? 88 : p.net.length * CW + 22;
+      if (w > m) m = w;
+    });
+    return m;
+  }
+
+  // Componente con pines a izquierda y derecha
+  function modulo(c) {
+    var izq = c.izq || [], der = c.der || [];
+    var filas = Math.max(izq.length, der.length), PASO = 22, STUB = 22, W = c.ancho || 132;
+    var li = izq.length ? anchoEtiqueta(izq) + 8 : 8, ld = der.length ? anchoEtiqueta(der) + 8 : 8;
+    var x0 = li + STUB, y0 = 34, H = filas * PASO + 18;
+    var Wt = x0 + W + STUB + ld, Ht = y0 + H + 24;
+    var s = '<svg viewBox="0 0 ' + Wt + ' ' + Ht + '" style="max-width:' + Math.round(Wt * (c.escala || 1.3)) + 'px;min-width:' + Math.round(Wt * 0.8) + 'px" role="img" aria-label="' + esc(c.ref + ' ' + c.nombre) + '">';
+    s += '<text x="' + x0 + '" y="16" font-size="12" font-weight="600" fill="var(--ink)">' + esc(c.ref) + '</text>';
+    s += '<text x="' + (x0 + c.ref.length * 7.4 + 10) + '" y="16" font-size="11" fill="var(--muted)">' + esc(c.nombre) + '</text>';
+    s += '<rect x="' + x0 + '" y="' + (y0 - 12) + '" width="' + W + '" height="' + H + '" fill="var(--box)" stroke="var(--ink)" stroke-width="1.6"/>';
+    izq.forEach(function (p, i) {
+      var y = y0 + 6 + i * PASO;
+      s += '<line x1="' + (x0 - STUB) + '" y1="' + y + '" x2="' + x0 + '" y2="' + y + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<text x="' + (x0 + 7) + '" y="' + (y + 4) + '" font-size="11" fill="var(--ink)">' + esc(p.pin) + '</text>';
+      s += terminal(p.net, x0 - STUB, y, -1);
+    });
+    der.forEach(function (p, i) {
+      var y = y0 + 6 + i * PASO;
+      s += '<line x1="' + (x0 + W) + '" y1="' + y + '" x2="' + (x0 + W + STUB) + '" y2="' + y + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<text x="' + (x0 + W - 7) + '" y="' + (y + 4) + '" font-size="11" fill="var(--ink)" text-anchor="end">' + esc(p.pin) + '</text>';
+      s += terminal(p.net, x0 + W + STUB, y, 1);
+    });
+    return s + '</svg>';
+  }
+
+  // Bandera de red vertical (encima de un componente): base en (x, y), apunta hacia arriba
+  function banderaArriba(net, x, y) {
+    var c = colorRed(net), tw = net.length * CW + 10;
+    return '<path d="M' + x + ' ' + y + 'L' + (x - 7) + ' ' + (y - 7) + 'V' + (y - 22) + 'H' + (x + 7) + 'V' + (y - 7) + 'Z" fill="var(--box)" stroke="' + c + '" stroke-width="1.4"/>' +
+      '<text x="' + x + '" y="' + (y - 27) + '" font-size="11" font-weight="600" fill="' + c + '" text-anchor="middle">' + esc(net) + '</text>';
+  }
+  function tierraAbajo(x, y) {
+    return '<path d="M' + (x - 8) + ' ' + y + 'H' + (x + 8) + 'M' + (x - 5) + ' ' + (y + 3) + 'H' + (x + 5) + 'M' + (x - 2) + ' ' + (y + 6) + 'H' + (x + 2) + '" stroke="var(--ink)" stroke-width="1.4" fill="none"/>';
+  }
+
+  // Condensadores entre un riel y GND
+  function condensadores(lista) {
+    var COL = 104, Wt = lista.length * COL, Ht = 190, s = '<svg viewBox="0 0 ' + Wt + ' ' + Ht + '" style="max-width:' + Math.round(Wt * 1.3) + 'px;min-width:' + Math.round(Wt * 0.8) + 'px" role="img" aria-label="Condensadores de desacoplo">';
+    lista.forEach(function (c, i) {
+      var x = i * COL + COL / 2, yT = 54, yP = 92;
+      s += banderaArriba(c.riel, x, yT);
+      s += '<line x1="' + x + '" y1="' + yT + '" x2="' + x + '" y2="' + yP + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<line x1="' + (x - 13) + '" y1="' + yP + '" x2="' + (x + 13) + '" y2="' + yP + '" stroke="var(--ink)" stroke-width="2.2"/>';
+      if (c.pol) {
+        s += '<path d="M' + (x - 13) + ' ' + (yP + 11) + 'Q' + x + ' ' + (yP + 5) + ' ' + (x + 13) + ' ' + (yP + 11) + '" stroke="var(--ink)" stroke-width="2.2" fill="none"/>';
+        s += '<text x="' + (x - 20) + '" y="' + (yP - 3) + '" font-size="11" fill="var(--ink)" text-anchor="middle">+</text>';
+      } else {
+        s += '<line x1="' + (x - 13) + '" y1="' + (yP + 8) + '" x2="' + (x + 13) + '" y2="' + (yP + 8) + '" stroke="var(--ink)" stroke-width="2.2"/>';
+      }
+      s += '<line x1="' + x + '" y1="' + (yP + 9) + '" x2="' + x + '" y2="' + 126 + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += tierraAbajo(x, 126);
+      s += '<text x="' + x + '" y="154" font-size="11.5" font-weight="600" fill="var(--ink)" text-anchor="middle">' + esc(c.ref) + '</text>';
+      s += '<text x="' + x + '" y="168" font-size="11" fill="var(--ink)" text-anchor="middle">' + esc(c.valor) + '</text>';
+      s += '<text x="' + x + '" y="182" font-size="10.5" fill="var(--muted)" text-anchor="middle">' + esc(c.junto) + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // Potenciómetros: +3V3 arriba, GND abajo, cursor a la red del ADC
+  function potenciometros(lista) {
+    var COL = 190, Wt = lista.length * COL, Ht = 196, s = '<svg viewBox="0 0 ' + Wt + ' ' + Ht + '" style="max-width:' + Math.round(Wt * 1.3) + 'px;min-width:' + Math.round(Wt * 0.8) + 'px" role="img" aria-label="Potenciómetros">';
+    lista.forEach(function (p, i) {
+      var x = i * COL + 40, yT = 50, yR = 76, hR = 50;
+      s += banderaArriba('+3V3', x, yT);
+      s += '<line x1="' + x + '" y1="' + yT + '" x2="' + x + '" y2="' + yR + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<rect x="' + (x - 7) + '" y="' + yR + '" width="14" height="' + hR + '" fill="var(--box)" stroke="var(--ink)" stroke-width="1.6"/>';
+      s += '<line x1="' + x + '" y1="' + (yR + hR) + '" x2="' + x + '" y2="148" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += tierraAbajo(x, 148);
+      var ym = yR + hR / 2, xw = x + 30;
+      s += '<path d="M' + xw + ' ' + ym + 'H' + (x + 11) + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<path d="M' + (x + 9) + ' ' + ym + 'l7 -4v8z" fill="var(--ink)"/>';
+      s += terminal(p.net, xw, ym, 1);
+      s += '<text x="' + (x - 14) + '" y="' + (yR + 14) + '" font-size="11.5" font-weight="600" fill="var(--ink)" text-anchor="end">' + esc(p.ref) + '</text>';
+      s += '<text x="' + (x - 14) + '" y="' + (yR + 28) + '" font-size="10.5" fill="var(--muted)" text-anchor="end">10k</text>';
+      s += '<text x="' + x + '" y="180" font-size="10.5" fill="var(--muted)" text-anchor="middle">' + esc(p.nombre) + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // Pulsadores: red del GPIO -> pulsador -> GND (pull-up interno)
+  function pulsadores(lista) {
+    var FIL = 52, Wt = 330, Ht = lista.length * FIL + 18, s = '<svg viewBox="0 0 ' + Wt + ' ' + Ht + '" style="max-width:' + Math.round(Wt * 1.3) + 'px;min-width:' + Math.round(Wt * 0.8) + 'px" role="img" aria-label="Pulsadores">';
+    lista.forEach(function (b, i) {
+      var y = 26 + i * FIL, xa = 140, xb = 196;
+      s += terminal(b.net, xa - 20, y, -1);
+      s += '<line x1="' + (xa - 20) + '" y1="' + y + '" x2="' + xa + '" y2="' + y + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<circle cx="' + xa + '" cy="' + y + '" r="2.6" fill="var(--box)" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<circle cx="' + xb + '" cy="' + y + '" r="2.6" fill="var(--box)" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += '<path d="M' + (xa - 2) + ' ' + (y - 9) + 'H' + (xb + 2) + 'M' + ((xa + xb) / 2) + ' ' + (y - 9) + 'V' + (y - 17) + '" stroke="var(--ink)" stroke-width="1.6" fill="none"/>';
+      s += '<text x="' + ((xa + xb) / 2) + '" y="' + (y + 18) + '" font-size="11.5" font-weight="600" fill="var(--ink)" text-anchor="middle">' + esc(b.ref) + '</text>';
+      s += '<line x1="' + (xb + 3) + '" y1="' + y + '" x2="' + (xb + 26) + '" y2="' + y + '" stroke="var(--ink)" stroke-width="1.4"/>';
+      s += terminal('GND', xb + 26, y, 1);
+    });
+    return s + '</svg>';
+  }
+
+  var bloques = [
+    { ancho: true, titulo: 'Microcontrolador', nota: 'Solo se muestran los pines usados; los demás quedan sin conectar. VIN recibe +5V de TB1 y el pin 3V3 alimenta la red +3V3.',
+      svg: modulo({ ref: 'U1', nombre: 'ESP32 DevKit V1 (30 pines)', ancho: 190, escala: 1.25,
+        izq: [
+          { pin: 'GPIO36 (VP)', net: 'POT_MEDIOS' }, { pin: 'GPIO39 (VN)', net: 'POT_AGUDOS' },
+          { pin: 'GPIO34', net: 'POT_GRAVES' }, { pin: 'GPIO35', net: 'MIC_SD' },
+          { pin: 'GPIO32', net: 'MIC_SCK' }, { pin: 'GPIO33', net: 'MIC_WS' },
+          { pin: 'GPIO25 (DAC1)', net: 'DAC_OUT' }, { pin: 'GPIO26', net: 'AMP_LRC' },
+          { pin: 'GPIO27', net: 'AMP_BCLK' }, { pin: 'GPIO14', net: 'BTN_ACCION' },
+          { pin: 'GPIO13', net: 'AMP_DIN' }, { pin: 'VIN (5V)', net: '+5V' }, { pin: 'GND', net: 'GND' } ],
+        der: [
+          { pin: 'GPIO23', net: 'SD_MOSI' }, { pin: 'GPIO22', net: 'OLED_SCL' },
+          { pin: 'GPIO21', net: 'OLED_SDA' }, { pin: 'GPIO19', net: 'SD_MISO' },
+          { pin: 'GPIO18', net: 'SD_SCK' }, { pin: 'GPIO5', net: 'SD_CS' },
+          { pin: 'GPIO16 (RX2)', net: 'BTN_SEL' }, { pin: 'GPIO4', net: 'BTN_MODO' },
+          { pin: '3V3', net: '+3V3' }, { pin: 'GND', net: 'GND' } ] }) },
+    { titulo: 'Micrófono', nota: 'Por cable desde J3. L/R a GND: el micrófono sale por el canal izquierdo. C3 junto a J3.',
+      svg: modulo({ ref: 'J3', nombre: 'INMP441',
+        izq: [ { pin: 'SCK', net: 'MIC_SCK' }, { pin: 'WS', net: 'MIC_WS' }, { pin: 'SD', net: 'MIC_SD' } ],
+        der: [ { pin: 'L/R', net: 'GND' }, { pin: 'VDD', net: '+3V3' }, { pin: 'GND', net: 'GND' } ] }) },
+    { titulo: 'Amplificador clase D', nota: 'GAIN y SD sin conectar: ganancia de 9 dB y salida (L+R)/2. Salida en puente: ninguna salida va a GND.',
+      svg: modulo({ ref: 'U2', nombre: 'MAX98357A',
+        izq: [ { pin: 'LRC', net: 'AMP_LRC' }, { pin: 'BCLK', net: 'AMP_BCLK' }, { pin: 'DIN', net: 'AMP_DIN' },
+               { pin: 'GAIN', net: 'NC' }, { pin: 'SD', net: 'NC' } ],
+        der: [ { pin: 'Vin', net: '+5V' }, { pin: 'GND', net: 'GND' }, { pin: 'OUT+', net: 'SPK+' }, { pin: 'OUT−', net: 'SPK-' } ] }) },
+    { titulo: 'Parlante', nota: 'J8: puntos de soldadura entre la salida del MAX98357A y el parlante de 4 Ω.',
+      svg: modulo({ ref: 'J8', nombre: 'Parlante 4 Ω 3 W', ancho: 132,
+        izq: [ { pin: '+', net: 'SPK+' }, { pin: '−', net: 'SPK-' } ] }) },
+    { titulo: 'DAC interno y PAM8403 (P11e)', nota: 'R1 limita la corriente de GPIO25 y forma el divisor con la entrada del PAM8403. Lout del PAM solo se conecta al parlante para la prueba.',
+      svg: modulo({ ref: 'J9', nombre: 'PAM8403', ancho: 132,
+        izq: [ { pin: 'L', net: 'PAM_L' }, { pin: 'G', net: 'GND' }, { pin: 'B (R)', net: 'NC' } ],
+        der: [ { pin: 'PWR+', net: '+5V' }, { pin: 'PWR−', net: 'GND' }, { pin: 'Lout±', net: 'SPK_PRUEBA' } ] }) },
+    { titulo: 'Resistencia del DAC', nota: 'R1 = 1 kΩ entre GPIO25 y la entrada L del PAM8403.',
+      svg: modulo({ ref: 'R1', nombre: '1 kΩ', ancho: 70,
+        izq: [ { pin: '1', net: 'DAC_OUT' } ], der: [ { pin: '2', net: 'PAM_L' } ] }) },
+    { titulo: 'microSD', nota: 'Por cable desde J7. El módulo trae regulador y adaptador de niveles, por eso VCC va a +5V. GPIO5 es pin de arranque.',
+      svg: modulo({ ref: 'J7', nombre: 'Módulo microSD',
+        izq: [ { pin: 'CS', net: 'SD_CS' }, { pin: 'SCK', net: 'SD_SCK' }, { pin: 'MOSI', net: 'SD_MOSI' }, { pin: 'MISO', net: 'SD_MISO' } ],
+        der: [ { pin: 'VCC', net: '+5V' }, { pin: 'GND', net: 'GND' } ] }) },
+    { titulo: 'Pantalla', nota: 'Por cable desde J6. Muestra el modo, la fs, el ecualizador y la línea propia de cada modo.',
+      svg: modulo({ ref: 'J6', nombre: 'OLED I²C 0.96"', ancho: 132,
+        izq: [ { pin: 'SCL', net: 'OLED_SCL' }, { pin: 'SDA', net: 'OLED_SDA' } ],
+        der: [ { pin: 'VCC', net: '+3V3' }, { pin: 'GND', net: 'GND' } ] }) },
+    { titulo: 'Entrada de alimentación', nota: 'Jack DC-022B (centro +) a TB1 con cable 22 AWG. Con el USB-C conectado a la vez, el diodo de la DevKit evita que los 5 V vuelvan a la PC.',
+      svg: modulo({ ref: 'TB1', nombre: 'Jack DC 5 V', ancho: 132,
+        der: [ { pin: 'centro', net: '+5V' }, { pin: 'camisa', net: 'GND' } ] }) },
+    { ancho: true, titulo: 'Desacoplo y filtrado', nota: 'C1, C10 y C11 son electrolíticos (respetar la polaridad). C7–C9 estabilizan la lectura del ADC.',
+      svg: condensadores([
+        { ref: 'C1', valor: '470 µF', riel: '+5V', junto: 'Vin de U2', pol: true },
+        { ref: 'C2', valor: '100 nF', riel: '+5V', junto: 'Vin de U2' },
+        { ref: 'C3', valor: '100 nF', riel: '+3V3', junto: 'J3 (micrófono)' },
+        { ref: 'C4', valor: '100 nF', riel: '+3V3', junto: 'J4 (pots)' },
+        { ref: 'C5', valor: '100 nF', riel: '+3V3', junto: 'J6 (OLED)' },
+        { ref: 'C6', valor: '100 nF', riel: '+5V', junto: 'J7 (microSD)' },
+        { ref: 'C11', valor: '10 µF', riel: '+5V', junto: 'J7 (microSD)', pol: true },
+        { ref: 'C10', valor: '10 µF', riel: '+5V', junto: 'J9 (PAM8403)', pol: true },
+        { ref: 'C7', valor: '100 nF', riel: 'POT_GRAVES', junto: 'cursor graves' },
+        { ref: 'C8', valor: '100 nF', riel: 'POT_MEDIOS', junto: 'cursor medios' },
+        { ref: 'C9', valor: '100 nF', riel: 'POT_AGUDOS', junto: 'cursor agudos' } ]) },
+    { ancho: true, titulo: 'Potenciómetros del ecualizador (J4, en la tapa)', nota: 'Extremo alto a +3V3 y bajo a GND, encadenados entre los tres; el giro horario sube la ganancia.',
+      svg: potenciometros([
+        { ref: 'RV1', net: 'POT_GRAVES', nombre: 'graves' },
+        { ref: 'RV2', net: 'POT_MEDIOS', nombre: 'medios' },
+        { ref: 'RV3', net: 'POT_AGUDOS', nombre: 'agudos' } ]) },
+    { titulo: 'Pulsadores (J5, en la tapa)', nota: 'Sin resistencias: el firmware activa el pull-up interno. GND encadenado entre los tres.',
+      svg: pulsadores([ { ref: 'SW1 MOD', net: 'BTN_MODO' }, { ref: 'SW2 ACC', net: 'BTN_ACCION' }, { ref: 'SW3 SEL', net: 'BTN_SEL' } ]) }
+  ];
+
+  var hoja = document.getElementById('hoja');
+  bloques.forEach(function (b) {
+    var d = document.createElement('div');
+    d.className = 'bloque' + (b.ancho ? ' ancho' : '');
+    d.innerHTML = '<h3>' + esc(b.titulo) + '</h3><div class="dibujo">' + b.svg + '</div><p class="nota">' + esc(b.nota) + '</p>';
+    hoja.appendChild(d);
+  });
+
+  var redes = [
+    ['MIC_SCK', 'GPIO32', 'J3 SCK', ''], ['MIC_WS', 'GPIO33', 'J3 WS', ''], ['MIC_SD', 'GPIO35', 'J3 SD', 'GPIO35 es solo entrada'],
+    ['AMP_BCLK', 'GPIO27', 'U2 BCLK', ''], ['AMP_LRC', 'GPIO26', 'U2 LRC', ''], ['AMP_DIN', 'GPIO13', 'U2 DIN', ''],
+    ['SPK+', '—', 'U2 OUT+ → J8 +', 'cable 22 AWG'], ['SPK-', '—', 'U2 OUT− → J8 −', 'cable 22 AWG'],
+    ['DAC_OUT', 'GPIO25', 'R1', 'DAC de 8 bits'], ['PAM_L', '—', 'R1 → J9 L', ''],
+    ['SPK_PRUEBA', '—', 'J9 Lout± → parlante', 'solo en la prueba P11(e)'],
+    ['SD_SCK', 'GPIO18', 'J7 SCK', ''], ['SD_MISO', 'GPIO19', 'J7 MISO', ''], ['SD_MOSI', 'GPIO23', 'J7 MOSI', ''], ['SD_CS', 'GPIO5', 'J7 CS', 'pin de arranque'],
+    ['POT_GRAVES', 'GPIO34', 'RV1 cursor, C7', 'ADC1'], ['POT_MEDIOS', 'GPIO36', 'RV2 cursor, C8', 'ADC1'], ['POT_AGUDOS', 'GPIO39', 'RV3 cursor, C9', 'ADC1'],
+    ['BTN_MODO', 'GPIO4', 'SW1 → GND', 'pull-up interno'], ['BTN_ACCION', 'GPIO14', 'SW2 → GND', 'pull-up interno'], ['BTN_SEL', 'GPIO16', 'SW3 → GND', 'pull-up interno'],
+    ['OLED_SDA', 'GPIO21', 'J6 SDA', ''], ['OLED_SCL', 'GPIO22', 'J6 SCL', ''],
+    ['+5V', 'VIN', 'TB1, U2 Vin, J7 VCC, J9 PWR+, C1, C2, C6, C10, C11', 'cable 22 AWG al amplificador'],
+    ['+3V3', '3V3', 'J3 VDD, J6 VCC, RV1–RV3, C3–C5', 'regulador de la DevKit'],
+    ['GND', 'GND', 'todos', 'bus de tierra en la fila 37']
+  ];
+  var tb = document.querySelector('#tablaRedes tbody');
+  redes.forEach(function (r) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td><span class="red" style="color:' + colorRed(r[0]) + '">' + esc(r[0]) + '</span></td><td class="mono">' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td>';
+    tb.appendChild(tr);
+  });
+})();
+</script>

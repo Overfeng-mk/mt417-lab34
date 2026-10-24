@@ -1,5 +1,5 @@
 % P4
-% Generado por p4_cuantificacion.m el 2026-10-20 17:37 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p4_cuantificacion.m el 2026-10-23 22:51 con MATLAB 25.2.0.2998904 (R2025b)
 Escalas laplacianas (pasos): 0.5            1            2            5           20
 Constante optima por escala: 0.42         0.44         0.46         0.48         0.49
 MSE redondeo / minimo, escala 0.5: 1.09728

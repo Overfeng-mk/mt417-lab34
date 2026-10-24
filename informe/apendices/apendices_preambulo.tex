@@ -1,0 +1,18 @@
+% Preámbulo para los apéndices A y B: poner \input{apendices/apendices_preambulo} en el preámbulo del informe.
+\usepackage{listings}
+\usepackage{xcolor}
+\lstdefinelanguage{MatlabG}{
+  morekeywords={function,end,if,else,elseif,for,while,switch,case,otherwise,return,break,continue,try,catch,
+    global,persistent},
+  sensitive=true, morecomment=[l]\%, morecomment=[s]{\%\{}{\%\}}, morestring=[m]', morestring=[d]"}
+\lstdefinelanguage{Otro}{morecomment=[l]\#}
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  breaklines=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt, xleftmargin=1.5em,
+  frame=single, rulecolor=\color{gray!40}, framesep=3pt,
+  showstringspaces=false, tabsize=4,
+  keywordstyle=\color{blue!60!black}\bfseries, commentstyle=\color{green!40!black},
+  stringstyle=\color{red!55!black},
+  aboveskip=6pt, belowskip=8pt}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1}

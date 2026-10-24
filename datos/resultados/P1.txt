@@ -1,5 +1,5 @@
 % P1
-% Generado por p1_banco_polifasico.m el 2026-10-20 17:36 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p1_banco_polifasico.m el 2026-10-23 22:50 con MATLAB 25.2.0.2998904 (R2025b)
 Multiplicaciones por muestra, filtrado directo: 16384
 Multiplicaciones por muestra, directo diezmado: 512
 Multiplicaciones por muestra, polifasico: 80

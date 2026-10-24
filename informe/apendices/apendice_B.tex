@@ -1,0 +1,3301 @@
+% Generado por informe/apendices/generar_apendices.py. No editar a mano.
+\section{Firmware de la Parte II}\label{ap:firmware}
+
+Módulos principales del firmware del ESP32 (ESP-IDF 5.5). No se listan los encabezados que solo declaran funciones, el controlador de la pantalla OLED (\texttt{pantalla.c}, \texttt{fuente5x7.h}), los coeficientes generados por \texttt{exportar\_cabecera\_c.m} (\texttt{coef\_p8.h}) ni la biblioteca Helix; todos están en \texttt{parte2\_firmware} del repositorio.
+
+\subsection{Configuración del proyecto}
+ESP-IDF 5.5, esp-dsp por el gestor de componentes y Helix MP3 en \texttt{components/libhelix-mp3}. Pines según la tabla 1 de la guía.
+
+\begin{lstlisting}[style=codigo, language=Otro, title={\texttt{parte2\_firmware/CMakeLists.txt}}]
+cmake_minimum_required(VERSION 3.16)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(mt417_audio)
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=Otro, title={\texttt{parte2\_firmware/main/CMakeLists.txt}}]
+idf_component_register(SRCS "main.c" "audio_io.c" "comandos.c" "dsp_cadena.c" "potenciometros.c"
+                            "ima_adpcm.c" "dwt.c" "lector_audio.c" "grabador.c" "sd_io.c"
+                            "tarea_dsp.c" "interfaz.c" "wavelet_rt.c" "dac_tono.c" "pantalla.c"
+                       INCLUDE_DIRS "."
+                       REQUIRES driver esp_timer esp_psram esp_adc fatfs sdmmc libhelix-mp3)
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=Otro, title={\texttt{parte2\_firmware/main/idf\_component.yml}}]
+## Dependencias que descarga el gestor de componentes de ESP-IDF al compilar
+dependencies:
+  espressif/esp-dsp: "^1.4.0"
+  idf: ">=5.1"
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=Otro, title={\texttt{parte2\_firmware/sdkconfig.defaults}}]
+# CPU a 240 MHz y tick de 1 ms
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_FREERTOS_HZ=1000
+
+# Consola a 921600 baudios (las capturas del microfono se envian por aqui). La velocidad solo se
+# puede cambiar con la consola UART "personalizada" (UART0, mismos pines GPIO1/GPIO3); el monitor
+# de VS Code toma la misma velocidad (ESPTOOLPY_MONITOR_BAUD la sigue).
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+# La DevKit trae flash de 4 MB
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# ESP32-WROOM-32 sin PSRAM (la PSRAM usaria los GPIO16 y 17; el GPIO16 es el pulsador SEL)
+# CONFIG_SPIRAM is not set
+
+# Menos mensajes de arranque
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# microSD: nombres largos de archivo (las canciones copiadas desde la PC) con la memoria dinamica
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+
+# Estadisticas de FreeRTOS para el comando 'carga' (P12c)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/config.h}}]
+#pragma once
+// Pines (tabla 1 de la guia) y parametros generales del sistema
+
+// INMP441 en I2S0 (recepcion). L/R del microfono a GND -> canal izquierdo
+#define PIN_MIC_SCK   32
+#define PIN_MIC_WS    33
+#define PIN_MIC_SD    35
+
+// MAX98357A en I2S1 (transmision)
+#define PIN_AMP_BCLK  27
+#define PIN_AMP_LRC   26
+#define PIN_AMP_DIN   13
+
+// microSD por SPI (se usa desde el Problema 10)
+#define PIN_SD_SCK    18
+#define PIN_SD_MISO   19
+#define PIN_SD_MOSI   23
+#define PIN_SD_CS     5
+
+// Potenciometros en ADC1 (Problema 9)
+#define PIN_POT_GRAVES   34
+#define PIN_POT_MEDIOS   36
+#define PIN_POT_AGUDOS   39
+
+// Pulsadores de panel a GND (modo, accion, seleccion). La DevKit de 30 pines no saca el GPIO0 (BOOT),
+// por eso SEL va al GPIO16 (RX2), libre porque el ESP32-WROOM-32 no tiene PSRAM
+#define PIN_BTN_MODO     4
+#define PIN_BTN_ACCION   14
+#define PIN_BTN_SEL      16
+
+// Pantalla OLED de 0.96" (128 x 64, I2C). La mayoria usa el SSD1306; si la imagen sale corrida 2 puntos o
+// con basura en el borde derecho es un SH1106: poner OLED_SH1106 en 1
+#define PIN_OLED_SDA     21
+#define PIN_OLED_SCL     22
+#define OLED_DIRECCION   0x3C
+#define OLED_SH1106      0
+
+// Audio
+#define FS_GRABACION     32000      // Hz, decision del contrato del grupo
+#define TAM_BLOQUE       256        // muestras por bloque de procesamiento
+#define FC_DC_HZ         20.0f      // corte del paso-alto que quita la componente continua
+#define CAPTURA_MAX_S    15         // segundos maximos de captura en PSRAM (sin PSRAM: lo que quepa en RAM interna)
+
+// microSD (P10, P11)
+#define SD_FREQ_KHZ        20000    // reloj SPI; bajar a 10000 si hay errores con cables largos
+#define SD_BUF_GRAB_BYTES  32768    // memoria circular de grabacion: 512 ms a 32 kHz; dimensionar con 'latencia' (P10a)
+#define SD_BUF_REPR_BYTES  16384    // memoria circular de reproduccion: 1 s de MP3 a 128 kbit/s, 186 ms de WAV a 44.1 kHz
+\end{lstlisting}
+
+\subsection{Arranque, tareas y estado compartido}
+Creación de las tareas en los dos núcleos y estado global entre tareas.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/main.c}}]
+// MT417 Lab 3-4, Parte II: firmware del sistema de audio (P7 a P13)
+// Nucleo 0: E/S (microfono, microSD, comandos, pulsadores, potenciometros).
+// Nucleo 1: DSP (decodificadores, filtro, ecualizador, limitador, wavelet) y salida al amplificador.
+//
+// Tarea      Nucleo  Prioridad  Comunicacion
+// i2s_rx     0       6          -> cola g_q_entrada (8 bloques de 256 float)
+// sd_io      0       4          <- memoria circular de grabacion (32 kB), -> memoria circular de reproduccion (16 kB)
+// ui         0       3          comandos del puerto serie; escribe pedidos en g_estado
+// botones    0       3          pulsadores; mismas acciones que los comandos
+// pots       0       2          potenciometros -> banco inactivo del ecualizador
+// oled       0       1          lee g_estado y dibuja la pantalla cada 200 ms (I2C)
+// dsp        1       5          <- cola o memoria circular de reproduccion, -> I2S1
+#include <math.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_log.h"
+#include "esp_system.h"
+#include "config.h"
+#include "estado.h"
+#include "audio_io.h"
+#include "comandos.h"
+#include "dsp_cadena.h"
+#include "potenciometros.h"
+#include "sd_io.h"
+#include "interfaz.h"
+#include "tarea_dsp.h"
+#include "pantalla.h"
+
+static const char *TAG = "main";
+
+estado_t g_estado = {
+    .modo = MODO_TONO,
+    .modo_pedido = MODO_TONO,
+    .tono_hz = 1000.0f,
+    .tono_amp = 0.0f,           // arranca en silencio: abrir el puerto desde MATLAB reinicia el ESP32
+    .canal_mic = 0,
+    .mic_a_dsp = true,
+    .fs_pedida = FS_GRABACION,
+    .fs_rx = FS_GRABACION,
+    .fs_tx = FS_GRABACION,
+    .ram_segundos = 5,
+};
+
+// Nucleo 0: microfono -> cola de entrada
+static void task_i2s_rx(void *p)
+{
+    bloque_t b;
+    while (1) {
+        if (g_estado.fs_rx != g_estado.fs_pedida) {
+            uint32_t fs = g_estado.fs_pedida;
+            audio_rx_fijar_fs(fs);
+            g_estado.fs_rx = fs;
+        }
+        audio_leer_bloque(b.x, g_estado.canal_mic);
+        float suma = 0.0f, pico = 0.0f;
+        for (int n = 0; n < TAM_BLOQUE; n++) {
+            suma += b.x[n] * b.x[n];
+            if (fabsf(b.x[n]) > pico) pico = fabsf(b.x[n]);
+        }
+        g_estado.nivel_rms = sqrtf(suma / TAM_BLOQUE);
+        g_estado.nivel_pico = pico;
+        // Durante la reproduccion el DSP marca el ritmo con la salida y no lee el microfono
+        if (g_estado.mic_a_dsp && xQueueSend(g_q_entrada, &b, 0) != pdTRUE) {
+            g_estado.bloques_perdidos++;
+        }
+    }
+}
+
+void app_main(void)
+{
+    uint32_t reinicios = ui_reinicios();
+    dsp_init(&g_dsp, FS_GRABACION);
+    pots_init();
+    audio_io_init(FS_GRABACION);
+    tarea_dsp_iniciar();
+    bool sd = sd_iniciar();
+    bool oled = pantalla_iniciar();
+
+    xTaskCreatePinnedToCore(task_i2s_rx, "i2s_rx", 4096, NULL, 6, NULL, 0);
+    xTaskCreatePinnedToCore(tarea_dsp, "dsp", 6144, NULL, 5, NULL, 1);
+    xTaskCreatePinnedToCore(sd_tarea, "sd_io", 4096, NULL, 4, NULL, 0);
+    xTaskCreatePinnedToCore(comandos_tarea, "ui", 6144, NULL, 3, NULL, 0);
+    xTaskCreatePinnedToCore(pulsadores_tarea, "botones", 4096, NULL, 3, NULL, 0);
+    xTaskCreatePinnedToCore(pots_tarea, "pots", 3072, NULL, 2, NULL, 0);
+    if (oled) xTaskCreatePinnedToCore(pantalla_tarea, "oled", 3072, NULL, 1, NULL, 0);
+
+    ESP_LOGI(TAG, "Listo: fs = %d Hz, microSD %s, pantalla %s, reinicios %lu (motivo %d). Escribe 'ayuda'.",
+             FS_GRABACION, sd ? "montada" : "ausente", oled ? "si" : "no", (unsigned long)reinicios, (int)esp_reset_reason());
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/estado.h}}]
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+
+// Modos de operacion (maquina de estados de la interfaz, P12a)
+typedef enum {
+    MODO_TONO = 0,      // tono de prueba o silencio (mediciones P7, P8)
+    MODO_MONITOR,       // microfono -> filtro -> EQ -> limitador -> parlante
+    MODO_GRABAR,        // microfono -> microSD (WAV PCM o IMA ADPCM), P10a
+    MODO_REPRODUCIR,    // microSD (MP3, WAV, ADPCM) -> filtro -> EQ -> parlante, P11
+    MODO_RAM,           // 5 s en RAM: grabar -> ecualizar -> reproducir, P10e
+    MODO_WAVELET,       // monitor a 16 kHz con umbralado wavelet, P13
+    MODO_CANTIDAD
+} modo_t;
+
+typedef enum { UMBRAL_NO = 0, UMBRAL_SUAVE, UMBRAL_DURO } umbral_t;
+typedef enum { RAM_VACIO = 0, RAM_GRABANDO, RAM_REPRODUCIENDO } ram_estado_t;
+
+extern const char *const MODO_NOMBRES[MODO_CANTIDAD];
+extern const char *const UMBRAL_NOMBRES[3];
+
+// Estado compartido entre tareas. La interfaz (comandos y pulsadores) escribe pedidos; la tarea DSP los atiende
+// al inicio de un bloque y actualiza el estado en uso.
+typedef struct {
+    volatile modo_t modo;           // modo en uso (lo cambia solo la tarea DSP)
+    volatile modo_t modo_pedido;    // modo que pide la interfaz
+    volatile float tono_hz;         // 0: sin tono
+    volatile float tono_amp;        // amplitud lineal del tono
+    volatile int canal_mic;         // 0 izquierdo, 1 derecho
+    // Captura del microfono en memoria (se reserva al pedirla y se libera al enviarla)
+    int16_t *cap_buf;
+    volatile uint32_t cap_len;      // muestras pedidas
+    volatile uint32_t cap_idx;      // muestras ya guardadas
+    volatile bool capturando;
+    // Medidores
+    volatile float nivel_rms;       // RMS del microfono en el ultimo bloque
+    volatile float nivel_pico;
+    volatile uint32_t bloques_perdidos;
+    volatile bool mic_a_dsp;        // false mientras el DSP marca el ritmo con la salida (reproduccion)
+    // Procesamiento (P8, P9)
+    volatile bool pots_activos;     // true: las ganancias del ecualizador salen de los potenciometros
+    volatile uint32_t ciclos_dsp;   // ciclos de CPU del ultimo bloque procesado (filtro + EQ + limitador)
+    // Frecuencia de muestreo en uso. La interfaz pide un cambio en fs_pedida; la tarea i2s_rx reconfigura
+    // el I2S0 y la tarea dsp el I2S1 y los coeficientes, cada una al terminar un bloque (P7d, P11d).
+    // Durante la reproduccion fs_tx sigue al archivo.
+    volatile uint32_t fs_pedida;
+    volatile uint32_t fs_rx;
+    volatile uint32_t fs_tx;
+    // Grabacion en la microSD (P10a)
+    volatile bool grab_adpcm;       // formato de la siguiente grabacion
+    volatile uint32_t grab_limite;  // muestras por grabar (0: hasta 'parar')
+    volatile uint32_t grab_muestras;
+    // Reproduccion (P11)
+    volatile int repr_indice;       // archivo seleccionado en la lista de la microSD
+    volatile bool repr_pedido;      // la interfaz abrio un archivo y pide reproducirlo
+    volatile bool repr_parar;       // la interfaz pide detener (el DSP hace el desvanecimiento)
+    volatile bool repr_activo;      // el DSP esta reproduciendo
+    // Grabacion en RAM (P10e)
+    volatile ram_estado_t ram;
+    volatile bool ram_pedido;       // grabar de nuevo
+    volatile bool ram_parar;        // detener la reproduccion en bucle y liberar la memoria
+    volatile uint32_t ram_segundos;
+    // Wavelet (P13): etapa que se puede activar en cualquier modo; en MODO_WAVELET siempre esta activa
+    volatile bool wavelet_on;
+    volatile umbral_t umbral;
+    volatile bool energias_on;      // imprime la energia por nivel cada 0.5 s
+    volatile float energias_db[6];  // a5, d5, d4, d3, d2, d1
+    volatile uint32_t ciclos_wavelet;     // ultima trama: DWT + umbral + IDWT
+    volatile uint32_t ciclos_wavelet_max;
+    // Medicion de latencia microfono -> parlante (P12b)
+    volatile bool eco_pedido;
+    // Prueba de resistencia (P12d)
+    volatile bool resistencia;
+} estado_t;
+
+extern estado_t g_estado;
+\end{lstlisting}
+
+\subsection{Entrada y salida de audio por I$^2$S (Problema 7)}
+INMP441 en I$^2$S0 (24 bits en 32, paso-alto de 20 Hz) y MAX98357A en I$^2$S1 con reloj APLL.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/audio\_io.c}}]
+#include "audio_io.h"
+#include "config.h"
+#include <math.h>
+#include "freertos/FreeRTOS.h"
+#include "driver/i2s_std.h"
+#include "esp_err.h"
+#include "esp_attr.h"
+
+static i2s_chan_handle_t rx_chan;
+static i2s_chan_handle_t tx_chan;
+static int32_t raw_rx[TAM_BLOQUE * 2];      // estereo: L, R, L, R...
+static int16_t raw_tx[TAM_BLOQUE * 2];
+static float a_dc;                          // polo del paso-alto de primer orden
+static float x_ant = 0.0f, y_ant = 0.0f;
+static volatile uint32_t subdesbordes = 0;
+
+// El DMA de salida se quedo sin datos nuevos (subdesbordamiento del I2S, P11c)
+static bool IRAM_ATTR al_vaciarse_tx(i2s_chan_handle_t h, i2s_event_data_t *ev, void *ctx)
+{
+    (void)h; (void)ev; (void)ctx;
+    subdesbordes++;
+    return false;
+}
+
+// Reloj de la salida al MAX98357A desde la APLL. Con el PLL de 160 MHz, MCLK = 256 fs sale de un
+// divisor fraccional (160 MHz / 8.192 MHz = 19.53 a 32 kHz): el jitter se oia como raspado en los
+// tonos de 4 y 8 kHz (prueba_modulos, tecla 'a'). La APLL da la MCLK exacta. Hay una sola APLL:
+// la usa solo la salida, que es la que cambia de fs al reproducir; el microfono sigue con el PLL.
+static i2s_std_clk_config_t reloj_tx(uint32_t fs)
+{
+    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(fs);
+    clk.clk_src = I2S_CLK_SRC_APLL;
+    return clk;
+}
+
+void audio_io_init(uint32_t fs)
+{
+    // Microfono INMP441: 24 bits justificados a la izquierda en ranuras de 32 bits
+    i2s_chan_config_t rx_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    rx_cfg.dma_desc_num = 6;
+    rx_cfg.dma_frame_num = TAM_BLOQUE;
+    ESP_ERROR_CHECK(i2s_new_channel(&rx_cfg, NULL, &rx_chan));
+    i2s_std_config_t rx_std = {
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(fs),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = PIN_MIC_SCK,
+            .ws = PIN_MIC_WS,
+            .dout = I2S_GPIO_UNUSED,
+            .din = PIN_MIC_SD,
+            .invert_flags = { .mclk_inv = false, .bclk_inv = false, .ws_inv = false },
+        },
+    };
+    ESP_ERROR_CHECK(i2s_channel_init_std_mode(rx_chan, &rx_std));
+    ESP_ERROR_CHECK(i2s_channel_enable(rx_chan));
+
+    // Amplificador MAX98357A: 16 bits, estereo (el MAX mezcla (L+R)/2)
+    i2s_chan_config_t tx_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_MASTER);
+    tx_cfg.dma_desc_num = 6;
+    tx_cfg.dma_frame_num = TAM_BLOQUE;
+    tx_cfg.auto_clear = true;               // silencio si no llegan datos a tiempo
+    ESP_ERROR_CHECK(i2s_new_channel(&tx_cfg, &tx_chan, NULL));
+    i2s_std_config_t tx_std = {
+        .clk_cfg = reloj_tx(fs),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = PIN_AMP_BCLK,
+            .ws = PIN_AMP_LRC,
+            .dout = PIN_AMP_DIN,
+            .din = I2S_GPIO_UNUSED,
+            .invert_flags = { .mclk_inv = false, .bclk_inv = false, .ws_inv = false },
+        },
+    };
+    ESP_ERROR_CHECK(i2s_channel_init_std_mode(tx_chan, &tx_std));
+    i2s_event_callbacks_t cb = { .on_send_q_ovf = al_vaciarse_tx };
+    ESP_ERROR_CHECK(i2s_channel_register_event_callback(tx_chan, &cb, NULL));
+    ESP_ERROR_CHECK(i2s_channel_enable(tx_chan));
+
+    // Paso-alto y[n] = x[n] - x[n-1] + a y[n-1], con a = exp(-2 pi fc / fs)
+    a_dc = expf(-2.0f * (float)M_PI * FC_DC_HZ / (float)fs);
+}
+
+void audio_rx_fijar_fs(uint32_t fs)
+{
+    i2s_std_clk_config_t clk = I2S_STD_CLK_DEFAULT_CONFIG(fs);
+    ESP_ERROR_CHECK(i2s_channel_disable(rx_chan));
+    ESP_ERROR_CHECK(i2s_channel_reconfig_std_clock(rx_chan, &clk));
+    ESP_ERROR_CHECK(i2s_channel_enable(rx_chan));
+    a_dc = expf(-2.0f * (float)M_PI * FC_DC_HZ / (float)fs);
+}
+
+void audio_tx_fijar_fs(uint32_t fs)
+{
+    i2s_std_clk_config_t clk = reloj_tx(fs);
+    ESP_ERROR_CHECK(i2s_channel_disable(tx_chan));
+    ESP_ERROR_CHECK(i2s_channel_reconfig_std_clock(tx_chan, &clk));
+    ESP_ERROR_CHECK(i2s_channel_enable(tx_chan));
+}
+
+void audio_leer_bloque(float *x, int canal)
+{
+    size_t leidos = 0;
+    i2s_channel_read(rx_chan, raw_rx, sizeof(raw_rx), &leidos, portMAX_DELAY);
+    for (int n = 0; n < TAM_BLOQUE; n++) {
+        int32_t s24 = raw_rx[2 * n + canal] >> 8;          // 24 bits con signo
+        float v = (float)s24 / 8388608.0f;                  // a [-1, 1)
+        float y = v - x_ant + a_dc * y_ant;
+        x_ant = v;
+        y_ant = y;
+        x[n] = y;
+    }
+}
+
+void audio_escribir_bloque(const float *y, size_t n)
+{
+    // Por trozos de TAM_BLOQUE (el reproductor entrega tramas MP3 de 1152 muestras)
+    while (n > 0) {
+        size_t m = n > TAM_BLOQUE ? TAM_BLOQUE : n;
+        for (size_t k = 0; k < m; k++) {
+            float v = y[k];
+            if (v > 0.99997f) v = 0.99997f;
+            if (v < -1.0f) v = -1.0f;
+            int16_t s = (int16_t)lrintf(v * 32767.0f);
+            raw_tx[2 * k] = s;
+            raw_tx[2 * k + 1] = s;
+        }
+        size_t escritos = 0;
+        i2s_channel_write(tx_chan, raw_tx, m * 2 * sizeof(int16_t), &escritos, portMAX_DELAY);
+        y += m;
+        n -= m;
+    }
+}
+
+uint32_t audio_subdesbordes(void)
+{
+    return subdesbordes;
+}
+\end{lstlisting}
+
+\subsection{Tarea DSP (Problemas 9 a 13)}
+Lazo de bloques de 256 muestras en el núcleo 1 para cada modo.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/tarea\_dsp.c}}]
+#include "tarea_dsp.h"
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include "freertos/task.h"
+#include "esp_cpu.h"
+#include "esp_heap_caps.h"
+#include "esp_timer.h"
+#include "estado.h"
+#include "audio_io.h"
+#include "sd_io.h"
+#include "lector_audio.h"
+#include "ima_adpcm.h"
+#include "wavelet_rt.h"
+
+QueueHandle_t g_q_entrada;
+dsp_cadena_t g_dsp;
+
+#define F_CPU   (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1e6f)
+#define DMA_TX_DESC  6                      // igual que en audio_io.c
+
+static float y[LECTOR_MAX_MUESTRAS];
+static int16_t pcm[LECTOR_MAX_MUESTRAS];
+static lector_t lector;
+static wrt_t wrt;
+static float fase = 0.0f;
+static float rampa_g = 0.0f, rampa_paso = 0.0f;
+static bool por_mic = true;                 // quien marca el ritmo: el microfono o la salida
+static uint32_t iteracion = 0;              // bloques del microfono atendidos (base de tiempo del eco)
+
+static uint32_t ciclos(void) { return esp_cpu_get_cycle_count(); }
+
+// ---------------------------------------------------------------- salida
+// Rampa de ganancia: evita clics al empezar, detener o cambiar de fs (P11d)
+static void subir(void)
+{
+    rampa_g = 0.0f;
+    rampa_paso = 1.0f / (0.01f * g_estado.fs_tx);      // 10 ms
+}
+
+static void aplicar_rampa(float *x, int n)
+{
+    if (rampa_paso == 0.0f && rampa_g == 1.0f) return;
+    for (int k = 0; k < n; k++) {
+        rampa_g += rampa_paso;
+        if (rampa_g >= 1.0f) { rampa_g = 1.0f; if (rampa_paso > 0) rampa_paso = 0.0f; }
+        if (rampa_g <= 0.0f) { rampa_g = 0.0f; if (rampa_paso < 0) rampa_paso = 0.0f; }
+        x[k] *= rampa_g;
+    }
+}
+
+// [wavelet] -> filtro -> EQ -> limitador -> rampa -> I2S1
+static void procesar_y_escribir(float *x, int n)
+{
+    uint32_t c0 = ciclos();
+    if (g_estado.wavelet_on) {
+        wrt_procesar(&wrt, x, n, g_estado.umbral);
+        for (int j = 0; j <= WRT_J; j++) g_estado.energias_db[j] = 10.0f * log10f(wrt.energia[j] + 1e-12f);
+        g_estado.ciclos_wavelet = wrt.ciclos_ultima;
+        g_estado.ciclos_wavelet_max = wrt.ciclos_max;
+    }
+    dsp_procesar(&g_dsp, x, n);
+    g_estado.ciclos_dsp = (uint32_t)((uint64_t)(ciclos() - c0) * TAM_BLOQUE / n);   // por bloque de 256
+    aplicar_rampa(x, n);
+    audio_escribir_bloque(x, n);
+}
+
+static void escribir_silencio(int n)
+{
+    static const float z[TAM_BLOQUE] = {0};
+    while (n > 0) {
+        int m = n > TAM_BLOQUE ? TAM_BLOQUE : n;
+        audio_escribir_bloque(z, m);
+        n -= m;
+    }
+}
+
+// Cambio de fs del I2S1 sin clics (P11d): la senal anterior ya termino en silencio o en rampa de bajada;
+// se llenan los descriptores DMA con ceros, se reconfigura el reloj, se recalculan los coeficientes con el
+// estado de los filtros ya en cero y la senal nueva entra con rampa de subida.
+static void fijar_fs_tx(uint32_t fs)
+{
+    if (fs == g_estado.fs_tx) return;
+    float z[TAM_BLOQUE];
+    for (int k = 0; k < DMA_TX_DESC + 1; k++) {
+        memset(z, 0, sizeof(z));
+        dsp_procesar(&g_dsp, z, TAM_BLOQUE);           // vacia el estado de los filtros y conmuta pendientes
+        escribir_silencio(TAM_BLOQUE);
+    }
+    audio_tx_fijar_fs(fs);
+    dsp_fijar_fs(&g_dsp, fs);
+    memset(z, 0, sizeof(z));
+    dsp_procesar(&g_dsp, z, TAM_BLOQUE);               // conmuta a los coeficientes nuevos
+    wrt_reiniciar(&wrt);
+    g_estado.fs_tx = fs;
+    subir();
+}
+
+// ---------------------------------------------------------------- reproductor (P11)
+static bool repr_abierto = false;
+static struct {
+    uint32_t llamadas, muestras, max_n;
+    uint64_t c_dec, c_proc;
+    uint32_t c_dec_max, c_proc_max;       // por llamada (una trama en MP3)
+    uint32_t sub0, sub;
+    int64_t t0_us, t_us;
+    uint32_t fs, bitrate, errores;
+    lector_formato_t formato;
+    bool listo;
+} rs;
+
+static void repr_empezar(void)
+{
+    g_estado.repr_pedido = false;
+    if (lector_abrir(&lector, sd_fuente_leer, NULL) != 0) {
+        printf("Formato no soportado (WAV PCM16, WAV IMA ADPCM mono o MP3)\n");
+        sd_reproducir_parar();
+        return;
+    }
+    printf("Reproduciendo %s: %s, %lu Hz, %d canal(es)%s\n", sd_archivo(g_estado.repr_indice) ?: "?",
+           lector_nombre_formato(lector.formato), (unsigned long)lector.fs, lector.canales,
+           lector.canales == 2 ? ", se mezcla a mono antes de procesar" : "");
+    memset(&rs, 0, sizeof(rs));
+    rs.fs = lector.fs;
+    rs.formato = lector.formato;
+    repr_abierto = true;
+    g_estado.repr_activo = true;
+    if (lector.fs != g_estado.fs_tx) fijar_fs_tx(lector.fs);
+    else subir();
+}
+
+static void repr_terminar(bool natural)
+{
+    rs.errores = lector.errores;
+    lector_cerrar(&lector);
+    sd_reproducir_parar();
+    repr_abierto = false;
+    g_estado.repr_activo = false;
+    g_estado.repr_parar = false;
+    rs.listo = true;
+    printf("%s\n", natural ? "Fin del archivo" : "Reproduccion detenida");
+    tarea_dsp_imprimir_repr();
+}
+
+static void repr_paso(void)
+{
+    uint32_t c0 = ciclos();
+    int n = lector_leer(&lector, pcm, LECTOR_MAX_MUESTRAS);
+    uint32_t c_dec = ciclos() - c0;
+    if (n <= 0) {
+        escribir_silencio(TAM_BLOQUE);
+        repr_terminar(true);
+        return;
+    }
+    if (lector.fs != g_estado.fs_tx) fijar_fs_tx(lector.fs);
+    for (int k = 0; k < n; k++) y[k] = pcm[k] * (1.0f / 32768.0f);
+    bool parar = g_estado.repr_parar;
+    if (parar) rampa_paso = -1.0f / n;                 // desvanece en esta porcion
+    uint32_t c1 = ciclos();
+    procesar_y_escribir(y, n);
+    uint32_t c_proc = ciclos() - c1;                   // incluye la espera de i2s_channel_write si el DMA esta lleno
+    // Estadisticas (la primera porcion no cuenta: hasta ahi el DMA pudo vaciarse mientras se abria el archivo)
+    if (rs.llamadas == 0) {
+        rs.sub0 = audio_subdesbordes();
+        rs.t0_us = esp_timer_get_time();
+    } else {
+        rs.c_dec += c_dec;
+        rs.c_proc += g_estado.ciclos_dsp * (uint64_t)n / TAM_BLOQUE;
+        if (c_dec > rs.c_dec_max) rs.c_dec_max = c_dec;
+        uint32_t cp = (uint32_t)((uint64_t)g_estado.ciclos_dsp * n / TAM_BLOQUE);
+        if (cp > rs.c_proc_max) rs.c_proc_max = cp;
+        rs.muestras += n;
+        (void)c_proc;
+    }
+    rs.llamadas++;
+    if ((uint32_t)n > rs.max_n) rs.max_n = n;
+    rs.sub = audio_subdesbordes() - rs.sub0;
+    rs.t_us = esp_timer_get_time() - rs.t0_us;
+    rs.bitrate = lector.bitrate;
+    if (parar) {
+        escribir_silencio(TAM_BLOQUE);
+        repr_terminar(false);
+    }
+}
+
+void tarea_dsp_imprimir_repr(void)
+{
+    if (rs.muestras == 0) { printf("Sin reproduccion medida\n"); return; }
+    // Todo se expresa por trama MPEG-1 de 1152 muestras para comparar formatos
+    float por_trama = 1152.0f / rs.muestras;
+    float dec_ms = rs.c_dec * por_trama / F_CPU * 1e3f;
+    float proc_ms = rs.c_proc * por_trama / F_CPU * 1e3f;
+    float trama_ms = 1152.0f / rs.fs * 1e3f;
+    printf("%s a %lu Hz%s: %.1f s reproducidos, %lu llamadas al decodificador (hasta %lu muestras)\n",
+           lector_nombre_formato(rs.formato), (unsigned long)rs.fs,
+           rs.formato == FMT_MP3 ? "" : " (MP3: una llamada = una trama)", rs.t_us / 1e6f,
+           (unsigned long)rs.llamadas, (unsigned long)rs.max_n);
+    if (rs.formato == FMT_MP3) printf("  tasa del ultimo marco %lu kbit/s, errores de decodificacion %lu\n",
+                                      (unsigned long)(rs.bitrate / 1000), (unsigned long)rs.errores);
+    printf("  por trama de 1152 muestras (%.2f ms): decodificar %.3f ms (max %.3f por llamada), procesar %.3f ms (max %.3f)\n",
+           trama_ms, dec_ms, rs.c_dec_max / F_CPU * 1e3f, proc_ms, rs.c_proc_max / F_CPU * 1e3f);
+    printf("  carga del nucleo 1 por la cadena: %.1f %%; subdesbordamientos del I2S1: %lu\n",
+           100.0f * (dec_ms + proc_ms) / trama_ms, (unsigned long)rs.sub);
+    printf("  DMA de salida: %d descriptores x %d muestras = %.1f ms de latencia de salida\n",
+           DMA_TX_DESC, TAM_BLOQUE, DMA_TX_DESC * TAM_BLOQUE * 1e3f / rs.fs);
+}
+
+// ---------------------------------------------------------------- grabacion en RAM (P10e)
+static uint8_t *ram_buf = NULL;
+static uint32_t ram_cap = 0, ram_bloques = 0, ram_lect = 0, ram_fs = 0;
+static ima_estado_t ram_ima;
+static int16_t ram_pend[IMA_MUESTRAS_BLOQUE];
+static int ram_npend = 0, ram_dec_i = 0, ram_dec_n = 0, ram_pausa = 0;
+static uint64_t ram_c_cod = 0, ram_c_dec = 0;
+static uint32_t ram_m_cod = 0, ram_m_dec = 0;
+
+static void ram_liberar(void)
+{
+    free(ram_buf);
+    ram_buf = NULL;
+    ram_cap = ram_bloques = 0;
+    g_estado.ram = RAM_VACIO;
+}
+
+static void ram_empezar(void)
+{
+    g_estado.ram_pedido = false;
+    ram_liberar();
+    uint32_t s = g_estado.ram_segundos ? g_estado.ram_segundos : 5;
+    ram_fs = g_estado.fs_rx;
+    uint32_t muestras = s * ram_fs;
+    ram_cap = (muestras + IMA_MUESTRAS_BLOQUE - 1) / IMA_MUESTRAS_BLOQUE;
+    ram_buf = heap_caps_malloc(ram_cap * IMA_BLOQUE_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (!ram_buf) {
+        printf("No hay %lu B contiguos en la RAM interna (bloque libre mayor %u B)\n",
+               (unsigned long)(ram_cap * IMA_BLOQUE_BYTES),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+        ram_cap = 0;
+        return;
+    }
+    memset(&ram_ima, 0, sizeof(ram_ima));
+    ram_npend = 0;
+    ram_c_cod = ram_c_dec = 0;
+    ram_m_cod = ram_m_dec = 0;
+    g_estado.ram = RAM_GRABANDO;
+    printf("Grabando %lu s en RAM (IMA ADPCM, %lu B)...\n", (unsigned long)s, (unsigned long)(ram_cap * IMA_BLOQUE_BYTES));
+}
+
+static void ram_grabar(const float *x)
+{
+    for (int k = 0; k < TAM_BLOQUE && g_estado.ram == RAM_GRABANDO; k++) {
+        float v = x[k] * 32768.0f;
+        if (v > 32767.0f) v = 32767.0f;
+        if (v < -32768.0f) v = -32768.0f;
+        ram_pend[ram_npend++] = (int16_t)lrintf(v);
+        if (ram_npend == IMA_MUESTRAS_BLOQUE) {
+            uint32_t c0 = ciclos();
+            ima_codificar_bloque(&ram_ima, ram_pend, IMA_MUESTRAS_BLOQUE, ram_buf + ram_bloques * IMA_BLOQUE_BYTES);
+            ram_c_cod += ciclos() - c0;
+            ram_m_cod += IMA_MUESTRAS_BLOQUE;
+            ram_npend = 0;
+            if (++ram_bloques == ram_cap) {
+                ram_lect = 0;
+                ram_dec_i = ram_dec_n = 0;
+                ram_pausa = 0;
+                g_estado.ram = RAM_REPRODUCIENDO;
+                printf("Listo. Reproduciendo en bucle con filtro y EQ (cambie ganancias o potenciometros en vivo).\n");
+                tarea_dsp_imprimir_ram();
+            }
+        }
+    }
+}
+
+// Entrega TAM_BLOQUE muestras de la grabacion; entre vueltas deja 0.5 s de silencio
+static void ram_reproducir_bloque(float *x)
+{
+    for (int k = 0; k < TAM_BLOQUE; k++) {
+        if (ram_pausa > 0) { ram_pausa--; x[k] = 0.0f; continue; }
+        if (ram_dec_i == ram_dec_n) {
+            if (ram_lect == ram_bloques) {
+                ram_lect = 0;
+                ram_pausa = ram_fs / 2;
+                x[k] = 0.0f;
+                ram_dec_i = ram_dec_n = 0;
+                continue;
+            }
+            uint32_t c0 = ciclos();
+            ima_decodificar_bloque(ram_buf + ram_lect * IMA_BLOQUE_BYTES, pcm);
+            ram_c_dec += ciclos() - c0;
+            ram_m_dec += IMA_MUESTRAS_BLOQUE;
+            ram_lect++;
+            ram_dec_i = 0;
+            ram_dec_n = IMA_MUESTRAS_BLOQUE;
+        }
+        x[k] = pcm[ram_dec_i++] * (1.0f / 32768.0f);
+    }
+}
+
+void tarea_dsp_imprimir_ram(void)
+{
+    uint32_t fs = ram_fs ? ram_fs : FS_GRABACION;
+    uint32_t s = g_estado.ram_segundos ? g_estado.ram_segundos : 5;
+    uint32_t m = s * fs;
+    printf("%lu s a %lu Hz = %lu muestras: int16 %lu B, float32 %lu B, IMA ADPCM %lu B (%lu bloques de 256 B)\n",
+           (unsigned long)s, (unsigned long)fs, (unsigned long)m, (unsigned long)(2 * m), (unsigned long)(4 * m),
+           (unsigned long)(((m + IMA_MUESTRAS_BLOQUE - 1) / IMA_MUESTRAS_BLOQUE) * IMA_BLOQUE_BYTES),
+           (unsigned long)((m + IMA_MUESTRAS_BLOQUE - 1) / IMA_MUESTRAS_BLOQUE));
+    printf("RAM interna libre %u B, bloque contiguo mayor %u B, PSRAM libre %u B\n",
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+    if (ram_m_cod) printf("Ciclos por muestra: codificar ADPCM %.1f", (float)ram_c_cod / ram_m_cod);
+    if (ram_m_dec) printf(", decodificar %.1f", (float)ram_c_dec / ram_m_dec);
+    if (ram_m_cod) printf("\n");
+}
+
+// ---------------------------------------------------------------- latencia microfono -> parlante (P12b)
+// Se emite un pulso corto y se busca en el microfono. Base de tiempo: un bloque de entrada por iteracion.
+static struct {
+    int estado;                // 0 inactivo, 1 midiendo ruido, 2 emitir, 3 escuchar
+    uint32_t cont, k0;
+    double suma;
+    uint32_t nsuma;
+    float umbral;
+} eco;
+
+static bool eco_bloque(const float *x, float *salida)
+{
+    if (eco.estado == 0) {
+        if (!g_estado.eco_pedido) return false;
+        g_estado.eco_pedido = false;
+        eco.estado = 1;
+        eco.cont = 0;
+        eco.suma = 0;
+        eco.nsuma = 0;
+    }
+    uint32_t fs = g_estado.fs_rx;
+    memset(salida, 0, TAM_BLOQUE * sizeof(float));
+    if (eco.estado == 1) {                              // 0.3 s de silencio para medir el ruido de fondo
+        for (int k = 0; k < TAM_BLOQUE; k++) { eco.suma += x[k] * x[k]; }
+        eco.nsuma += TAM_BLOQUE;
+        if (++eco.cont * TAM_BLOQUE >= 0.3f * fs) {
+            float rms = sqrtf(eco.suma / eco.nsuma);
+            eco.umbral = fmaxf(10.0f * rms, 0.01f);
+            eco.estado = 2;
+        }
+    } else if (eco.estado == 2) {                       // pulso de 2 kHz con ventana de Hann, 2 ms, al inicio del bloque
+        int L = (int)(0.002f * fs);
+        for (int k = 0; k < L && k < TAM_BLOQUE; k++) {
+            float w = 0.5f * (1.0f - cosf(2.0f * (float)M_PI * k / L));
+            salida[k] = 0.5f * w * sinf(2.0f * (float)M_PI * 2000.0f * k / fs);
+        }
+        eco.k0 = iteracion;
+        eco.estado = 3;
+    } else if (eco.estado == 3) {
+        for (int k = 0; k < TAM_BLOQUE; k++) {
+            if (fabsf(x[k]) > eco.umbral) {
+                uint32_t L = (iteracion - eco.k0) * TAM_BLOQUE + k;
+                printf("Latencia del lazo parlante -> aire -> microfono: %lu muestras = %.2f ms (umbral %.4f)\n",
+                       (unsigned long)L, L * 1e3f / fs, eco.umbral);
+                printf("  teoria: DMA de entrada ~%d muestras (1 bloque) + procesamiento %d + DMA de salida hasta %d (%d descriptores)\n"
+                       "          + acustica d/343 m/s + retardo de grupo del INMP441; restar la acustica para la del modo Monitorear\n",
+                       TAM_BLOQUE, TAM_BLOQUE, DMA_TX_DESC * TAM_BLOQUE, DMA_TX_DESC);
+                eco.estado = 0;
+                return true;
+            }
+        }
+        if ((iteracion - eco.k0) * TAM_BLOQUE > fs / 2) {
+            printf("No se detecto el pulso en 0.5 s (suba el volumen o acerque el microfono)\n");
+            eco.estado = 0;
+        }
+    }
+    return true;
+}
+
+// ---------------------------------------------------------------- modos
+static void salir(modo_t m)
+{
+    switch (m) {
+    case MODO_GRABAR:
+        if (sd_grabando()) sd_grabar_parar();
+        break;
+    case MODO_REPRODUCIR:
+        if (repr_abierto) { g_estado.repr_parar = true; repr_paso(); }
+        else if (g_estado.repr_pedido) { g_estado.repr_pedido = false; sd_reproducir_parar(); }
+        break;
+    case MODO_RAM:
+        if (g_estado.ram == RAM_REPRODUCIENDO) {
+            ram_reproducir_bloque(y);
+            rampa_paso = -1.0f / TAM_BLOQUE;
+            procesar_y_escribir(y, TAM_BLOQUE);
+        }
+        ram_liberar();
+        break;
+    case MODO_WAVELET:
+        g_estado.wavelet_on = false;
+        g_estado.fs_pedida = FS_GRABACION;
+        break;
+    default:
+        break;
+    }
+}
+
+static void entrar(modo_t m)
+{
+    if (m == MODO_WAVELET) {
+        g_estado.fs_pedida = 16000;                    // P13c
+        wrt_reiniciar(&wrt);
+        g_estado.wavelet_on = true;
+    }
+    if (m == MODO_RAM) g_estado.ram = RAM_VACIO;
+}
+
+static void atender_modo(void)
+{
+    static bool bajando = false;
+    modo_t m = g_estado.modo_pedido;
+    if (m == g_estado.modo) { bajando = false; return; }
+    modo_t v = g_estado.modo;
+    // Los modos que suenan con el ritmo del microfono terminan con un bloque de rampa de bajada (sin clic)
+    if ((v == MODO_TONO || v == MODO_MONITOR || v == MODO_WAVELET) && por_mic && rampa_g > 0.0f) {
+        if (!bajando) { bajando = true; rampa_paso = -1.0f / TAM_BLOQUE; }
+        return;
+    }
+    bajando = false;
+    salir(v);
+    entrar(m);
+    g_estado.modo = m;
+    subir();
+    printf("[modo] %s\n", MODO_NOMBRES[m]);
+}
+
+// ---------------------------------------------------------------- tarea
+void tarea_dsp_iniciar(void)
+{
+    g_q_entrada = xQueueCreate(8, sizeof(bloque_t));
+    wrt_iniciar(&wrt, ciclos);
+}
+
+static void bloque_del_microfono(bloque_t *b, float *out)
+{
+    iteracion++;
+    if (g_estado.capturando) {
+        for (int n = 0; n < TAM_BLOQUE && g_estado.cap_idx < g_estado.cap_len; n++) {
+            float v = b->x[n] * 32767.0f;
+            if (v > 32767.0f) v = 32767.0f;
+            if (v < -32768.0f) v = -32768.0f;
+            g_estado.cap_buf[g_estado.cap_idx++] = (int16_t)lrintf(v);
+        }
+        if (g_estado.cap_idx >= g_estado.cap_len) g_estado.capturando = false;
+    }
+    if (eco_bloque(b->x, out)) {                        // la medicion de latencia manda sobre la salida
+        audio_escribir_bloque(out, TAM_BLOQUE);
+        return;
+    }
+    switch (g_estado.modo) {
+    case MODO_TONO: {
+        float df = 2.0f * (float)M_PI * g_estado.tono_hz / g_estado.fs_tx;
+        for (int n = 0; n < TAM_BLOQUE; n++) {
+            out[n] = g_estado.tono_amp * sinf(fase);
+            fase += df;
+            if (fase > 2.0f * (float)M_PI) fase -= 2.0f * (float)M_PI;
+        }
+        procesar_y_escribir(out, TAM_BLOQUE);
+        break;
+    }
+    case MODO_MONITOR:
+    case MODO_WAVELET:
+        memcpy(out, b->x, TAM_BLOQUE * sizeof(float));
+        procesar_y_escribir(out, TAM_BLOQUE);
+        break;
+    case MODO_GRABAR:
+        if (sd_grabando()) {
+            sd_grabar_empujar(b->x, TAM_BLOQUE);
+            g_estado.grab_muestras += TAM_BLOQUE;
+            if (g_estado.grab_limite && g_estado.grab_muestras >= g_estado.grab_limite) sd_grabar_parar();
+        }
+        escribir_silencio(TAM_BLOQUE);                  // sin parlante: evita la realimentacion en la grabacion
+        break;
+    case MODO_RAM:
+        if (g_estado.ram == RAM_GRABANDO) ram_grabar(b->x);
+        escribir_silencio(TAM_BLOQUE);
+        break;
+    default:                                            // Reproducir sin archivo
+        escribir_silencio(TAM_BLOQUE);
+        break;
+    }
+}
+
+void tarea_dsp(void *p)
+{
+    (void)p;
+    static bloque_t b;
+    subir();
+    while (1) {
+        atender_modo();
+        if (g_estado.modo == MODO_REPRODUCIR && g_estado.repr_pedido && !repr_abierto) repr_empezar();
+        if (g_estado.ram_parar) {
+            g_estado.ram_parar = false;
+            if (g_estado.ram == RAM_REPRODUCIENDO) {         // ultimo bloque con rampa de bajada
+                ram_reproducir_bloque(y);
+                rampa_paso = -1.0f / TAM_BLOQUE;
+                procesar_y_escribir(y, TAM_BLOQUE);
+            }
+            if (g_estado.ram != RAM_VACIO) { ram_liberar(); printf("RAM liberada\n"); }
+        }
+        if (g_estado.modo == MODO_RAM && g_estado.ram_pedido) ram_empezar();
+
+        bool marca_salida = (g_estado.modo == MODO_REPRODUCIR && repr_abierto) ||
+                            (g_estado.modo == MODO_RAM && g_estado.ram == RAM_REPRODUCIENDO);
+        if (marca_salida) {
+            if (por_mic) {                              // el microfono deja de alimentar la cola
+                por_mic = false;
+                g_estado.mic_a_dsp = false;
+            }
+            if (g_estado.modo == MODO_REPRODUCIR) {
+                repr_paso();
+            } else {
+                ram_reproducir_bloque(y);
+                procesar_y_escribir(y, TAM_BLOQUE);
+            }
+            continue;
+        }
+        if (!por_mic) {                                 // vuelve el ritmo del microfono
+            xQueueReset(g_q_entrada);
+            por_mic = true;
+            g_estado.mic_a_dsp = true;
+            subir();
+        }
+        if (xQueueReceive(g_q_entrada, &b, pdMS_TO_TICKS(100)) != pdTRUE) continue;
+        // En los modos del microfono la salida usa la misma fs que la entrada
+        if (g_estado.fs_tx != g_estado.fs_rx) fijar_fs_tx(g_estado.fs_rx);
+        bloque_del_microfono(&b, y);
+    }
+}
+\end{lstlisting}
+
+\subsection{Cadena de procesamiento: filtros, ecualizador y limitador (Problemas 8 y 9)}
+Biquads y FIR de esp-dsp, ecualizador de tres bandas con doble banco y limitador.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/dsp\_cadena.h}}]
+#pragma once
+// Cadena de procesamiento del Problema 8 y 9: filtro seleccionado -> ecualizador de 3 bandas -> limitador.
+// Todo en float32 (la FPU del ESP32 es de precision simple). Los biquads usan dsps_biquad_f32 de esp-dsp,
+// forma directa II con coef = {b0, b1, b2, a1, a2} y denominador 1 + a1 z^-1 + a2 z^-2.
+#include <stdbool.h>
+#include <stdint.h>
+#include "esp_dsp.h"
+
+#define EQ_F_GRAVES   200.0f
+#define EQ_F_MEDIOS   1000.0f
+#define EQ_F_AGUDOS   8000.0f
+#define EQ_Q          0.7071f
+#define EQ_MAX_DB     12.0f
+#define FIR_N         65          // orden 64 (P8d)
+// Agudos cuando 8 kHz no cabe (fs = 16 kHz del modo wavelet, donde w0 = pi y el high-shelf degenera, P9b).
+// 0: la seccion de agudos queda en 0 dB (pasa todo). 1: se baja a 0.4 fs (6.4 kHz a 16 kHz).
+// DECISIONES 4, opcion B: a 16 kHz (modo wavelet) el high-shelf de 8 kHz cae en Nyquist y
+// degenera en H = 1; se desplaza a 0.4 fs para que la perilla de agudos siga actuando (la guia lo permite, P9).
+#define EQ_AGUDOS_DESPLAZAR  1
+
+typedef enum { RBJ_PB, RBJ_PA, RBJ_PASABANDA, RBJ_NOTCH, RBJ_PEAKING, RBJ_LOWSHELF, RBJ_HIGHSHELF } rbj_tipo_t;
+
+typedef enum {
+    FILTRO_NINGUNO = 0,
+    FILTRO_PB_BIQUAD,     // pasa-bajo Butterworth 2.o orden, 4 kHz
+    FILTRO_PB_FIR,        // pasa-bajo FIR de orden 64 (Hamming), fc = fs/4 (4 kHz a 16 kHz)
+    FILTRO_PA,            // pasa-alto Butterworth 2.o orden, 100 Hz (ruido de manipulacion y viento)
+    FILTRO_NOTCH,         // notch de 60 Hz, Q = 10 (zumbido de la red)
+    FILTRO_VOZ,           // pasa-banda 300-3400 Hz
+    FILTRO_CANTIDAD
+} filtro_t;
+
+extern const char *const FILTRO_NOMBRES[FILTRO_CANTIDAD];
+
+// Banco de coeficientes del ecualizador (Codigo 2 de la guia) mas la ganancia de compensacion
+typedef struct { float coef[3][5]; float w[3][2]; } eq_bank_t;
+
+typedef struct {
+    filtro_t tipo;
+    float coef[5];
+    float w[2];
+} filtro_bank_t;
+
+typedef struct {
+    float fs;
+    // Ecualizador: la interfaz escribe en el banco inactivo y el DSP conmuta al inicio de un bloque
+    eq_bank_t eq[2];
+    float pre[2];                 // preatenuacion de cada banco (ganancia compensada, P9c)
+    volatile int eq_activo;
+    volatile bool eq_pendiente;
+    volatile bool eq_on;
+    float g_db[3];                // ganancias del banco mas reciente (graves, medios, agudos)
+    float pre_db;                 // preatenuacion del banco mas reciente, en dB
+    // Filtro seleccionado, con el mismo esquema de dos bancos
+    filtro_bank_t fil[2];
+    volatile int fil_activo;
+    volatile bool fil_pendiente;
+    fir_f32_t fir;
+    float fir_coef[FIR_N];
+    float fir_delay[FIR_N + 4];   // dsps_fir_init_f32 pone en cero N + 4 posiciones (ver su documentacion)
+    // Limitador de seguridad
+    volatile bool limitador;
+    volatile float volumen;       // ganancia de salida antes del limitador (lineal; 1 = 0 dB)
+    uint32_t recortes;            // muestras que entraron a la zona del limitador
+} dsp_cadena_t;
+
+// Coeficientes de Bristow-Johnson normalizados (a0 = 1). Se calculan en doble precision (solo al cambiar parametros).
+void rbj_coef(rbj_tipo_t tipo, float f0, float Q, float dB, float fs, float c[5]);
+
+// Respuesta en dB de una cascada de n biquads en la frecuencia f
+float biquads_respuesta_db(const float coef[][5], int n, float f, float fs);
+
+void dsp_init(dsp_cadena_t *d, float fs);
+// Cambia fs y recalcula todo (P9b, P11d). No llamar con un cambio pendiente.
+void dsp_fijar_fs(dsp_cadena_t *d, float fs);
+// Devuelven false si todavia hay un cambio pendiente de conmutar (reintentar en el siguiente ciclo)
+bool dsp_fijar_eq(dsp_cadena_t *d, float g_graves, float g_medios, float g_agudos);
+bool dsp_fijar_filtro(dsp_cadena_t *d, filtro_t tipo);
+// Procesa n muestras en el mismo arreglo. Lo llama solo la tarea DSP.
+void dsp_procesar(dsp_cadena_t *d, float *x, int n);
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/dsp\_cadena.c}}]
+#include "dsp_cadena.h"
+#include <math.h>
+#include <string.h>
+#include "coef_p8.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+
+// Protege el calculo en los bancos inactivos: lo hacen la tarea de potenciometros, la de comandos y la DSP (al cambiar fs)
+static SemaphoreHandle_t candado = NULL;
+static void tomar(void) { if (candado) xSemaphoreTake(candado, portMAX_DELAY); }
+static void soltar(void) { if (candado) xSemaphoreGive(candado); }
+
+const char *const FILTRO_NOMBRES[FILTRO_CANTIDAD] = {
+    "ninguno", "pb_biquad", "pb_fir", "pa", "notch", "voz"
+};
+
+void rbj_coef(rbj_tipo_t tipo, float f0, float Q, float dB, float fs, float c[5])
+{
+    // Formulas de R. Bristow-Johnson ("Audio EQ Cookbook"), transformacion bilineal con predistorsion en f0
+    double A = pow(10.0, dB / 40.0);
+    double w0 = 2.0 * M_PI * f0 / fs;
+    double cw = cos(w0), sw = sin(w0);
+    double al = sw / (2.0 * Q);
+    double sA = 2.0 * sqrt(A) * al;
+    double b0, b1, b2, a0, a1, a2;
+    switch (tipo) {
+    case RBJ_PB:
+        b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0;
+        a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al;
+        break;
+    case RBJ_PA:
+        b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0;
+        a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al;
+        break;
+    case RBJ_PASABANDA:                    // ganancia 0 dB en f0
+        b0 = al; b1 = 0; b2 = -al;
+        a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al;
+        break;
+    case RBJ_NOTCH:
+        b0 = 1; b1 = -2 * cw; b2 = 1;
+        a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al;
+        break;
+    case RBJ_PEAKING:
+        b0 = 1 + al * A; b1 = -2 * cw; b2 = 1 - al * A;
+        a0 = 1 + al / A; a1 = -2 * cw; a2 = 1 - al / A;
+        break;
+    case RBJ_LOWSHELF:
+        b0 = A * ((A + 1) - (A - 1) * cw + sA);
+        b1 = 2 * A * ((A - 1) - (A + 1) * cw);
+        b2 = A * ((A + 1) - (A - 1) * cw - sA);
+        a0 = (A + 1) + (A - 1) * cw + sA;
+        a1 = -2 * ((A - 1) + (A + 1) * cw);
+        a2 = (A + 1) + (A - 1) * cw - sA;
+        break;
+    case RBJ_HIGHSHELF:
+    default:
+        b0 = A * ((A + 1) + (A - 1) * cw + sA);
+        b1 = -2 * A * ((A - 1) + (A + 1) * cw);
+        b2 = A * ((A + 1) + (A - 1) * cw - sA);
+        a0 = (A + 1) - (A - 1) * cw + sA;
+        a1 = 2 * ((A - 1) - (A + 1) * cw);
+        a2 = (A + 1) - (A - 1) * cw - sA;
+        break;
+    }
+    c[0] = (float)(b0 / a0); c[1] = (float)(b1 / a0); c[2] = (float)(b2 / a0);
+    c[3] = (float)(a1 / a0); c[4] = (float)(a2 / a0);
+}
+
+float biquads_respuesta_db(const float coef[][5], int n, float f, float fs)
+{
+    double w = 2.0 * M_PI * f / fs;
+    double c1 = cos(w), s1 = -sin(w), c2 = cos(2 * w), s2 = -sin(2 * w);   // z^-1 y z^-2
+    double g = 0.0;
+    for (int k = 0; k < n; k++) {
+        const float *c = coef[k];
+        double nr = c[0] + c[1] * c1 + c[2] * c2, ni = c[1] * s1 + c[2] * s2;
+        double dr = 1.0 + c[3] * c1 + c[4] * c2, di = c[3] * s1 + c[4] * s2;
+        g += 10.0 * log10((nr * nr + ni * ni) / (dr * dr + di * di));
+    }
+    return (float)g;
+}
+
+// Con fs = 16 kHz, 8 kHz es Nyquist y el high-shelf degenera (alfa = 0, P9b): ver EQ_AGUDOS_DESPLAZAR
+static bool agudos_validos(float fs)
+{
+    return EQ_F_AGUDOS <= 0.4f * fs;
+}
+
+static void calcular_eq(dsp_cadena_t *d, int banco, const float g[3])
+{
+    eq_bank_t *b = &d->eq[banco];
+    rbj_coef(RBJ_LOWSHELF, EQ_F_GRAVES, EQ_Q, g[0], d->fs, b->coef[0]);
+    rbj_coef(RBJ_PEAKING, EQ_F_MEDIOS, EQ_Q, g[1], d->fs, b->coef[1]);
+    if (agudos_validos(d->fs)) {
+        rbj_coef(RBJ_HIGHSHELF, EQ_F_AGUDOS, EQ_Q, g[2], d->fs, b->coef[2]);
+    } else if (EQ_AGUDOS_DESPLAZAR) {
+        rbj_coef(RBJ_HIGHSHELF, 0.4f * d->fs, EQ_Q, g[2], d->fs, b->coef[2]);
+    } else {
+        const float id[5] = {1, 0, 0, 0, 0};          // seccion transparente
+        memcpy(b->coef[2], id, sizeof(id));
+    }
+    // Ganancia compensada (P9c): se preatenua el maximo de la respuesta, buscado en 64 frecuencias logaritmicas
+    float maxdb = 0.0f;
+    for (int k = 0; k < 64; k++) {
+        float f = 20.0f * powf(0.49f * d->fs / 20.0f, k / 63.0f);
+        float r = biquads_respuesta_db((const float (*)[5])b->coef, 3, f, d->fs);
+        if (r > maxdb) maxdb = r;
+    }
+    d->pre[banco] = powf(10.0f, -maxdb / 20.0f);
+    d->pre_db = -maxdb;
+    memcpy(d->g_db, g, sizeof(d->g_db));
+}
+
+static void calcular_filtro(dsp_cadena_t *d, int banco, filtro_t tipo)
+{
+    filtro_bank_t *f = &d->fil[banco];
+    f->tipo = tipo;
+    switch (tipo) {
+    case FILTRO_PB_BIQUAD: rbj_coef(RBJ_PB, 4000.0f, 0.7071f, 0.0f, d->fs, f->coef); break;
+    case FILTRO_PA:        rbj_coef(RBJ_PA, 100.0f, 0.7071f, 0.0f, d->fs, f->coef); break;
+    case FILTRO_NOTCH:     rbj_coef(RBJ_NOTCH, 60.0f, 10.0f, 0.0f, d->fs, f->coef); break;
+    case FILTRO_VOZ: {
+        float f0 = sqrtf(300.0f * 3400.0f);                    // centro geometrico, 1010 Hz
+        rbj_coef(RBJ_PASABANDA, f0, f0 / (3400.0f - 300.0f), 0.0f, d->fs, f->coef);
+        break;
+    }
+    default: memset(f->coef, 0, sizeof(f->coef)); f->coef[0] = 1.0f; break;
+    }
+}
+
+void dsp_init(dsp_cadena_t *d, float fs)
+{
+    if (candado == NULL) candado = xSemaphoreCreateMutex();
+    memset(d, 0, sizeof(*d));
+    d->fs = fs;
+    d->limitador = true;
+    d->volumen = 1.0f;
+    // El FIR de esp-dsp multiplica coeffs[0] por la muestra mas antigua: se guarda h invertido
+    for (int k = 0; k < FIR_N; k++) d->fir_coef[k] = FIR_PB4K_16K[FIR_N - 1 - k];
+    dsps_fir_init_f32(&d->fir, d->fir_coef, d->fir_delay, FIR_N);
+    const float g0[3] = {0, 0, 0};
+    calcular_eq(d, 0, g0);
+    calcular_filtro(d, 0, FILTRO_NINGUNO);
+}
+
+void dsp_fijar_fs(dsp_cadena_t *d, float fs)
+{
+    // Se recalculan en los bancos inactivos y se conmutan en el siguiente bloque, igual que un cambio de ganancia
+    tomar();
+    d->fs = fs;
+    float g[3];
+    memcpy(g, d->g_db, sizeof(g));
+    int e = d->eq_activo ^ 1, f = d->fil_activo ^ 1;
+    // Si habia un cambio sin conmutar, el banco inactivo ya trae el tipo de filtro nuevo
+    filtro_t tipo = d->fil_pendiente ? d->fil[f].tipo : d->fil[d->fil_activo].tipo;
+    calcular_eq(d, e, g);
+    calcular_filtro(d, f, tipo);
+    d->eq_pendiente = true;
+    d->fil_pendiente = true;
+    soltar();
+}
+
+bool dsp_fijar_eq(dsp_cadena_t *d, float g_graves, float g_medios, float g_agudos)
+{
+    tomar();
+    if (d->eq_pendiente) { soltar(); return false; }
+    float g[3] = {g_graves, g_medios, g_agudos};
+    for (int k = 0; k < 3; k++) {
+        if (g[k] > EQ_MAX_DB) g[k] = EQ_MAX_DB;
+        if (g[k] < -EQ_MAX_DB) g[k] = -EQ_MAX_DB;
+    }
+    calcular_eq(d, d->eq_activo ^ 1, g);
+    d->eq_pendiente = true;                 // el DSP conmuta al inicio del siguiente bloque
+    soltar();
+    return true;
+}
+
+bool dsp_fijar_filtro(dsp_cadena_t *d, filtro_t tipo)
+{
+    if (tipo >= FILTRO_CANTIDAD) return false;
+    tomar();
+    if (d->fil_pendiente) { soltar(); return false; }
+    calcular_filtro(d, d->fil_activo ^ 1, tipo);
+    d->fil_pendiente = true;
+    soltar();
+    return true;
+}
+
+static inline float limitar(float v, uint32_t *recortes)
+{
+    // Limitador suave: lineal hasta 0.9 y curva tanh hasta 1.0
+    const float u = 0.9f, r = 0.1f;
+    float a = fabsf(v);
+    if (a <= u) return v;
+    (*recortes)++;
+    float s = u + r * tanhf((a - u) / r);
+    return v > 0 ? s : -s;
+}
+
+void dsp_procesar(dsp_cadena_t *d, float *x, int n)
+{
+    // Conmutacion de bancos al inicio del bloque: el estado w pasa al banco nuevo para no cortar la senal
+    if (d->eq_pendiente) {
+        int nuevo = d->eq_activo ^ 1;
+        memcpy(d->eq[nuevo].w, d->eq[d->eq_activo].w, sizeof(d->eq[0].w));
+        d->eq_activo = nuevo;
+        d->eq_pendiente = false;
+    }
+    if (d->fil_pendiente) {
+        int nuevo = d->fil_activo ^ 1;
+        if (d->fil[nuevo].tipo == d->fil[d->fil_activo].tipo) {
+            memcpy(d->fil[nuevo].w, d->fil[d->fil_activo].w, sizeof(d->fil[0].w));
+        } else {
+            memset(d->fil[nuevo].w, 0, sizeof(d->fil[0].w));
+            memset(d->fir_delay, 0, sizeof(d->fir_delay));
+        }
+        d->fil_activo = nuevo;
+        d->fil_pendiente = false;
+    }
+
+    filtro_bank_t *f = &d->fil[d->fil_activo];
+    if (f->tipo == FILTRO_PB_FIR) {
+        dsps_fir_f32(&d->fir, x, x, n);
+    } else if (f->tipo != FILTRO_NINGUNO) {
+        dsps_biquad_f32(x, x, n, f->coef, f->w);
+    }
+
+    if (d->eq_on) {
+        eq_bank_t *b = &d->eq[d->eq_activo];
+        float pre = d->pre[d->eq_activo];
+        for (int k = 0; k < n; k++) x[k] *= pre;
+        for (int s = 0; s < 3; s++) dsps_biquad_f32(x, x, n, b->coef[s], b->w[s]);
+    }
+
+    // Volumen de salida: la voz llega del microfono a unos -30 dBFS y el ecualizador preatenua el
+    // refuerzo maximo (P9c), de modo que en Monitorear hace falta ganancia; el limitador evita el recorte.
+    float v = d->volumen;
+    if (v != 1.0f) {
+        for (int k = 0; k < n; k++) x[k] *= v;
+    }
+
+    if (d->limitador) {
+        for (int k = 0; k < n; k++) x[k] = limitar(x[k], &d->recortes);
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/potenciometros.c}}]
+// Lectura de los potenciometros por ADC1 con calibracion de fabrica, filtrado y control de cambios (P9e)
+#include "potenciometros.h"
+#include <math.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_idf_version.h"
+#include "esp_adc/adc_oneshot.h"
+#include "esp_adc/adc_cali.h"
+#include "esp_adc/adc_cali_scheme.h"
+#include "esp_log.h"
+#include "config.h"
+#include "estado.h"
+#include "dsp_cadena.h"
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 2, 0)
+#define ATENUACION ADC_ATTEN_DB_12
+#else
+#define ATENUACION ADC_ATTEN_DB_11
+#endif
+
+// GPIO34 = ADC1_CH6, GPIO36 = ADC1_CH0, GPIO39 = ADC1_CH3 (tabla 1 de la guia)
+static const adc_channel_t CANALES[3] = {ADC_CHANNEL_6, ADC_CHANNEL_0, ADC_CHANNEL_3};
+// Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 es poco lineal cerca de
+// 0 V y de 3.3 V, asi que los extremos del potenciometro se saturan a -12 y +12 dB
+#define MV_MIN     150.0f
+#define MV_MAX     3000.0f
+#define ZONA_MUERTA_DB  0.75f     // alrededor del centro se fuerza 0 dB
+#define HISTERESIS_DB   0.25f     // no se recalcula por cambios menores
+#define PASO_MAX_DB     1.0f      // cambio maximo por actualizacion (cada 20 ms): evita saltos audibles
+
+static const char *TAG = "pots";
+static adc_oneshot_unit_handle_t adc;
+static adc_cali_handle_t cali;
+static bool cali_ok = false;
+extern dsp_cadena_t g_dsp;
+
+void pots_init(void)
+{
+    adc_oneshot_unit_init_cfg_t u = { .unit_id = ADC_UNIT_1 };
+    ESP_ERROR_CHECK(adc_oneshot_new_unit(&u, &adc));
+    adc_oneshot_chan_cfg_t cc = { .atten = ATENUACION, .bitwidth = ADC_BITWIDTH_12 };
+    for (int k = 0; k < 3; k++) ESP_ERROR_CHECK(adc_oneshot_config_channel(adc, CANALES[k], &cc));
+#if ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
+    adc_cali_line_fitting_config_t lc = { .unit_id = ADC_UNIT_1, .atten = ATENUACION, .bitwidth = ADC_BITWIDTH_12 };
+    cali_ok = adc_cali_create_scheme_line_fitting(&lc, &cali) == ESP_OK;
+#endif
+    if (!cali_ok) ESP_LOGW(TAG, "Sin calibracion de fabrica (eFuse): se usa la conversion lineal nominal");
+}
+
+void pots_leer(int canal, int *crudo, int *mv)
+{
+    // 16 lecturas promediadas: baja el ruido del ADC unos 12 dB
+    int suma = 0, r = 0;
+    for (int k = 0; k < 16; k++) {
+        adc_oneshot_read(adc, CANALES[canal], &r);
+        suma += r;
+    }
+    *crudo = suma / 16;
+    if (cali_ok) adc_cali_raw_to_voltage(cali, *crudo, mv);
+    else *mv = *crudo * 3100 / 4095;
+}
+
+static float mv_a_db(float mv)
+{
+    float g = -EQ_MAX_DB + 2.0f * EQ_MAX_DB * (mv - MV_MIN) / (MV_MAX - MV_MIN);
+    if (g > EQ_MAX_DB) g = EQ_MAX_DB;
+    if (g < -EQ_MAX_DB) g = -EQ_MAX_DB;
+    if (fabsf(g) < ZONA_MUERTA_DB) g = 0.0f;
+    return g;
+}
+
+void pots_tarea(void *p)
+{
+    float mv_f[3] = {0}, aplicado[3] = {0};
+    bool primera = true;
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(20));
+        if (!g_estado.pots_activos) { primera = true; continue; }
+        bool cambio = false;
+        float objetivo[3];
+        for (int k = 0; k < 3; k++) {
+            int crudo, mv;
+            pots_leer(k, &crudo, &mv);
+            // paso-bajo de primer orden de la lectura (constante de tiempo de unos 100 ms)
+            mv_f[k] = primera ? mv : mv_f[k] + 0.2f * (mv - mv_f[k]);
+            objetivo[k] = mv_a_db(mv_f[k]);
+            if (fabsf(objetivo[k] - aplicado[k]) > HISTERESIS_DB) cambio = true;
+        }
+        primera = false;
+        if (!cambio) continue;
+        float nuevo[3];
+        for (int k = 0; k < 3; k++) {
+            float d = objetivo[k] - aplicado[k];
+            if (d > PASO_MAX_DB) d = PASO_MAX_DB;
+            if (d < -PASO_MAX_DB) d = -PASO_MAX_DB;
+            nuevo[k] = aplicado[k] + d;
+        }
+        if (dsp_fijar_eq(&g_dsp, nuevo[0], nuevo[1], nuevo[2])) {
+            for (int k = 0; k < 3; k++) aplicado[k] = nuevo[k];
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{microSD, grabación y reproducción (Problemas 10 y 11)}
+Tarea de E/S con memorias circulares, escritura de WAV y ADPCM y lectura de MP3, WAV y ADPCM.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/sd\_io.c}}]
+#include "sd_io.h"
+#include <ctype.h>
+#include <unistd.h>
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+#include <strings.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/stream_buffer.h"
+#include "esp_vfs_fat.h"
+#include "sdmmc_cmd.h"
+#include "driver/sdspi_host.h"
+#include "driver/spi_common.h"
+#include "esp_timer.h"
+#include "esp_log.h"
+#include "config.h"
+#include "grabador.h"
+#include "estado.h"
+
+static const char *TAG = "sd";
+
+typedef enum { SD_LIBRE, SD_GRABANDO, SD_CERRANDO, SD_REPRODUCIENDO } sd_modo_t;
+
+static sdmmc_card_t *tarjeta = NULL;
+static StreamBufferHandle_t sb_grab, sb_repr;
+static volatile sd_modo_t modo = SD_LIBRE;
+static volatile bool parar_repr = false, fin_archivo = false;
+static grabador_t grab;
+static char nombre_grab[16] = "";
+static FILE *f_repr = NULL;
+static char lista[SD_MAX_ARCHIVOS][64];
+static int n_lista = 0;
+static volatile uint32_t perdidos_grab = 0, esperas_repr = 0;
+static uint32_t ultima_lat_max = 0, ultima_escrituras = 0, ultimo_hist[8];
+static uint64_t ultima_lat_suma = 0;
+static uint8_t trozo[4096];
+
+static uint64_t reloj_us(void) { return (uint64_t)esp_timer_get_time(); }
+
+bool sd_iniciar(void)
+{
+    sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+    host.slot = SPI3_HOST;                         // VSPI: pines 18, 19, 23 y 5 por IO_MUX
+    host.max_freq_khz = SD_FREQ_KHZ;
+    spi_bus_config_t bus = {
+        .mosi_io_num = PIN_SD_MOSI,
+        .miso_io_num = PIN_SD_MISO,
+        .sclk_io_num = PIN_SD_SCK,
+        .quadwp_io_num = -1,
+        .quadhd_io_num = -1,
+        .max_transfer_sz = 4096,
+    };
+    if (spi_bus_initialize(host.slot, &bus, SDSPI_DEFAULT_DMA) != ESP_OK) return false;
+    sdspi_device_config_t dev = SDSPI_DEVICE_CONFIG_DEFAULT();
+    dev.gpio_cs = PIN_SD_CS;
+    dev.host_id = host.slot;
+    esp_vfs_fat_sdmmc_mount_config_t mc = {
+        .format_if_mount_failed = false,
+        .max_files = 3,
+        .allocation_unit_size = 16 * 1024,
+    };
+    // Tras inicializar a 400 kHz, el driver sube a max_freq_khz y vuelve a leer el registro SCR: si llega
+    // con error de CRC (0x109) es integridad de senal (cables Dupont y protoboard). Se reintenta mas lento.
+    static const int frecs[] = {SD_FREQ_KHZ, 10000, 5000, 2000};
+    esp_err_t e = ESP_FAIL;
+    for (int k = 0; k < 4 && e != ESP_OK; k++) {
+        if (k > 0 && frecs[k] >= SD_FREQ_KHZ) continue;
+        host.max_freq_khz = frecs[k];
+        e = esp_vfs_fat_sdspi_mount(SD_RAIZ, &host, &dev, &mc, &tarjeta);
+        if (e != ESP_OK) ESP_LOGW(TAG, "microSD a %d kHz: %s", frecs[k], esp_err_to_name(e));
+        else if (k > 0) ESP_LOGW(TAG, "microSD montada a %d kHz (a mas velocidad falla: acortar los cables)", frecs[k]);
+    }
+    if (e != ESP_OK) {
+        ESP_LOGW(TAG, "No se pudo montar la microSD (%s)", esp_err_to_name(e));
+        tarjeta = NULL;
+        return false;
+    }
+    sdmmc_card_print_info(stdout, tarjeta);
+    // Las memorias circulares se crean solo si hay tarjeta (48 kB de RAM interna)
+    sb_grab = xStreamBufferCreate(SD_BUF_GRAB_BYTES, 2);
+    sb_repr = xStreamBufferCreate(SD_BUF_REPR_BYTES, 1);
+    if (!sb_grab || !sb_repr) {
+        ESP_LOGE(TAG, "Sin memoria para las memorias circulares de la microSD");
+        tarjeta = NULL;
+        return false;
+    }
+    sd_listar();
+    return true;
+}
+
+bool sd_montada(void) { return tarjeta != NULL; }
+
+static bool es_audio(const char *n)
+{
+    const char *p = strrchr(n, '.');
+    return p && (strcasecmp(p, ".wav") == 0 || strcasecmp(p, ".mp3") == 0);
+}
+
+int sd_listar(void)
+{
+    n_lista = 0;
+    if (!tarjeta) return 0;
+    DIR *d = opendir(SD_RAIZ);
+    if (!d) return 0;
+    struct dirent *e;
+    while ((e = readdir(d)) != NULL && n_lista < SD_MAX_ARCHIVOS) {
+        if (es_audio(e->d_name) && strlen(e->d_name) < sizeof(lista[0])) {
+            strcpy(lista[n_lista++], e->d_name);
+        }
+    }
+    closedir(d);
+    return n_lista;
+}
+
+const char *sd_archivo(int i) { return (i >= 0 && i < n_lista) ? lista[i] : NULL; }
+
+// Grabacion del propio sistema: G000.WAV (PCM) o A000.WAV (ADPCM)
+static bool es_grabacion(const char *n)
+{
+    return strlen(n) == 8 && (n[0] == 'G' || n[0] == 'A') && isdigit((unsigned char)n[1]) &&
+           isdigit((unsigned char)n[2]) && isdigit((unsigned char)n[3]) && strcasecmp(n + 4, ".WAV") == 0;
+}
+
+int sd_borrar(int i, bool grabaciones)
+{
+    if (!tarjeta || modo != SD_LIBRE) return -1;
+    char ruta[300];
+    int n = 0;
+    sd_listar();
+    for (int k = 0; k < n_lista; k++) {
+        if (grabaciones ? !es_grabacion(lista[k]) : k != i) continue;
+        snprintf(ruta, sizeof(ruta), SD_RAIZ "/%s", lista[k]);
+        if (unlink(ruta) == 0) { printf("Borrado %s\n", lista[k]); n++; }
+    }
+    sd_listar();
+    return n;
+}
+
+// ---------------------------------------------------------------- grabacion
+bool sd_grabar_iniciar(bool adpcm, uint32_t fs, char *nombre, size_t tam_nombre)
+{
+    if (!tarjeta || modo != SD_LIBRE) return false;
+    // Primer nombre libre: G000.WAV, G001.WAV... (nombres 8.3 de FAT)
+    char ruta[48];
+    for (int i = 0; i < 1000; i++) {
+        snprintf(ruta, sizeof(ruta), SD_RAIZ "/%c%03d.WAV", adpcm ? 'A' : 'G', i);
+        FILE *t = fopen(ruta, "rb");
+        if (!t) break;
+        fclose(t);
+    }
+    FILE *f = fopen(ruta, "wb");
+    if (!f) return false;
+    setvbuf(f, NULL, _IONBF, 0);                   // sin buffer de stdio: el grabador ya escribe de a 4096
+    xStreamBufferReset(sb_grab);
+    perdidos_grab = 0;
+    grab_abrir(&grab, f, fs, adpcm, reloj_us);
+    strlcpy(nombre_grab, ruta + strlen(SD_RAIZ) + 1, sizeof(nombre_grab));   // "G000.WAV": 8 caracteres
+    if (nombre) snprintf(nombre, tam_nombre, "%s", nombre_grab);
+    modo = SD_GRABANDO;
+    return true;
+}
+
+void sd_grabar_parar(void)
+{
+    if (modo == SD_GRABANDO) modo = SD_CERRANDO;   // la tarea vacia la memoria circular y cierra
+}
+
+bool sd_grabando(void) { return modo == SD_GRABANDO || modo == SD_CERRANDO; }
+
+void sd_grabar_empujar(const float *x, int n)
+{
+    if (modo != SD_GRABANDO) return;
+    int16_t m[TAM_BLOQUE];
+    if (n > TAM_BLOQUE) n = TAM_BLOQUE;
+    for (int k = 0; k < n; k++) {
+        float v = x[k] * 32768.0f;
+        if (v > 32767.0f) v = 32767.0f;
+        if (v < -32768.0f) v = -32768.0f;
+        m[k] = (int16_t)v;
+    }
+    // Solo se envia el bloque completo (mantiene la alineacion de 2 bytes); si no cabe, se pierde y se cuenta
+    if (xStreamBufferSpacesAvailable(sb_grab) >= (size_t)n * 2) {
+        xStreamBufferSend(sb_grab, m, (size_t)n * 2, 0);
+    } else {
+        perdidos_grab++;
+    }
+}
+
+// ---------------------------------------------------------------- reproduccion
+bool sd_reproducir_iniciar(const char *nombre)
+{
+    if (!tarjeta || modo != SD_LIBRE || !nombre) return false;
+    char ruta[80];
+    snprintf(ruta, sizeof(ruta), SD_RAIZ "/%s", nombre);
+    f_repr = fopen(ruta, "rb");
+    if (!f_repr) return false;
+    xStreamBufferReset(sb_repr);
+    parar_repr = false;
+    fin_archivo = false;
+    esperas_repr = 0;
+    modo = SD_REPRODUCIENDO;
+    // Precarga: se espera a que la tarea de la SD llene media memoria circular (8 kB, unos 0.5 s de MP3 a
+    // 128 kbit/s) antes de que arranque el decodificador. Sin esto, las primeras tramas esperaban a la tarjeta
+    // hasta 52 ms, mas que los 34.8 ms del DMA de salida a 44.1 kHz, y el I2S se quedaba sin datos al inicio.
+    for (int t = 0; t < 50 && !fin_archivo && xStreamBufferBytesAvailable(sb_repr) < SD_BUF_REPR_BYTES / 2; t++) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    return true;
+}
+
+void sd_reproducir_parar(void) { if (modo == SD_REPRODUCIENDO) parar_repr = true; }
+
+bool sd_reproduciendo(void) { return modo == SD_REPRODUCIENDO; }
+
+size_t sd_fuente_leer(void *ctx, uint8_t *buf, size_t n)
+{
+    (void)ctx;
+    bool espero = false;
+    while (1) {
+        // Fin del archivo: se responde de inmediato. Antes se esperaba el tiempo limite completo (50 ms) en la
+        // ultima lectura, el DMA de salida (34.8 ms a 44.1 kHz) se vaciaba y aparecian 4 subdesbordes al final.
+        if (fin_archivo && xStreamBufferIsEmpty(sb_repr)) return 0;
+        size_t r = xStreamBufferReceive(sb_repr, buf, n, pdMS_TO_TICKS(5));
+        if (r > 0) return r;
+        if (parar_repr || modo != SD_REPRODUCIENDO) return 0;
+        if (g_estado.repr_parar) return 0;           // la interfaz pidio detener mientras se esperaba a la tarjeta
+        if (!fin_archivo && !espero) {
+            esperas_repr++;                        // la tarjeta no alcanzo a llenar la memoria circular
+            espero = true;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- tarea (nucleo 0)
+void sd_tarea(void *p)
+{
+    (void)p;
+    while (1) {
+        switch (modo) {
+        case SD_GRABANDO:
+        case SD_CERRANDO: {
+            size_t r = xStreamBufferReceive(sb_grab, trozo, sizeof(trozo), pdMS_TO_TICKS(20));
+            if (r > 0) grab_escribir(&grab, (const int16_t *)trozo, (int)(r / 2));
+            if (modo == SD_CERRANDO && r == 0 && xStreamBufferIsEmpty(sb_grab)) {
+                int e = grab_cerrar(&grab);
+                ultima_lat_max = grab.lat_max_us;
+                ultima_lat_suma = grab.lat_suma_us;
+                ultima_escrituras = grab.escrituras;
+                memcpy(ultimo_hist, grab.hist, sizeof(ultimo_hist));
+                printf("Grabacion cerrada (%s): %lu muestras, %.1f s, %lu bloques perdidos\n",
+                       e == 0 ? "ok" : "con errores", (unsigned long)grab.muestras,
+                       (float)grab.muestras / grab.fs, (unsigned long)perdidos_grab);
+                sd_imprimir_estadisticas();
+                sd_listar();
+                modo = SD_LIBRE;
+            }
+            break;
+        }
+        case SD_REPRODUCIENDO:
+            if (parar_repr) {
+                fclose(f_repr);
+                f_repr = NULL;
+                modo = SD_LIBRE;
+                break;
+            }
+            if (!fin_archivo) {
+                size_t r = fread(trozo, 1, sizeof(trozo), f_repr);
+                size_t enviado = 0;
+                while (enviado < r && !parar_repr) {
+                    enviado += xStreamBufferSend(sb_repr, trozo + enviado, r - enviado, pdMS_TO_TICKS(50));
+                }
+                if (r < sizeof(trozo)) fin_archivo = true;
+            } else {
+                vTaskDelay(pdMS_TO_TICKS(20));     // el DSP termina de consumir y llama a sd_reproducir_parar
+            }
+            break;
+        default:
+            vTaskDelay(pdMS_TO_TICKS(20));
+            break;
+        }
+    }
+}
+
+const char *sd_nombre_grabacion(void) { return nombre_grab; }
+
+void sd_imprimir_estadisticas(void)
+{
+    const grabador_t *g = &grab;
+    uint32_t esc = modo == SD_GRABANDO ? g->escrituras : ultima_escrituras;
+    uint32_t mx = modo == SD_GRABANDO ? g->lat_max_us : ultima_lat_max;
+    uint64_t suma = modo == SD_GRABANDO ? g->lat_suma_us : ultima_lat_suma;
+    const uint32_t *h = modo == SD_GRABANDO ? g->hist : ultimo_hist;
+    if (esc == 0) { printf("Sin escrituras medidas todavia\n"); return; }
+    printf("Escrituras de 4096 B: %lu, latencia media %.2f ms, maxima %.2f ms\n",
+           (unsigned long)esc, suma / 1000.0 / esc, mx / 1000.0);
+    printf("Histograma (ms): <1 %lu | <2 %lu | <5 %lu | <10 %lu | <20 %lu | <50 %lu | <100 %lu | >=100 %lu\n",
+           (unsigned long)h[0], (unsigned long)h[1], (unsigned long)h[2], (unsigned long)h[3],
+           (unsigned long)h[4], (unsigned long)h[5], (unsigned long)h[6], (unsigned long)h[7]);
+    printf("Memoria circular de grabacion: %d B = %.0f ms a %d Hz (debe superar la latencia maxima); bloques perdidos %lu\n",
+           SD_BUF_GRAB_BYTES, SD_BUF_GRAB_BYTES / 2.0 / FS_GRABACION * 1000.0, FS_GRABACION,
+           (unsigned long)perdidos_grab);
+    printf("Reproduccion: esperas por datos de la tarjeta %lu\n", (unsigned long)esperas_repr);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/grabador.c}}]
+#include "grabador.h"
+#include <string.h>
+
+const uint16_t GRAB_HIST_MS[7] = {1, 2, 5, 10, 20, 50, 100};
+
+static void volcar(grabador_t *g, int bytes)
+{
+    // Escribe los primeros 'bytes' del buffer y mide cuanto tarda la microSD
+    uint64_t t0 = g->reloj_us ? g->reloj_us() : 0;
+    if (fwrite(g->buf, 1, (size_t)bytes, g->f) != (size_t)bytes) g->error = true;
+    if (g->reloj_us) {
+        uint32_t dt = (uint32_t)(g->reloj_us() - t0);
+        g->escrituras++;
+        g->lat_suma_us += dt;
+        if (dt > g->lat_max_us) g->lat_max_us = dt;
+        int k = 0;
+        while (k < 7 && dt >= GRAB_HIST_MS[k] * 1000u) k++;
+        g->hist[k]++;
+    }
+    memmove(g->buf, g->buf + bytes, (size_t)(g->n - bytes));
+    g->n -= bytes;
+}
+
+static void agregar(grabador_t *g, const uint8_t *b, int n)
+{
+    while (n > 0) {
+        int k = GRAB_TROZO - g->n;
+        if (k > n) k = n;
+        memcpy(g->buf + g->n, b, (size_t)k);
+        g->n += k; b += k; n -= k;
+        if (g->n == GRAB_TROZO) volcar(g, GRAB_TROZO);
+    }
+}
+
+static size_t cabecera(grabador_t *g, uint8_t *h)
+{
+    return g->adpcm ? wav_ima_cabecera(h, g->fs, g->muestras, g->bytes_datos)
+                    : wav_pcm_cabecera(h, g->fs, g->muestras);
+}
+
+int grab_abrir(grabador_t *g, FILE *f, uint32_t fs, bool adpcm, uint64_t (*reloj_us)(void))
+{
+    memset(g, 0, sizeof(*g));
+    g->f = f;
+    g->fs = fs;
+    g->adpcm = adpcm;
+    g->reloj_us = reloj_us;
+    uint8_t h[64];
+    size_t n = cabecera(g, h);                      // tamanos en cero por ahora
+    agregar(g, h, (int)n);
+    return f ? 0 : -1;
+}
+
+static void bloque_adpcm(grabador_t *g, int n)
+{
+    uint8_t b[IMA_BLOQUE_BYTES];
+    ima_codificar_bloque(&g->ima, g->pend, n, b);
+    agregar(g, b, IMA_BLOQUE_BYTES);
+    g->bytes_datos += IMA_BLOQUE_BYTES;
+}
+
+int grab_escribir(grabador_t *g, const int16_t *x, int n)
+{
+    g->muestras += (uint32_t)n;
+    if (!g->adpcm) {
+        // PCM de 16 bits little-endian (el ESP32 ya es little-endian)
+        agregar(g, (const uint8_t *)x, n * 2);
+        g->bytes_datos += (uint32_t)n * 2;
+        return g->error ? -1 : 0;
+    }
+    while (n > 0) {
+        int k = IMA_MUESTRAS_BLOQUE - g->npend;
+        if (k > n) k = n;
+        memcpy(g->pend + g->npend, x, (size_t)k * sizeof(int16_t));
+        g->npend += k; x += k; n -= k;
+        if (g->npend == IMA_MUESTRAS_BLOQUE) {
+            bloque_adpcm(g, IMA_MUESTRAS_BLOQUE);
+            g->npend = 0;
+        }
+    }
+    return g->error ? -1 : 0;
+}
+
+int grab_cerrar(grabador_t *g)
+{
+    if (g->adpcm && g->npend > 0) {               // ultimo bloque incompleto: se rellena con ceros
+        bloque_adpcm(g, g->npend);
+        g->npend = 0;
+    }
+    if (g->n > 0) volcar(g, g->n);
+    // Reescribir la cabecera con los tamanos finales
+    uint8_t h[64];
+    size_t n = cabecera(g, h);
+    if (fseek(g->f, 0, SEEK_SET) != 0 || fwrite(h, 1, n, g->f) != n) g->error = true;
+    if (fclose(g->f) != 0) g->error = true;
+    g->f = NULL;
+    return g->error ? -1 : 0;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/lector\_audio.c}}]
+#include "lector_audio.h"
+#include <string.h>
+#include "ima_adpcm.h"
+
+static uint32_t le32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
+static uint16_t le16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+
+// Lee exactamente n bytes (o menos solo al final del archivo)
+static size_t leer_todo(lector_t *l, uint8_t *buf, size_t n)
+{
+    size_t total = 0;
+    while (total < n) {
+        size_t r = l->leer(l->ctx, buf + total, n - total);
+        if (r == 0) break;
+        total += r;
+    }
+    return total;
+}
+
+static void descartar(lector_t *l, uint32_t n)
+{
+    uint8_t tmp[64];
+    while (n > 0) {
+        size_t k = n > sizeof(tmp) ? sizeof(tmp) : n;
+        if (leer_todo(l, tmp, k) < k) return;
+        n -= (uint32_t)k;
+    }
+}
+
+const char *lector_nombre_formato(lector_formato_t f)
+{
+    switch (f) {
+    case FMT_WAV_PCM: return "WAV PCM";
+    case FMT_WAV_IMA: return "WAV IMA ADPCM";
+    case FMT_MP3: return "MP3";
+    default: return "desconocido";
+    }
+}
+
+static int abrir_wav(lector_t *l)
+{
+    uint8_t h[24];
+    bool hay_fmt = false;
+    while (1) {
+        if (leer_todo(l, h, 8) < 8) return -1;
+        uint32_t tam = le32(h + 4);
+        if (memcmp(h, "fmt ", 4) == 0) {
+            uint8_t f[40];
+            uint32_t k = tam < sizeof(f) ? tam : sizeof(f);
+            if (leer_todo(l, f, k) < k) return -1;
+            descartar(l, tam - k + (tam & 1));
+            uint16_t tag = le16(f);
+            l->canales = le16(f + 2);
+            l->fs = le32(f + 4);
+            l->bloque_bytes = le16(f + 12);
+            uint16_t bits = le16(f + 14);
+            if (tag == 1 && bits == 16 && (l->canales == 1 || l->canales == 2)) l->formato = FMT_WAV_PCM;
+            else if (tag == 0x11 && l->canales == 1 && l->bloque_bytes > 4 && l->bloque_bytes <= 2048) l->formato = FMT_WAV_IMA;
+            else return -2;                                  // formato de WAV no soportado
+            hay_fmt = true;
+        } else if (memcmp(h, "fact", 4) == 0 && tam >= 4) {
+            uint8_t f[4];
+            if (leer_todo(l, f, 4) < 4) return -1;
+            l->muestras_restantes = le32(f);
+            descartar(l, tam - 4 + (tam & 1));
+        } else if (memcmp(h, "data", 4) == 0) {
+            if (!hay_fmt) return -1;
+            l->datos_restantes = tam;
+            if (l->formato == FMT_WAV_IMA && l->muestras_restantes == 0) {
+                l->muestras_restantes = (tam / l->bloque_bytes) * (1 + 2 * (l->bloque_bytes - 4));
+            }
+            return 0;
+        } else {
+            descartar(l, tam + (tam & 1));                  // LIST, etc.
+        }
+    }
+}
+
+static void rellenar(lector_t *l)
+{
+    // Corre lo que queda al inicio y completa el buffer de entrada del MP3
+    if (l->ent_n > 0 && l->ent_p != l->ent) memmove(l->ent, l->ent_p, l->ent_n);
+    l->ent_p = l->ent;
+    while (!l->fuente_agotada && l->ent_n < LECTOR_ENTRADA) {
+        size_t r = l->leer(l->ctx, l->ent + l->ent_n, LECTOR_ENTRADA - l->ent_n);
+        if (r == 0) l->fuente_agotada = true;
+        l->ent_n += (int)r;
+    }
+}
+
+int lector_abrir(lector_t *l, lector_fuente_t leer, void *ctx)
+{
+    memset(l, 0, sizeof(*l));
+    l->leer = leer;
+    l->ctx = ctx;
+    uint8_t h[12];
+    size_t n = leer_todo(l, h, 12);
+    if (n == 12 && memcmp(h, "RIFF", 4) == 0 && memcmp(h + 8, "WAVE", 4) == 0) {
+        return abrir_wav(l);
+    }
+    // MP3: los 12 bytes leidos pasan al buffer de entrada
+    if (n > sizeof(h)) n = sizeof(h);
+    memcpy(l->ent, h, n);
+    l->ent_n = (int)n;
+    l->ent_p = l->ent;
+    if (n >= 10 && memcmp(h, "ID3", 3) == 0) {
+        // Etiqueta ID3v2: tamano en 4 bytes de 7 bits; se salta para que no se confunda con datos
+        uint32_t tam = ((h[6] & 0x7F) << 21) | ((h[7] & 0x7F) << 14) | ((h[8] & 0x7F) << 7) | (h[9] & 0x7F);
+        if (h[5] & 0x10) tam += 10;                           // pie de pagina
+        uint32_t ya = (uint32_t)n - 10;
+        if (tam > ya) descartar(l, tam - ya);
+        if (tam >= ya) { l->ent_n = 0; l->ent_p = l->ent; }
+        else { l->ent_n = (int)(ya - tam); l->ent_p = l->ent + 10 + tam; }
+    }
+    l->mp3 = MP3InitDecoder();
+    if (l->mp3 == NULL) return -3;
+    l->formato = FMT_MP3;
+    rellenar(l);
+    // Leer la primera cabecera para conocer fs y canales
+    int off = MP3FindSyncWord(l->ent_p, l->ent_n);
+    if (off < 0) return -1;
+    MP3FrameInfo fi;
+    if (MP3GetNextFrameInfo(l->mp3, &fi, l->ent_p + off) != ERR_MP3_NONE) return -1;
+    l->fs = (uint32_t)fi.samprate;
+    l->canales = fi.nChans;
+    l->bitrate = (uint32_t)fi.bitrate;
+    return 0;
+}
+
+static int leer_mp3(lector_t *l, int16_t *mono, int max)
+{
+    for (int intentos = 0; intentos < 64; intentos++) {
+        if (l->ent_n < LECTOR_ENTRADA / 2) rellenar(l);
+        if (l->ent_n <= 0) return 0;
+        int off = MP3FindSyncWord(l->ent_p, l->ent_n);
+        if (off < 0) {                                        // sin sincronia: descartar y seguir leyendo
+            l->ent_p += l->ent_n > 3 ? l->ent_n - 3 : 0;
+            l->ent_n = l->ent_n > 3 ? 3 : l->ent_n;
+            if (l->fuente_agotada) return 0;
+            continue;
+        }
+        l->ent_p += off;
+        l->ent_n -= off;
+        int err = MP3Decode(l->mp3, &l->ent_p, &l->ent_n, l->pcm, 0);
+        if (err == ERR_MP3_NONE) {
+            MP3FrameInfo fi;
+            MP3GetLastFrameInfo(l->mp3, &fi);
+            l->tramas++;
+            l->bitrate = (uint32_t)fi.bitrate;
+            int n = fi.outputSamps / (fi.nChans > 0 ? fi.nChans : 1);
+            if (n > max) n = max;
+            if (fi.nChans == 2) {
+                for (int k = 0; k < n; k++) mono[k] = (int16_t)(((int32_t)l->pcm[2 * k] + l->pcm[2 * k + 1]) / 2);
+            } else {
+                memcpy(mono, l->pcm, (size_t)n * sizeof(int16_t));
+            }
+            return n;
+        }
+        if (err == ERR_MP3_INDATA_UNDERFLOW) {
+            if (l->fuente_agotada) return 0;
+            rellenar(l);
+            continue;
+        }
+        if (err == ERR_MP3_MAINDATA_UNDERFLOW) continue;     // al inicio falta la reserva de bits: siguiente trama
+        // Cualquier otro error: trama danada; se salta un byte y se busca la siguiente sincronia
+        l->errores++;
+        if (l->ent_n > 0) { l->ent_p++; l->ent_n--; }
+    }
+    return 0;
+}
+
+int lector_leer(lector_t *l, int16_t *mono, int max)
+{
+    if (max > LECTOR_MAX_MUESTRAS) max = LECTOR_MAX_MUESTRAS;
+    switch (l->formato) {
+    case FMT_WAV_PCM: {
+        uint32_t bytes = (uint32_t)max * 2 * l->canales;
+        if (bytes > l->datos_restantes) bytes = l->datos_restantes;
+        uint8_t *b = (uint8_t *)l->pcm;
+        size_t r = leer_todo(l, b, bytes);
+        l->datos_restantes -= (uint32_t)r;
+        int n = (int)(r / (2 * l->canales));
+        for (int k = 0; k < n; k++) {
+            if (l->canales == 2) mono[k] = (int16_t)(((int32_t)(int16_t)le16(b + 4 * k) + (int16_t)le16(b + 4 * k + 2)) / 2);
+            else mono[k] = (int16_t)le16(b + 2 * k);
+        }
+        return n;
+    }
+    case FMT_WAV_IMA: {
+        // Un bloque decodificado puede tener mas muestras que max (nBlockAlign grande): se entrega por partes
+        if (l->pend_n == 0) {
+            if (l->datos_restantes < (uint32_t)l->bloque_bytes || l->muestras_restantes == 0) return 0;
+            int spb = 1 + 2 * (l->bloque_bytes - 4);
+            if (spb > LECTOR_MAX_MUESTRAS * 2) return 0;
+            if (leer_todo(l, l->ent, (size_t)l->bloque_bytes) < (size_t)l->bloque_bytes) return 0;
+            l->datos_restantes -= (uint32_t)l->bloque_bytes;
+            ima_decodificar_bloque_n(l->ent, l->bloque_bytes, l->pcm);
+            l->pend_n = spb;
+            if ((uint32_t)l->pend_n > l->muestras_restantes) l->pend_n = (int)l->muestras_restantes;
+            l->muestras_restantes -= (uint32_t)l->pend_n;
+            l->pend_i = 0;
+            l->tramas++;
+        }
+        int n = l->pend_n < max ? l->pend_n : max;
+        memcpy(mono, l->pcm + l->pend_i, (size_t)n * sizeof(int16_t));
+        l->pend_i += n;
+        l->pend_n -= n;
+        return n;
+    }
+    case FMT_MP3:
+        return leer_mp3(l, mono, max);
+    default:
+        return 0;
+    }
+}
+
+void lector_cerrar(lector_t *l)
+{
+    if (l->mp3) MP3FreeDecoder(l->mp3);
+    l->mp3 = NULL;
+    l->formato = FMT_DESCONOCIDO;
+}
+\end{lstlisting}
+
+\subsection{IMA ADPCM (Problema 10)}
+Codificador y decodificador IMA ADPCM en C, sin bibliotecas.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/ima\_adpcm.c}}]
+#include "ima_adpcm.h"
+#include <string.h>
+
+static const int16_t PASO[89] = {
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97,
+    107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796,
+    876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428,
+    4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350,
+    22385, 24623, 27086, 29794, 32767
+};
+static const int8_t AJUSTE[8] = {-1, -1, -1, -1, 2, 4, 6, 8};
+
+static inline int32_t saturar(int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+// Paso comun de codificador y decodificador: reconstruccion de la ec. (11) y adaptacion del paso
+static inline void actualizar(ima_estado_t *st, uint8_t c)
+{
+    // ec. (11): |d| = paso (c2 + c1/2 + c0/4 + 1/8) = ((2 (c & 7) + 1) paso) / 8, truncado (igual que ffmpeg).
+    // La version original de IMA suma q>>3 + q + q>>1 + q>>2 y difiere en 1 o 2 unidades.
+    int32_t vp = ((2 * (c & 7) + 1) * (int32_t)PASO[st->indice]) >> 3;
+    int32_t p = (c & 8) ? st->pred - vp : st->pred + vp;
+    st->pred = (int16_t)saturar(p, -32768, 32767);
+    st->indice = (uint8_t)saturar(st->indice + AJUSTE[c & 7], 0, 88);
+}
+
+static inline uint8_t codificar(ima_estado_t *st, int16_t x)
+{
+    int32_t dif = (int32_t)x - st->pred;
+    uint8_t c = 0;
+    if (dif < 0) { c = 8; dif = -dif; }
+    int32_t q = PASO[st->indice];
+    if (dif >= q) { c |= 4; dif -= q; }
+    q >>= 1;
+    if (dif >= q) { c |= 2; dif -= q; }
+    q >>= 1;
+    if (dif >= q) { c |= 1; }
+    actualizar(st, c);                  // el codificador sigue exactamente al decodificador
+    return c;
+}
+
+void ima_codificar_bloque(ima_estado_t *st, const int16_t *x, int n, uint8_t *bloque)
+{
+    int16_t m[IMA_MUESTRAS_BLOQUE] = {0};
+    memcpy(m, x, (size_t)n * sizeof(int16_t));
+    st->pred = m[0];
+    bloque[0] = (uint8_t)(m[0] & 0xFF);
+    bloque[1] = (uint8_t)((uint16_t)m[0] >> 8);
+    bloque[2] = st->indice;
+    bloque[3] = 0;
+    for (int k = 0; k < 252; k++) {
+        uint8_t lo = codificar(st, m[1 + 2 * k]);
+        uint8_t hi = codificar(st, m[2 + 2 * k]);
+        bloque[4 + k] = (uint8_t)(lo | (hi << 4));
+    }
+}
+
+int ima_decodificar_bloque_n(const uint8_t *bloque, int bytes, int16_t *y)
+{
+    ima_estado_t st;
+    st.pred = (int16_t)(bloque[0] | (bloque[1] << 8));
+    st.indice = bloque[2] > 88 ? 88 : bloque[2];
+    y[0] = st.pred;
+    for (int k = 0; k < bytes - 4; k++) {
+        actualizar(&st, bloque[4 + k] & 0x0F);
+        y[1 + 2 * k] = st.pred;
+        actualizar(&st, bloque[4 + k] >> 4);
+        y[2 + 2 * k] = st.pred;
+    }
+    return 1 + 2 * (bytes - 4);
+}
+
+void ima_decodificar_bloque(const uint8_t *bloque, int16_t *y)
+{
+    ima_decodificar_bloque_n(bloque, IMA_BLOQUE_BYTES, y);
+}
+
+static uint8_t *u32(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; return p + 4; }
+static uint8_t *u16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; return p + 2; }
+static uint8_t *txt(uint8_t *p, const char *s) { memcpy(p, s, 4); return p + 4; }
+
+size_t wav_ima_cabecera(uint8_t *buf, uint32_t fs, uint32_t muestras, uint32_t bytes_datos)
+{
+    uint8_t *p = buf;
+    p = txt(p, "RIFF"); p = u32(p, WAV_IMA_CABECERA - 8 + bytes_datos); p = txt(p, "WAVE");
+    p = txt(p, "fmt "); p = u32(p, 20);
+    p = u16(p, 0x0011); p = u16(p, 1); p = u32(p, fs); p = u32(p, (uint32_t)((uint64_t)fs * 256 / 505));
+    p = u16(p, IMA_BLOQUE_BYTES); p = u16(p, 4); p = u16(p, 2); p = u16(p, IMA_MUESTRAS_BLOQUE);
+    p = txt(p, "fact"); p = u32(p, 4); p = u32(p, muestras);
+    p = txt(p, "data"); p = u32(p, bytes_datos);
+    return (size_t)(p - buf);
+}
+
+size_t wav_pcm_cabecera(uint8_t *buf, uint32_t fs, uint32_t muestras)
+{
+    uint8_t *p = buf;
+    uint32_t datos = muestras * 2;
+    p = txt(p, "RIFF"); p = u32(p, 36 + datos); p = txt(p, "WAVE");
+    p = txt(p, "fmt "); p = u32(p, 16);
+    p = u16(p, 1); p = u16(p, 1); p = u32(p, fs); p = u32(p, fs * 2); p = u16(p, 2); p = u16(p, 16);
+    p = txt(p, "data"); p = u32(p, datos);
+    return (size_t)(p - buf);
+}
+\end{lstlisting}
+
+\subsection{Wavelets en tiempo real (Problema 13)}
+DWT de Haar y db2 por lifting y convolución, y umbralado de Donoho-Johnstone por bloques.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/dwt.c}}]
+#include "dwt.h"
+#include <string.h>
+
+#define R3   1.7320508075688772f
+#define R2   1.4142135623730951f
+
+// Un nivel: entrada x[0..M-1] (M par) -> s en x[0..M/2-1] y d en x[M/2..M-1]
+static void nivel_haar(float *x, int M, float *tmp)
+{
+    int h = M / 2;
+    for (int n = 0; n < h; n++) {
+        float e = x[2 * n], o = x[2 * n + 1];
+        float d = o - e;                       // prediccion
+        float s = e + 0.5f * d;                // actualizacion
+        tmp[n] = R2 * s;
+        tmp[h + n] = d * (1.0f / R2);
+    }
+    memcpy(x, tmp, M * sizeof(float));
+}
+
+static void inv_haar(float *x, int M, float *tmp)
+{
+    int h = M / 2;
+    for (int n = 0; n < h; n++) {
+        float s = x[n] * (1.0f / R2), d = x[h + n] * R2;
+        float e = s - 0.5f * d;
+        tmp[2 * n] = e;
+        tmp[2 * n + 1] = d + e;
+    }
+    memcpy(x, tmp, M * sizeof(float));
+}
+
+static void nivel_db2(float *x, int M, float *tmp)
+{
+    int h = M / 2;
+    float *s = tmp, *d = tmp + h;
+    for (int n = 0; n < h; n++) s[n] = x[2 * n] + R3 * x[2 * n + 1];
+    for (int n = 0; n < h; n++) {
+        float s_ant = s[n == 0 ? h - 1 : n - 1];
+        d[n] = x[2 * n + 1] - (R3 / 4.0f) * s[n] - ((R3 - 2.0f) / 4.0f) * s_ant;
+    }
+    for (int n = 0; n < h; n++) {
+        float d_sig = d[n == h - 1 ? 0 : n + 1];
+        x[n] = ((R3 - 1.0f) / R2) * (s[n] - d_sig);
+    }
+    for (int n = 0; n < h; n++) x[h + n] = ((R3 + 1.0f) / R2) * d[n];
+}
+
+static void inv_db2(float *x, int M, float *tmp)
+{
+    int h = M / 2;
+    float *s1 = tmp, *d1 = tmp + h;
+    for (int n = 0; n < h; n++) d1[n] = x[h + n] * (R2 / (R3 + 1.0f));
+    for (int n = 0; n < h; n++) s1[n] = x[n] * (R2 / (R3 - 1.0f)) + d1[n == h - 1 ? 0 : n + 1];
+    for (int n = 0; n < h; n++) {
+        float o = d1[n] + (R3 / 4.0f) * s1[n] + ((R3 - 2.0f) / 4.0f) * s1[n == 0 ? h - 1 : n - 1];
+        x[2 * n + 1] = o;
+        x[2 * n] = s1[n] - R3 * o;
+    }
+}
+
+static void nivel_db2_conv(float *x, int M, float *tmp)
+{
+    static const float H[4] = {(1 + R3) / (4 * R2), (3 + R3) / (4 * R2), (3 - R3) / (4 * R2), (1 - R3) / (4 * R2)};
+    const float G[4] = {-H[3], H[2], -H[1], H[0]};
+    int h = M / 2;
+    for (int n = 0; n < h; n++) {
+        float s = 0, d = 0;
+        for (int k = 0; k < 4; k++) {
+            s += H[k] * x[(2 * n + k) % M];
+            d += G[k] * x[(2 * n - 2 + k + M) % M];
+        }
+        tmp[n] = s;
+        tmp[h + n] = d;
+    }
+    memcpy(x, tmp, M * sizeof(float));
+}
+
+void dwt_haar(float *x, int N, int J, float *tmp) { for (int j = 0; j < J; j++) nivel_haar(x, N >> j, tmp); }
+void idwt_haar(float *c, int N, int J, float *tmp) { for (int j = J - 1; j >= 0; j--) inv_haar(c, N >> j, tmp); }
+void dwt_db2(float *x, int N, int J, float *tmp) { for (int j = 0; j < J; j++) nivel_db2(x, N >> j, tmp); }
+void idwt_db2(float *c, int N, int J, float *tmp) { for (int j = J - 1; j >= 0; j--) inv_db2(c, N >> j, tmp); }
+void dwt_db2_convolucion(float *x, int N, int J, float *tmp) { for (int j = 0; j < J; j++) nivel_db2_conv(x, N >> j, tmp); }
+\end{lstlisting}
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/wavelet\_rt.c}}]
+#include "wavelet_rt.h"
+#include <math.h>
+#include <string.h>
+#include "dwt.h"
+
+void wrt_reiniciar(wrt_t *w)
+{
+    memset(w->viejo, 0, sizeof(w->viejo));
+    memset(w->nuevo, 0, sizeof(w->nuevo));
+    memset(w->salida, 0, sizeof(w->salida));
+    memset(w->acum, 0, sizeof(w->acum));
+    w->k = 0;
+}
+
+void wrt_iniciar(wrt_t *w, uint32_t (*ciclos)(void))
+{
+    memset(w, 0, sizeof(*w));
+    w->ciclos = ciclos;
+    // Raiz de Hann periodica: w^2[n] = (1 - cos(2 pi n / N)) / 2
+    for (int n = 0; n < WRT_N; n++) {
+        w->ventana[n] = sqrtf(0.5f * (1.0f - cosf(2.0f * (float)M_PI * n / WRT_N)));
+    }
+}
+
+// k-esimo menor de a[0..n-1] (seleccion rapida de Hoare; desordena a)
+static float seleccionar(float *a, int n, int k)
+{
+    int lo = 0, hi = n - 1;
+    while (lo < hi) {
+        float p = a[(lo + hi) / 2];
+        int i = lo, j = hi;
+        while (i <= j) {
+            while (a[i] < p) i++;
+            while (a[j] > p) j--;
+            if (i <= j) { float t = a[i]; a[i] = a[j]; a[j] = t; i++; j--; }
+        }
+        if (k <= j) hi = j;
+        else if (k >= i) lo = i;
+        else return a[k];
+    }
+    return a[k];
+}
+
+static void trama(wrt_t *w, umbral_t umbral)
+{
+    uint32_t c0 = w->ciclos ? w->ciclos() : 0;
+    float *c = w->trama;
+    for (int n = 0; n < WRT_SALTO; n++) {
+        c[n] = w->viejo[n] * w->ventana[n];
+        c[WRT_SALTO + n] = w->nuevo[n] * w->ventana[WRT_SALTO + n];
+    }
+    memcpy(w->viejo, w->nuevo, sizeof(w->viejo));
+    dwt_db2(c, WRT_N, WRT_J, w->tmp);
+
+    // Energia por nivel. Orden [a5 | d5 | d4 | d3 | d2 | d1]: limites N/32, N/16, N/8, N/4, N/2, N.
+    // Se divide entre el numero de coeficientes y entre la potencia media de la ventana (1/2).
+    int ini = 0, fin = WRT_N >> WRT_J;
+    for (int j = 0; j <= WRT_J; j++) {
+        float e = 0.0f;
+        for (int n = ini; n < fin; n++) e += c[n] * c[n];
+        w->energia[j] = 2.0f * e / (fin - ini);
+        ini = fin;
+        fin *= 2;
+    }
+
+    if (umbral != UMBRAL_NO) {
+        // sigma = MAD(d1) / 0.6745; la mediana de |d1| se busca en tmp para no desordenar c
+        const int h = WRT_N / 2;
+        for (int n = 0; n < h; n++) w->tmp[n] = fabsf(c[h + n]);
+        float m1 = seleccionar(w->tmp, h, h / 2 - 1);
+        float m2 = seleccionar(w->tmp, h, h / 2);
+        float sigma = 0.5f * (m1 + m2) / 0.6745f;
+        float lambda = sigma * sqrtf(2.0f * logf((float)WRT_N));
+        w->lambda = lambda;
+        for (int n = WRT_N >> WRT_J; n < WRT_N; n++) {     // solo detalles
+            float a = fabsf(c[n]);
+            if (umbral == UMBRAL_SUAVE) {
+                c[n] = a > lambda ? copysignf(a - lambda, c[n]) : 0.0f;
+            } else if (a <= lambda) {
+                c[n] = 0.0f;
+            }
+        }
+    }
+
+    idwt_db2(c, WRT_N, WRT_J, w->tmp);
+    for (int n = 0; n < WRT_N; n++) w->acum[n] += c[n] * w->ventana[n];
+    memcpy(w->salida, w->acum, sizeof(w->salida));
+    memmove(w->acum, w->acum + WRT_SALTO, WRT_SALTO * sizeof(float));
+    memset(w->acum + WRT_SALTO, 0, WRT_SALTO * sizeof(float));
+    w->tramas++;
+    if (w->ciclos) {
+        w->ciclos_ultima = w->ciclos() - c0;
+        if (w->ciclos_ultima > w->ciclos_max) w->ciclos_max = w->ciclos_ultima;
+    }
+}
+
+void wrt_procesar(wrt_t *w, float *x, int n, umbral_t umbral)
+{
+    while (n > 0) {
+        int m = WRT_SALTO - w->k;
+        if (m > n) m = n;
+        memcpy(w->nuevo + w->k, x, m * sizeof(float));
+        memcpy(x, w->salida + w->k, m * sizeof(float));
+        w->k += m;
+        x += m;
+        n -= m;
+        if (w->k == WRT_SALTO) {
+            w->k = 0;
+            trama(w, umbral);
+        }
+    }
+}
+
+void wrt_banda(int nivel, float fs, float *f1, float *f2)
+{
+    if (nivel == 0) {
+        *f1 = 0.0f;
+        *f2 = fs / (float)(2 << WRT_J);
+    } else {
+        int j = WRT_J + 1 - nivel;              // nivel 1 -> d5, nivel 5 -> d1
+        *f1 = fs / (float)(2 << j);
+        *f2 = fs / (float)(1 << j);
+    }
+}
+\end{lstlisting}
+
+\subsection{DAC interno (Problema 11e)}
+Generador coseno del DAC de 8 bits en GPIO25.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/dac\_tono.c}}]
+#include "dac_tono.h"
+#include <stdio.h>
+#include "driver/dac_cosine.h"
+
+static dac_cosine_handle_t h = NULL;
+
+bool dac_tono(uint32_t hz)
+{
+    if (h) {
+        dac_cosine_stop(h);
+        dac_cosine_del_channel(h);
+        h = NULL;
+    }
+    if (hz == 0) return true;
+    dac_cosine_config_t cfg = {
+        .chan_id = DAC_CHAN_0,                  // GPIO25
+        .freq_hz = hz,
+        .clk_src = DAC_COSINE_CLK_SRC_DEFAULT,
+        .atten = DAC_COSINE_ATTEN_DB_0,         // amplitud completa: 0 a 255 codigos
+        .phase = DAC_COSINE_PHASE_0,
+        .offset = 0,
+        .flags.force_set_freq = true,           // permite cambiar la frecuencia sin reiniciar
+    };
+    if (dac_cosine_new_channel(&cfg, &h) != ESP_OK) { h = NULL; return false; }
+    if (dac_cosine_start(h) != ESP_OK) return false;
+    printf("DAC interno en GPIO25: coseno de ~%lu Hz pedido (paso del generador ~130 Hz: mida la frecuencia real\n"
+           "con el microfono o un osciloscopio). SNR teorica de 8 bits: 6.02*8 + 1.76 = 49.9 dB\n", (unsigned long)hz);
+    return true;
+}
+\end{lstlisting}
+
+\subsection{Interfaz de usuario (Problema 12)}
+Máquina de estados, pulsadores, medición de carga y prueba de resistencia.
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/interfaz.c}}]
+#include "interfaz.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/gpio.h"
+#include "esp_heap_caps.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "esp_attr.h"
+#include "config.h"
+#include "sd_io.h"
+#include "audio_io.h"
+#include "tarea_dsp.h"
+#include "dsp_cadena.h"
+
+const char *const MODO_NOMBRES[MODO_CANTIDAD] = {"tono", "monitor", "grabar", "reproducir", "ram", "wavelet"};
+const char *const UMBRAL_NOMBRES[3] = {"no", "suave", "duro"};
+
+static filtro_t filtro_elegido = FILTRO_PA;
+
+// Contador de reinicios que sobrevive a un reinicio por software o por el perro guardian (no al apagado)
+RTC_NOINIT_ATTR static uint32_t reinicios_rtc;
+RTC_NOINIT_ATTR static uint32_t marca_rtc;
+
+uint32_t ui_reinicios(void)
+{
+    static bool contado = false;
+    if (!contado) {
+        contado = true;
+        if (esp_reset_reason() == ESP_RST_POWERON || marca_rtc != 0x4C414233u) {
+            marca_rtc = 0x4C414233u;
+            reinicios_rtc = 0;
+        } else {
+            reinicios_rtc++;
+        }
+    }
+    return reinicios_rtc;
+}
+
+static bool esperar(volatile bool *cond, bool valor, int ms)
+{
+    for (int t = 0; t < ms; t += 5) {
+        if (*cond == valor) return true;
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    return *cond == valor;
+}
+
+void ui_modo(modo_t m)
+{
+    if (m >= MODO_CANTIDAD) return;
+    g_estado.modo_pedido = m;
+    for (int t = 0; t < 1000 && g_estado.modo != m; t += 5) vTaskDelay(pdMS_TO_TICKS(5));
+}
+
+bool ui_grabar(bool adpcm, float segundos)
+{
+    if (!sd_montada()) { printf("No hay microSD montada\n"); return false; }
+    ui_modo(MODO_GRABAR);
+    if (sd_grabando()) { printf("Ya se esta grabando ('parar' primero)\n"); return false; }
+    g_estado.grab_adpcm = adpcm;
+    g_estado.grab_muestras = 0;
+    g_estado.grab_limite = segundos > 0 ? (uint32_t)(segundos * g_estado.fs_rx) : 0;
+    char nombre[16];
+    if (!sd_grabar_iniciar(adpcm, g_estado.fs_rx, nombre, sizeof(nombre))) {
+        printf("No se pudo crear el archivo\n");
+        return false;
+    }
+    printf("Grabando %s en %s a %lu Hz", adpcm ? "IMA ADPCM" : "WAV PCM16", nombre, (unsigned long)g_estado.fs_rx);
+    if (segundos > 0) printf(" durante %.1f s", segundos);
+    printf(" ('parar' para terminar)\n");
+    return true;
+}
+
+static void parar_reproduccion(void)
+{
+    if (g_estado.repr_activo || g_estado.repr_pedido) {
+        g_estado.repr_parar = true;
+        esperar(&g_estado.repr_activo, false, 1000);
+        g_estado.repr_pedido = false;
+    }
+    for (int t = 0; t < 500 && sd_reproduciendo(); t += 5) vTaskDelay(pdMS_TO_TICKS(5));
+}
+
+bool ui_reproducir(int indice)
+{
+    if (!sd_montada()) { printf("No hay microSD montada\n"); return false; }
+    int n = sd_listar();
+    if (n == 0) { printf("No hay archivos .wav ni .mp3 en la raiz de la microSD\n"); return false; }
+    if (indice < 0 || indice >= n) indice = 0;
+    ui_modo(MODO_REPRODUCIR);
+    parar_reproduccion();
+    if (!sd_reproducir_iniciar(sd_archivo(indice))) {
+        printf("No se pudo abrir %s\n", sd_archivo(indice));
+        return false;
+    }
+    g_estado.repr_indice = indice;
+    g_estado.repr_parar = false;
+    g_estado.repr_pedido = true;
+    return true;
+}
+
+void ui_siguiente(void)
+{
+    int n = sd_listar();
+    if (n == 0) return;
+    int i = (g_estado.repr_indice + 1) % n;
+    if (g_estado.repr_activo) {
+        ui_reproducir(i);
+    } else {
+        g_estado.repr_indice = i;
+        printf("Seleccionado %d: %s\n", i, sd_archivo(i));
+    }
+}
+
+void ui_ram(uint32_t segundos)
+{
+    ui_modo(MODO_RAM);
+    g_estado.ram_segundos = segundos ? segundos : 5;
+    g_estado.ram_pedido = true;
+}
+
+void ui_parar(void)
+{
+    switch (g_estado.modo) {
+    case MODO_GRABAR:
+        if (sd_grabando()) {
+            sd_grabar_parar();
+            for (int t = 0; t < 3000 && sd_grabando(); t += 10) vTaskDelay(pdMS_TO_TICKS(10));
+        }
+        break;
+    case MODO_REPRODUCIR:
+        parar_reproduccion();
+        break;
+    case MODO_RAM:
+        g_estado.ram_parar = true;
+        break;
+    default:
+        break;
+    }
+}
+
+void ui_alternar_eq(void)
+{
+    g_dsp.eq_on = !g_dsp.eq_on;
+    printf("[eq] %s\n", g_dsp.eq_on ? "si" : "no");
+}
+
+void ui_alternar_filtro(void)
+{
+    filtro_t actual = g_dsp.fil[g_dsp.fil_activo].tipo;
+    filtro_t nuevo = actual == FILTRO_NINGUNO ? filtro_elegido : FILTRO_NINGUNO;
+    while (!dsp_fijar_filtro(&g_dsp, nuevo)) vTaskDelay(1);
+    printf("[filtro] %s\n", FILTRO_NOMBRES[nuevo]);
+}
+
+static void siguiente_filtro(void)
+{
+    filtro_elegido = (filtro_t)(filtro_elegido % (FILTRO_CANTIDAD - 1) + 1);   // 1..5, sin 'ninguno'
+    while (!dsp_fijar_filtro(&g_dsp, filtro_elegido)) vTaskDelay(1);
+    printf("[filtro] %s\n", FILTRO_NOMBRES[filtro_elegido]);
+}
+
+void ui_accion(void)
+{
+    switch (g_estado.modo) {
+    case MODO_TONO:
+        g_estado.tono_hz = 1000.0f;
+        g_estado.tono_amp = g_estado.tono_amp > 0.0f ? 0.0f : 0.1f;     // 1 kHz a -20 dBFS o silencio
+        printf("[tono] %s\n", g_estado.tono_amp > 0 ? "1 kHz, -20 dBFS" : "silencio");
+        break;
+    case MODO_MONITOR:
+        printf("[eco] midiendo la latencia parlante -> microfono...\n");
+        g_estado.eco_pedido = true;
+        break;
+    case MODO_GRABAR:
+        if (sd_grabando()) ui_parar();
+        else ui_grabar(g_estado.grab_adpcm, 0);
+        break;
+    case MODO_REPRODUCIR:
+        if (g_estado.repr_activo) ui_parar();
+        else ui_reproducir(g_estado.repr_indice);
+        break;
+    case MODO_RAM:
+        if (g_estado.ram != RAM_GRABANDO) ui_ram(5);
+        break;
+    case MODO_WAVELET:
+        g_estado.umbral = (umbral_t)((g_estado.umbral + 1) % 3);
+        printf("[umbral] %s\n", UMBRAL_NOMBRES[g_estado.umbral]);
+        break;
+    default:
+        break;
+    }
+}
+
+void ui_seleccion(void)
+{
+    if (g_estado.modo == MODO_REPRODUCIR) {
+        ui_siguiente();
+    } else if (g_estado.modo == MODO_GRABAR) {
+        g_estado.grab_adpcm = !g_estado.grab_adpcm;
+        printf("[formato] %s\n", g_estado.grab_adpcm ? "IMA ADPCM" : "WAV PCM16");
+    } else {
+        siguiente_filtro();
+    }
+}
+
+void ui_imprimir_estado(void)
+{
+    printf("Modo %s | fs entrada %lu Hz, salida %lu Hz | eq %s | filtro %s | pots %s | wavelet %s (umbral %s)\n",
+           MODO_NOMBRES[g_estado.modo], (unsigned long)g_estado.fs_rx, (unsigned long)g_estado.fs_tx,
+           g_dsp.eq_on ? "si" : "no", FILTRO_NOMBRES[g_dsp.fil[g_dsp.fil_activo].tipo],
+           g_estado.pots_activos ? "si" : "no", g_estado.wavelet_on ? "si" : "no", UMBRAL_NOMBRES[g_estado.umbral]);
+    if (g_estado.modo == MODO_GRABAR) printf("  grabacion %s, formato %s\n", sd_grabando() ? "en curso" : "detenida",
+                                             g_estado.grab_adpcm ? "IMA ADPCM" : "WAV PCM16");
+    if (g_estado.modo == MODO_REPRODUCIR) printf("  archivo %d: %s (%s)\n", g_estado.repr_indice,
+                                                 sd_archivo(g_estado.repr_indice) ?: "-",
+                                                 g_estado.repr_activo ? "sonando" : "detenido");
+}
+
+// ---------------------------------------------------------------- pulsadores
+typedef struct {
+    gpio_num_t pin;
+    void (*corto)(void);
+    void (*largo)(void);
+    int estable, cuenta;            // estado sin rebote (1 = apretado) y lecturas iguales seguidas
+    int64_t t_baja;
+    bool largo_hecho;
+} pulsador_t;
+
+static void modo_siguiente(void)
+{
+    static const modo_t orden[] = {MODO_MONITOR, MODO_GRABAR, MODO_REPRODUCIR, MODO_RAM, MODO_WAVELET, MODO_TONO};
+    int i = 0;
+    while (i < 6 && orden[i] != g_estado.modo) i++;
+    ui_modo(orden[(i + 1) % 6]);
+}
+
+static void pots_alternar(void)
+{
+    g_estado.pots_activos = !g_estado.pots_activos;
+    printf("[pots] %s\n", g_estado.pots_activos ? "si" : "no");
+}
+
+void pulsadores_tarea(void *p)
+{
+    (void)p;
+    pulsador_t b[3] = {
+        {.pin = PIN_BTN_MODO, .corto = modo_siguiente, .largo = ui_alternar_eq},
+        {.pin = PIN_BTN_ACCION, .corto = ui_accion, .largo = ui_alternar_filtro},
+        {.pin = PIN_BTN_SEL, .corto = ui_seleccion, .largo = pots_alternar},
+    };
+    for (int k = 0; k < 3; k++) {
+        gpio_config_t c = {
+            .pin_bit_mask = 1ULL << b[k].pin,
+            .mode = GPIO_MODE_INPUT,
+            .pull_up_en = GPIO_PULLUP_ENABLE,
+            .pull_down_en = GPIO_PULLDOWN_DISABLE,
+            .intr_type = GPIO_INTR_DISABLE,
+        };
+        gpio_config(&c);
+    }
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(10));
+        int64_t ahora = esp_timer_get_time();
+        for (int k = 0; k < 3; k++) {
+            pulsador_t *q = &b[k];
+            int lectura = gpio_get_level(q->pin) == 0;      // activo en bajo
+            if (lectura == q->estable) { q->cuenta = 0; }
+            else if (++q->cuenta >= 3) {                     // 30 ms estable: cambio valido (antirrebote)
+                q->estable = lectura;
+                q->cuenta = 0;
+                if (lectura) { q->t_baja = ahora; q->largo_hecho = false; }
+                else if (!q->largo_hecho) q->corto();
+            }
+            if (q->estable && !q->largo_hecho && ahora - q->t_baja > 700000) {
+                q->largo_hecho = true;
+                q->largo();
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- carga por tarea (P12c)
+#define MAX_TAREAS 24
+
+void ui_carga(int segundos)
+{
+    static TaskStatus_t a[MAX_TAREAS], b[MAX_TAREAS];
+    configRUN_TIME_COUNTER_TYPE ta, tb;
+    if (segundos <= 0) segundos = 2;
+    UBaseType_t na = uxTaskGetSystemState(a, MAX_TAREAS, &ta);
+    vTaskDelay(pdMS_TO_TICKS(1000 * segundos));
+    UBaseType_t nb = uxTaskGetSystemState(b, MAX_TAREAS, &tb);
+    float total = (float)(tb - ta);                       // tiempo transcurrido en la unidad del contador
+    float ocio[2] = {0, 0};
+    printf("Modo %s, %d s. %% de un nucleo por tarea (contador de esp_timer):\n", MODO_NOMBRES[g_estado.modo], segundos);
+    printf("  %-12s %4s %6s %8s %14s\n", "tarea", "prio", "nucleo", "CPU %", "pila libre min");
+    for (UBaseType_t i = 0; i < nb; i++) {
+        configRUN_TIME_COUNTER_TYPE antes = 0;
+        for (UBaseType_t j = 0; j < na; j++) if (a[j].xHandle == b[i].xHandle) antes = a[j].ulRunTimeCounter;
+        float pct = total > 0 ? 100.0f * (float)(b[i].ulRunTimeCounter - antes) / total : 0.0f;
+        int nucleo = (int)b[i].xCoreID;
+        if (strncmp(b[i].pcTaskName, "IDLE", 4) == 0 && nucleo >= 0 && nucleo < 2) ocio[nucleo] += pct;
+        printf("  %-12s %4u %6s %8.1f %12u B\n", b[i].pcTaskName, (unsigned)b[i].uxCurrentPriority,
+               nucleo == 0 ? "0" : nucleo == 1 ? "1" : "libre", pct, (unsigned)b[i].usStackHighWaterMark);
+    }
+    printf("Carga: nucleo 0 %.1f %%, nucleo 1 %.1f %%\n", 100.0f - ocio[0], 100.0f - ocio[1]);
+    printf("Memoria: interna libre %u B (minimo historico %u B, bloque mayor %u B), PSRAM libre %u B\n",
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+           (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+    printf("Contadores: bloques perdidos %lu, subdesbordes I2S %lu, recortes %lu, reinicios %lu\n",
+           (unsigned long)g_estado.bloques_perdidos, (unsigned long)audio_subdesbordes(),
+           (unsigned long)g_dsp.recortes, (unsigned long)ui_reinicios());
+}
+
+// ---------------------------------------------------------------- prueba de resistencia (P12d)
+static int minutos_resistencia = 30;
+
+static void resistencia_tarea(void *p)
+{
+    (void)p;
+    int64_t fin = esp_timer_get_time() + (int64_t)minutos_resistencia * 60 * 1000000;
+    uint32_t perd0 = g_estado.bloques_perdidos, sub0 = audio_subdesbordes(), ciclos = 0, fallos = 0;
+    size_t min0 = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    printf("Resistencia: %d min alternando monitor, grabar ADPCM, reproducir, RAM, wavelet y tono\n", minutos_resistencia);
+    while (esp_timer_get_time() < fin && g_estado.resistencia) {
+        ciclos++;
+        ui_modo(MODO_MONITOR);
+        vTaskDelay(pdMS_TO_TICKS(15000));
+        if (sd_montada()) {
+            if (!ui_grabar(true, 10)) fallos++;
+            vTaskDelay(pdMS_TO_TICKS(11000));
+            ui_parar();
+            if (ui_reproducir(g_estado.repr_indice)) {
+                vTaskDelay(pdMS_TO_TICKS(20000));
+                ui_parar();
+                ui_siguiente();
+            } else {
+                fallos++;
+            }
+        }
+        ui_ram(5);
+        vTaskDelay(pdMS_TO_TICKS(12000));
+        ui_modo(MODO_WAVELET);
+        g_estado.umbral = UMBRAL_SUAVE;
+        vTaskDelay(pdMS_TO_TICKS(15000));
+        ui_modo(MODO_TONO);
+        vTaskDelay(pdMS_TO_TICKS(5000));
+        printf("[resistencia] ciclo %lu: perdidos %lu, subdesbordes %lu, RAM libre %u B (minimo %u B), fallos %lu\n",
+               (unsigned long)ciclos, (unsigned long)(g_estado.bloques_perdidos - perd0),
+               (unsigned long)(audio_subdesbordes() - sub0),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+               (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL), (unsigned long)fallos);
+    }
+    size_t libre = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    printf("Resistencia terminada: %lu ciclos, fallos %lu, reinicios %lu, bloques perdidos %lu, subdesbordes %lu,\n"
+           "  RAM libre al inicio %u B y al final %u B (una diferencia creciente indicaria una fuga)\n",
+           (unsigned long)ciclos, (unsigned long)fallos, (unsigned long)ui_reinicios(),
+           (unsigned long)(g_estado.bloques_perdidos - perd0), (unsigned long)(audio_subdesbordes() - sub0),
+           (unsigned)min0, (unsigned)libre);
+    g_estado.resistencia = false;
+    vTaskDelete(NULL);
+}
+
+void ui_resistencia(int minutos)
+{
+    if (g_estado.resistencia) { g_estado.resistencia = false; printf("Se detendra al terminar el ciclo actual\n"); return; }
+    minutos_resistencia = minutos > 0 ? minutos : 30;
+    g_estado.resistencia = true;
+    xTaskCreatePinnedToCore(resistencia_tarea, "resist", 4096, NULL, 2, NULL, 0);
+}
+\end{lstlisting}
+
+\subsection{Comandos por el puerto serie y mediciones}
+Comandos de configuración y de medición (captura, bench, prueba, eco, carga).
+
+\begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/comandos.c}}]
+// Comandos por el puerto serie (921600 baudios, fin de linea \n):
+//   ayuda                          lista de comandos
+//   tono <Hz> [dBFS]               tono por el amplificador (tono 0 = silencio)
+//   monitor <0|1>                  microfono -> parlante
+//   canal <0|1>                    canal del microfono (0 izquierdo, 1 derecho)
+//   nivel                          RMS y pico del microfono en dBFS
+//   captura <segundos>             graba el microfono y lo envia en binario
+//   fs <Hz>                        cambia la frecuencia de muestreo de entrada y salida (8000 a 48000)
+//   info                           memoria libre, bloques perdidos y carga del DSP
+//   eq <0|1>                       activa o desactiva el ecualizador
+//   ganancias <g> <m> <a>          ganancias del ecualizador en dB (desactiva los potenciometros)
+//   pots <0|1>                     ganancias desde los potenciometros
+//   filtro <nombre>                ninguno | pb_biquad | pb_fir | pa | notch | voz
+//   limitador <0|1>                limitador suave a la salida
+//   volumen <dB>                   ganancia de salida antes del limitador (-40 a +30 dB; 0 por defecto)
+//   fuerza <0..3>                  corriente de las salidas BCLK, LRC y DIN (prueba de clics por rebote en los cables)
+//   adc                            lectura cruda y calibrada de los tres potenciometros (P9e)
+//   bench                          ciclos de esp-dsp optimizado contra C generico, ADPCM y DWT (P8e, P10d, P13b)
+//   prueba <obj> [fs] [g m a]      obj = biquad | fir | eq: pasa un barrido (o ruido para eq) y envia entrada y salida
+// Formato de la captura: "DATOS <n> <fs>\n", n muestras int16 little-endian, "\nFIN\n"
+//   modo <nombre>                  tono | monitor | grabar | reproducir | ram | wavelet
+//   estado                         modo, fs, eq, filtro y archivo en uso
+//   grabar <wav|adpcm> [s]         graba el microfono en la microSD (P10a); sin s, hasta 'parar'
+//   parar                          detiene la grabacion, la reproduccion o la RAM
+//   ls                             archivos .wav y .mp3 de la microSD
+//   reproducir [n]                 reproduce el archivo n de 'ls' (P11)
+//   sig                            siguiente archivo
+//   borrar <n|grabaciones>         borra el archivo n de 'ls' o todas las G###.WAV / A###.WAV (no toca MP3)
+//   latencia                       latencia de escritura en la microSD de la ultima grabacion (P10a)
+//   repr                           estadisticas de la reproduccion (P11c)
+//   ram [s]                        graba s segundos (5) en RAM en ADPCM y los reproduce en bucle con EQ (P10e)
+//   dac <Hz>                       tono por el DAC interno en GPIO25 (P11e); dac 0 lo apaga
+//   wavelet <0|1>                  etapa wavelet en el modo actual (en el modo wavelet siempre esta)
+//   umbral <no|suave|duro>         umbral de Donoho-Johnstone en la etapa wavelet (P13d)
+//   energias <0|1>                 energia por nivel de la DWT cada 0.5 s (P13c)
+//   eco                            latencia parlante -> microfono con un pulso (P12b)
+//   carga [s]                      CPU por tarea y nucleo, pila libre y memoria (P12c)
+//   resistencia [min]              prueba de resistencia alternando modos (P12d); otra vez la detiene
+// Formato de la prueba:  "PRUEBA <n> <fs>\n", bloques de 256 float32 de entrada y 256 de salida, "\nFIN\n"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/uart.h"
+#include "driver/gpio.h"
+#include "esp_heap_caps.h"
+#include "esp_cpu.h"
+#include "config.h"
+#include "estado.h"
+#include "comandos.h"
+#include "dsp_cadena.h"
+#include "potenciometros.h"
+#include "coef_p8.h"
+#include "interfaz.h"
+#include "sd_io.h"
+#include "tarea_dsp.h"
+#include "dac_tono.h"
+#include "audio_io.h"
+#include "ima_adpcm.h"
+#include "dwt.h"
+#include "wavelet_rt.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+
+#define UART_CONSOLA UART_NUM_0
+
+// Reserva la memoria de captura: PSRAM si existe; si no, RAM interna hasta el bloque libre mayor menos 16 kB
+static uint32_t reservar_captura(uint32_t n)
+{
+    size_t bytes = (size_t)n * sizeof(int16_t);
+    g_estado.cap_buf = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM);
+    if (g_estado.cap_buf) return n;
+    size_t mayor = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    size_t max = mayor > 16384 ? mayor - 16384 : 0;
+    if (bytes > max) { bytes = max & ~1u; n = bytes / sizeof(int16_t); }
+    g_estado.cap_buf = bytes ? heap_caps_malloc(bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) : NULL;
+    return g_estado.cap_buf ? n : 0;
+}
+
+static float captura_max_s(void)
+{
+    size_t psram = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM);
+    size_t interna = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    size_t b = psram > interna ? psram : (interna > 16384 ? interna - 16384 : 0);
+    return b / 2.0f / g_estado.fs_rx;
+}
+
+static void enviar_captura(void)
+{
+    char cab[48];
+    int len = snprintf(cab, sizeof(cab), "DATOS %lu %lu\n", (unsigned long)g_estado.cap_len, (unsigned long)g_estado.fs_rx);
+    fflush(stdout);
+    uart_write_bytes(UART_CONSOLA, cab, len);
+    const char *p = (const char *)g_estado.cap_buf;
+    size_t total = g_estado.cap_len * sizeof(int16_t);
+    for (size_t k = 0; k < total; k += 1024) {
+        size_t trozo = (total - k) > 1024 ? 1024 : (total - k);
+        uart_write_bytes(UART_CONSOLA, p + k, trozo);
+    }
+    uart_write_bytes(UART_CONSOLA, "\nFIN\n", 5);
+    uart_wait_tx_done(UART_CONSOLA, pdMS_TO_TICKS(5000));
+}
+
+// ---------------------------------------------------------------- medicion de ciclos (P8e)
+#define NB 1024
+static float *bx, *by;           // se reservan solo durante bench y prueba (no ocupan RAM el resto del tiempo)
+
+static bool reservar_banco(void)
+{
+    bx = malloc(NB * sizeof(float));
+    by = malloc(NB * sizeof(float));
+    if (bx && by) return true;
+    free(bx); free(by); bx = by = NULL;
+    printf("Sin memoria para la prueba\n");
+    return false;
+}
+
+static void liberar_banco(void) { free(bx); free(by); bx = by = NULL; }
+
+static uint32_t ciclos(void (*f)(void))
+{
+    uint32_t mejor = UINT32_MAX;
+    for (int r = 0; r < 5; r++) {               // el minimo de 5 corridas quita interrupciones y cache
+        uint32_t c0 = esp_cpu_get_cycle_count();
+        f();
+        uint32_t c = esp_cpu_get_cycle_count() - c0;
+        if (c < mejor) mejor = c;
+    }
+    return mejor;
+}
+
+static float bq_coef[5], bq_w[2];
+static fir_f32_t bfir;
+static float bfir_coef[FIR_N], bfir_delay[FIR_N + 4];   // esp-dsp usa N + 4
+static dsp_cadena_t bcad;
+
+static void f_bq_ae32(void) { dsps_biquad_f32_ae32(bx, by, NB, bq_coef, bq_w); }
+static void f_bq_ansi(void) { dsps_biquad_f32_ansi(bx, by, NB, bq_coef, bq_w); }
+static void f_fir_ae32(void) { dsps_fir_f32_ae32(&bfir, bx, by, NB); }
+static void f_fir_ansi(void) { dsps_fir_f32_ansi(&bfir, bx, by, NB); }
+static void f_cadena(void) { memcpy(by, bx, NB * sizeof(float)); dsp_procesar(&bcad, by, NB); }
+
+// IMA ADPCM (P10d): ciclos por muestra al codificar y decodificar un bloque de 505 muestras
+static int16_t bpcm[IMA_MUESTRAS_BLOQUE], bdec[IMA_MUESTRAS_BLOQUE];
+static uint8_t bblq[IMA_BLOQUE_BYTES];
+static ima_estado_t bima;
+static void f_ima_cod(void) { bima.pred = 0; bima.indice = 0; ima_codificar_bloque(&bima, bpcm, IMA_MUESTRAS_BLOQUE, bblq); }
+static void f_ima_dec(void) { ima_decodificar_bloque(bblq, bdec); }
+
+static void bench_adpcm(void)
+{
+    for (int k = 0; k < IMA_MUESTRAS_BLOQUE; k++) bpcm[k] = (int16_t)(12000.0f * sinf(0.05f * k) + 3000.0f * sinf(0.31f * k));
+    float cod = ciclos(f_ima_cod) / (float)IMA_MUESTRAS_BLOQUE;
+    float dec = ciclos(f_ima_dec) / (float)IMA_MUESTRAS_BLOQUE;
+    double se = 0, sx = 0;
+    for (int k = 0; k < IMA_MUESTRAS_BLOQUE; k++) { double e = bpcm[k] - bdec[k]; se += e * e; sx += (double)bpcm[k] * bpcm[k]; }
+    printf("  IMA ADPCM: codificar %.1f, decodificar %.1f ciclos por muestra (SNR del bloque de prueba %.1f dB)\n",
+           cod, dec, 10.0 * log10(sx / (se + 1e-9)));
+}
+
+// DWT de J = 5 niveles sobre 1024 muestras (P13b): ciclos por trama y error de reconstruccion
+#define BW 1024
+static float *bw_x, *bw_c, *bw_t;     // apuntan a la memoria de bench
+static void f_haar(void) { memcpy(bw_c, bw_x, BW * sizeof(float)); dwt_haar(bw_c, BW, 5, bw_t); }
+static void f_ihaar(void) { idwt_haar(bw_c, BW, 5, bw_t); }
+static void f_db2(void) { memcpy(bw_c, bw_x, BW * sizeof(float)); dwt_db2(bw_c, BW, 5, bw_t); }
+static void f_idb2(void) { idwt_db2(bw_c, BW, 5, bw_t); }
+static void f_db2c(void) { memcpy(bw_c, bw_x, BW * sizeof(float)); dwt_db2_convolucion(bw_c, BW, 5, bw_t); }
+static void f_copia(void) { memcpy(bw_c, bw_x, BW * sizeof(float)); }
+
+static float error_max(void)
+{
+    float e = 0;
+    for (int k = 0; k < BW; k++) { float d = fabsf(bw_c[k] - bw_x[k]); if (d > e) e = d; }
+    return e;
+}
+
+static void bench_dwt(void)
+{
+    float *mem = malloc(4 * BW * sizeof(float));
+    if (!mem) { printf("  DWT: sin memoria\n"); return; }
+    bw_x = mem; bw_c = mem + BW; bw_t = mem + 2 * BW;
+    float *lift = mem + 3 * BW;
+    uint32_t semilla = 777;
+    for (int k = 0; k < BW; k++) {
+        semilla = semilla * 1664525u + 1013904223u;
+        bw_x[k] = 0.5f * sinf(0.02f * k) + 0.1f * ((int32_t)semilla / 2147483648.0f);
+    }
+    uint32_t c_copia = ciclos(f_copia);
+    uint32_t c_haar = ciclos(f_haar) - c_copia, c_ihaar;
+    f_haar(); c_ihaar = 0;
+    { uint32_t c0 = esp_cpu_get_cycle_count(); f_ihaar(); c_ihaar = esp_cpu_get_cycle_count() - c0; }
+    float e_haar = error_max();
+    uint32_t c_db2 = ciclos(f_db2) - c_copia, c_idb2;
+    f_db2();
+    { uint32_t c0 = esp_cpu_get_cycle_count(); f_idb2(); c_idb2 = esp_cpu_get_cycle_count() - c0; }
+    float e_db2 = error_max();
+    f_db2(); memcpy(lift, bw_c, BW * sizeof(float));
+    uint32_t c_conv = ciclos(f_db2c) - c_copia;
+    float d_conv = 0;
+    for (int k = 0; k < BW; k++) { float d = fabsf(bw_c[k] - lift[k]); if (d > d_conv) d_conv = d; }
+    float trama_us = BW / 16000.0f * 1e6f;
+    float mhz = CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
+    printf("  DWT J = 5, trama de %d (%.0f us a 16 kHz), ciclos por trama:\n", BW, trama_us);
+    printf("    Haar lifting    directa %7lu, inversa %7lu (%.1f us), error de reconstruccion max %.2e\n",
+           (unsigned long)c_haar, (unsigned long)c_ihaar, (c_haar + c_ihaar) / mhz, e_haar);
+    printf("    db2 lifting     directa %7lu, inversa %7lu (%.1f us), error de reconstruccion max %.2e\n",
+           (unsigned long)c_db2, (unsigned long)c_idb2, (c_db2 + c_idb2) / mhz, e_db2);
+    printf("    db2 convolucion directa %7lu (%.2f veces lifting), diferencia max con lifting %.2e\n",
+           (unsigned long)c_conv, (float)c_conv / c_db2, d_conv);
+    free(mem);
+}
+
+static void bench(void)
+{
+    if (!reservar_banco()) return;
+    for (int k = 0; k < NB; k++) bx[k] = 0.5f * sinf(0.01f * k);
+    memcpy(bq_coef, BIQUAD_PB4K_16K, sizeof(bq_coef));
+    memset(bq_w, 0, sizeof(bq_w));
+    for (int k = 0; k < FIR_N; k++) bfir_coef[k] = FIR_PB4K_16K[FIR_N - 1 - k];
+    dsps_fir_init_f32(&bfir, bfir_coef, bfir_delay, FIR_N);
+    printf("Ciclos por muestra (bloques de %d, CPU a %d MHz):\n", NB, CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
+    printf("  biquad  dsps_biquad_f32_ae32 %6.1f   dsps_biquad_f32_ansi %6.1f\n",
+           ciclos(f_bq_ae32) / (float)NB, ciclos(f_bq_ansi) / (float)NB);
+    printf("  FIR 65  dsps_fir_f32_ae32    %6.1f   dsps_fir_f32_ansi    %6.1f\n",
+           ciclos(f_fir_ae32) / (float)NB, ciclos(f_fir_ansi) / (float)NB);
+    dsp_init(&bcad, FS_GRABACION);
+    bcad.eq_on = true;
+    dsp_fijar_eq(&bcad, 6, -6, 6);
+    printf("  cadena: ecualizador (3 biquads + preatenuacion + limitador) %6.1f\n", ciclos(f_cadena) / (float)NB);
+    dsp_fijar_filtro(&bcad, FILTRO_PB_FIR);
+    f_cadena();                                  // conmuta el filtro
+    printf("  cadena: FIR 65 + ecualizador + limitador                   %6.1f\n", ciclos(f_cadena) / (float)NB);
+    printf("  presupuesto a %d Hz: %.0f ciclos por muestra en un nucleo\n", FS_GRABACION,
+           CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1e6f / FS_GRABACION);
+    liberar_banco();
+    bench_adpcm();
+    bench_dwt();
+}
+
+// ---------------------------------------------------------------- barrido o ruido a traves de la cadena (P8e, P9d)
+static void prueba_preparar(const char *obj, float fs, float g1, float g2, float g3)
+{
+    dsp_init(&bcad, fs);
+    bcad.limitador = false;
+    if (strcmp(obj, "biquad") == 0) {
+        dsp_fijar_filtro(&bcad, FILTRO_PB_BIQUAD);
+    } else if (strcmp(obj, "fir") == 0) {
+        dsp_fijar_filtro(&bcad, FILTRO_PB_FIR);
+    } else {
+        bcad.eq_on = true;
+        dsp_fijar_eq(&bcad, g1, g2, g3);
+    }
+}
+
+static void prueba(const char *obj, float fs, float g1, float g2, float g3)
+{
+    const int n = 32768;
+    if (!reservar_banco()) return;
+    prueba_preparar(obj, fs, g1, g2, g3);
+    char cab[48];
+    int len = snprintf(cab, sizeof(cab), "PRUEBA %d %d\n", n, (int)fs);
+    fflush(stdout);
+    uart_write_bytes(UART_CONSOLA, cab, len);
+    bool ruido = strcmp(obj, "eq") == 0;
+    uint32_t semilla = 12345;
+    double fase = 0.0, f1 = 20.0, f2 = 0.45 * fs, T = n / fs;
+    for (int k0 = 0; k0 < n; k0 += 256) {
+        for (int k = 0; k < 256; k++) {
+            double t = (k0 + k) / fs;
+            if (ruido) {
+                semilla = semilla * 1664525u + 1013904223u;          // ruido blanco uniforme
+                bx[k] = 0.25f * ((int32_t)semilla / 2147483648.0f);
+            } else {
+                // barrido logaritmico: f(t) = f1 (f2/f1)^(t/T)
+                double f = f1 * pow(f2 / f1, t / T);
+                fase += 2.0 * M_PI * f / fs;
+                bx[k] = 0.5f * (float)sin(fase);
+            }
+        }
+        memcpy(by, bx, 256 * sizeof(float));
+        dsp_procesar(&bcad, by, 256);
+        uart_write_bytes(UART_CONSOLA, (const char *)bx, 256 * sizeof(float));
+        uart_write_bytes(UART_CONSOLA, (const char *)by, 256 * sizeof(float));
+    }
+    uart_write_bytes(UART_CONSOLA, "\nFIN\n", 5);
+    uart_wait_tx_done(UART_CONSOLA, pdMS_TO_TICKS(5000));
+    liberar_banco();
+}
+
+static void procesar(char *linea)
+{
+    char *cmd = strtok(linea, " \t");
+    char *a[5];
+    for (int k = 0; k < 5; k++) a[k] = strtok(NULL, " \t");
+    if (cmd == NULL) return;
+
+    if (strcmp(cmd, "ayuda") == 0) {
+        printf("Comandos: tono <Hz> [dBFS] | monitor <0|1> | canal <0|1> | nivel | captura <s> | fs <Hz> | info\n"
+               "          eq <0|1> | ganancias <g> <m> <a> | pots <0|1> | filtro <nombre> | limitador <0|1> | volumen <dB>\n"
+               "          adc | bench | prueba <biquad|fir|eq> [fs] [g m a]\n"
+               "          modo <nombre> | estado | grabar <wav|adpcm> [s] | parar | ls | reproducir [n] | sig\n"
+               "          borrar <n|grabaciones> | latencia | repr | ram [s] | dac <Hz> | wavelet <0|1> | umbral <no|suave|duro>\n"
+               "          energias <0|1> | eco | carga [s] | resistencia [min]\n"
+               "Modos: tono monitor grabar reproducir ram wavelet. Filtros: ninguno pb_biquad pb_fir pa notch voz\n");
+    } else if (strcmp(cmd, "tono") == 0 && a[0]) {
+        g_estado.tono_hz = atof(a[0]);
+        if (a[1]) g_estado.tono_amp = powf(10.0f, atof(a[1]) / 20.0f);
+        else if (g_estado.tono_amp == 0.0f) g_estado.tono_amp = 0.25f;
+        if (g_estado.tono_hz <= 0.0f) g_estado.tono_amp = 0.0f;
+        ui_modo(MODO_TONO);
+        printf("OK tono %.1f Hz, amplitud %.4f\n", g_estado.tono_hz, g_estado.tono_amp);
+    } else if (strcmp(cmd, "monitor") == 0 && a[0]) {
+        ui_modo(atoi(a[0]) ? MODO_MONITOR : MODO_TONO);
+        printf("OK monitor %d\n", g_estado.modo == MODO_MONITOR);
+    } else if (strcmp(cmd, "canal") == 0 && a[0]) {
+        g_estado.canal_mic = atoi(a[0]) ? 1 : 0;
+        printf("OK canal %d\n", g_estado.canal_mic);
+    } else if (strcmp(cmd, "nivel") == 0) {
+        printf("RMS %.1f dBFS, pico %.1f dBFS\n",
+               20.0f * log10f(g_estado.nivel_rms * 1.41421356f + 1e-9f),
+               20.0f * log10f(g_estado.nivel_pico + 1e-9f));
+    } else if (strcmp(cmd, "captura") == 0 && a[0]) {
+        if (!g_estado.mic_a_dsp) { printf("La captura necesita un modo con microfono (tono, monitor, grabar...)\n"); return; }
+        uint32_t n = reservar_captura((uint32_t)(atof(a[0]) * g_estado.fs_rx));
+        if (n == 0) { printf("Sin memoria para la captura\n"); return; }
+        g_estado.cap_len = n;
+        g_estado.cap_idx = 0;
+        g_estado.capturando = true;
+        while (g_estado.capturando) vTaskDelay(pdMS_TO_TICKS(20));
+        enviar_captura();
+        free(g_estado.cap_buf);
+        g_estado.cap_buf = NULL;
+    } else if (strcmp(cmd, "info") == 0) {
+        float carga = 100.0f * g_estado.ciclos_dsp / (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ * 1e6f * TAM_BLOQUE / g_estado.fs_tx);
+        printf("fs %lu Hz, captura maxima %.2f s, RAM interna libre %u B (bloque mayor %u B), PSRAM libre %u B, bloques perdidos %lu\n",
+               (unsigned long)g_estado.fs_tx, captura_max_s(),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+               (unsigned long)g_estado.bloques_perdidos);
+        printf("DSP: %lu ciclos por bloque (%.1f %% del nucleo 1), eq %d (%.1f / %.1f / %.1f dB), filtro %s, recortes %lu\n",
+               (unsigned long)g_estado.ciclos_dsp, carga, g_dsp.eq_on,
+               g_dsp.g_db[0], g_dsp.g_db[1], g_dsp.g_db[2],
+               FILTRO_NOMBRES[g_dsp.fil[g_dsp.fil_activo].tipo], (unsigned long)g_dsp.recortes);
+        printf("Modo %s, subdesbordes del I2S1 %lu, reinicios %lu (ultimo motivo %d)\n", MODO_NOMBRES[g_estado.modo],
+               (unsigned long)audio_subdesbordes(), (unsigned long)ui_reinicios(), (int)esp_reset_reason());
+        if (g_estado.wavelet_on) printf("Wavelet: %lu ciclos por trama de 1024 (max %lu), umbral %s\n",
+                                        (unsigned long)g_estado.ciclos_wavelet, (unsigned long)g_estado.ciclos_wavelet_max,
+                                        UMBRAL_NOMBRES[g_estado.umbral]);
+    } else if (strcmp(cmd, "fs") == 0 && a[0]) {
+        uint32_t fs = (uint32_t)atoi(a[0]);
+        if (fs < 8000 || fs > 48000) { printf("fs entre 8000 y 48000 Hz\n"); return; }
+        g_estado.fs_pedida = fs;
+        for (int t = 0; t < 2000 && (g_estado.fs_rx != fs || (g_estado.mic_a_dsp && g_estado.fs_tx != fs)); t += 5)
+            vTaskDelay(pdMS_TO_TICKS(5));
+        g_estado.bloques_perdidos = 0;
+        printf("OK fs %lu Hz (captura maxima %.2f s)\n", (unsigned long)fs, captura_max_s());
+    } else if (strcmp(cmd, "eq") == 0 && a[0]) {
+        g_dsp.eq_on = atoi(a[0]) != 0;
+        printf("OK eq %d\n", g_dsp.eq_on);
+    } else if (strcmp(cmd, "ganancias") == 0 && a[2]) {
+        g_estado.pots_activos = false;
+        while (!dsp_fijar_eq(&g_dsp, atof(a[0]), atof(a[1]), atof(a[2]))) vTaskDelay(1);
+        printf("OK ganancias %.1f %.1f %.1f dB, preatenuacion %.1f dB\n", g_dsp.g_db[0], g_dsp.g_db[1], g_dsp.g_db[2],
+               g_dsp.pre_db);
+    } else if (strcmp(cmd, "pots") == 0 && a[0]) {
+        g_estado.pots_activos = atoi(a[0]) != 0;
+        printf("OK pots %d\n", g_estado.pots_activos);
+    } else if (strcmp(cmd, "filtro") == 0 && a[0]) {
+        int t = -1;
+        for (int k = 0; k < FILTRO_CANTIDAD; k++) if (strcmp(a[0], FILTRO_NOMBRES[k]) == 0) t = k;
+        if (t < 0) { printf("Filtro desconocido\n"); return; }
+        while (!dsp_fijar_filtro(&g_dsp, (filtro_t)t)) vTaskDelay(1);
+        printf("OK filtro %s\n", FILTRO_NOMBRES[t]);
+    } else if (strcmp(cmd, "volumen") == 0 && a[0]) {
+        float db = atof(a[0]);
+        if (db > 30.0f) db = 30.0f;
+        if (db < -40.0f) db = -40.0f;
+        g_dsp.volumen = powf(10.0f, db / 20.0f);
+        printf("OK volumen %.1f dB\n", db);
+    } else if (strcmp(cmd, "fuerza") == 0 && a[0]) {
+        // Corriente de salida de BCLK, LRC y DIN (0 = ~5 mA ... 3 = ~40 mA; por defecto 2). Con cables largos en la
+        // perfboard, flancos mas lentos (0 o 1) reducen el rebote en las lineas I2S que puede producir clics.
+        int n = atoi(a[0]);
+        if (n < 0 || n > 3) { printf("Uso: fuerza <0..3>\n"); return; }
+        const int pines[3] = {PIN_AMP_BCLK, PIN_AMP_LRC, PIN_AMP_DIN};
+        for (int k = 0; k < 3; k++) gpio_set_drive_capability(pines[k], (gpio_drive_cap_t)n);
+        printf("OK fuerza %d en BCLK, LRC y DIN\n", n);
+    } else if (strcmp(cmd, "limitador") == 0 && a[0]) {
+        g_dsp.limitador = atoi(a[0]) != 0;
+        printf("OK limitador %d\n", g_dsp.limitador);
+    } else if (strcmp(cmd, "adc") == 0) {
+        const char *nom[3] = {"graves", "medios", "agudos"};
+        for (int k = 0; k < 3; k++) {
+            int crudo, mv;
+            pots_leer(k, &crudo, &mv);
+            printf("%s: crudo %d, %d mV\n", nom[k], crudo, mv);
+        }
+    } else if (strcmp(cmd, "bench") == 0) {
+        bench();
+    } else if (strcmp(cmd, "prueba") == 0 && a[0]) {
+        float fs = a[1] ? atof(a[1]) : FS_GRABACION;
+        prueba(a[0], fs, a[2] ? atof(a[2]) : 0, a[3] ? atof(a[3]) : 0, a[4] ? atof(a[4]) : 0);
+    } else if (strcmp(cmd, "modo") == 0 && a[0]) {
+        int m = -1;
+        for (int k = 0; k < MODO_CANTIDAD; k++) if (strcmp(a[0], MODO_NOMBRES[k]) == 0) m = k;
+        if (m < 0) { printf("Modos: tono monitor grabar reproducir ram wavelet\n"); return; }
+        ui_modo((modo_t)m);
+    } else if (strcmp(cmd, "estado") == 0) {
+        ui_imprimir_estado();
+    } else if (strcmp(cmd, "grabar") == 0) {
+        bool adpcm = a[0] && strcmp(a[0], "adpcm") == 0;
+        ui_grabar(adpcm, a[1] ? atof(a[1]) : 0);
+    } else if (strcmp(cmd, "parar") == 0) {
+        ui_parar();
+    } else if (strcmp(cmd, "ls") == 0) {
+        if (!sd_montada()) { printf("No hay microSD montada\n"); return; }
+        int n = sd_listar();
+        for (int k = 0; k < n; k++) printf("%2d %s\n", k, sd_archivo(k));
+        printf("%d archivo(s)\n", n);
+    } else if (strcmp(cmd, "borrar") == 0 && a[0]) {
+        if (!sd_montada()) { printf("No hay microSD montada\n"); return; }
+        bool todas = strcmp(a[0], "grabaciones") == 0;
+        int n = sd_borrar(todas ? -1 : atoi(a[0]), todas);
+        if (n < 0) printf("La microSD esta ocupada: 'parar' primero\n");
+        else printf("%d archivo(s) borrado(s); 'ls' para ver la lista\n", n);
+    } else if (strcmp(cmd, "reproducir") == 0) {
+        ui_reproducir(a[0] ? atoi(a[0]) : g_estado.repr_indice);
+    } else if (strcmp(cmd, "sig") == 0) {
+        ui_siguiente();
+    } else if (strcmp(cmd, "latencia") == 0) {
+        sd_imprimir_estadisticas();
+    } else if (strcmp(cmd, "repr") == 0) {
+        tarea_dsp_imprimir_repr();
+    } else if (strcmp(cmd, "ram") == 0) {
+        tarea_dsp_imprimir_ram();
+        ui_ram(a[0] ? (uint32_t)atoi(a[0]) : 5);
+    } else if (strcmp(cmd, "dac") == 0 && a[0]) {
+        if (!dac_tono((uint32_t)atoi(a[0]))) printf("El DAC no acepto %s Hz\n", a[0]);
+        else if (atoi(a[0]) == 0) printf("OK dac apagado\n");
+    } else if (strcmp(cmd, "wavelet") == 0 && a[0]) {
+        g_estado.wavelet_on = atoi(a[0]) != 0 || g_estado.modo == MODO_WAVELET;
+        printf("OK wavelet %d (retardo de %d muestras = %.1f ms)\n", g_estado.wavelet_on, WRT_N,
+               WRT_N * 1e3f / g_estado.fs_tx);
+    } else if (strcmp(cmd, "umbral") == 0 && a[0]) {
+        int u = -1;
+        for (int k = 0; k < 3; k++) if (strcmp(a[0], UMBRAL_NOMBRES[k]) == 0) u = k;
+        if (u < 0) { printf("umbral no | suave | duro\n"); return; }
+        g_estado.umbral = (umbral_t)u;
+        printf("OK umbral %s\n", UMBRAL_NOMBRES[u]);
+    } else if (strcmp(cmd, "energias") == 0 && a[0]) {
+        g_estado.energias_on = atoi(a[0]) != 0;
+        if (g_estado.energias_on) {
+            if (!g_estado.wavelet_on) printf("Aviso: la etapa wavelet esta apagada ('wavelet 1' o 'modo wavelet')\n");
+            printf("Bandas a %lu Hz:", (unsigned long)g_estado.fs_tx);
+            const char *nom[6] = {"a5", "d5", "d4", "d3", "d2", "d1"};
+            for (int j = 0; j <= WRT_J; j++) {
+                float f1, f2;
+                wrt_banda(j, g_estado.fs_tx, &f1, &f2);
+                printf(" %s %.0f-%.0f", nom[j], f1, f2);
+            }
+            printf(" Hz\n");
+        }
+    } else if (strcmp(cmd, "eco") == 0) {
+        if (!g_estado.mic_a_dsp) { printf("El eco necesita un modo con microfono\n"); return; }
+        g_estado.eco_pedido = true;
+    } else if (strcmp(cmd, "carga") == 0) {
+        ui_carga(a[0] ? atoi(a[0]) : 2);
+    } else if (strcmp(cmd, "resistencia") == 0) {
+        ui_resistencia(a[0] ? atoi(a[0]) : 30);
+    } else {
+        printf("Comando no reconocido. Escribe 'ayuda'.\n");
+    }
+}
+
+void comandos_tarea(void *p)
+{
+    uart_driver_install(UART_CONSOLA, 1024, 0, 0, NULL, 0);
+    char linea[96];
+    int len = 0;
+    uint8_t c;
+    while (1) {
+        static int64_t ultimo = 0;
+        int64_t ahora = esp_timer_get_time();
+        if (g_estado.energias_on && ahora - ultimo > 500000) {
+            ultimo = ahora;
+            printf("ENERGIA dB a5 %.1f d5 %.1f d4 %.1f d3 %.1f d2 %.1f d1 %.1f\n",
+                   g_estado.energias_db[0], g_estado.energias_db[1], g_estado.energias_db[2],
+                   g_estado.energias_db[3], g_estado.energias_db[4], g_estado.energias_db[5]);
+        }
+        if (uart_read_bytes(UART_CONSOLA, &c, 1, pdMS_TO_TICKS(50)) == 1) {
+            // Enter puede llegar como CR (monitor de VS Code en Windows), LF (MATLAB) o CR LF
+            if (c == '\r' || c == '\n') {
+                if (len == 0) continue;
+                linea[len] = 0;
+                procesar(linea);
+                len = 0;
+            } else if (c == 8 || c == 127) {           // retroceso
+                if (len > 0) len--;
+            } else if (len < (int)sizeof(linea) - 1) {
+                linea[len++] = (char)c;
+            }
+        }
+    }
+}
+\end{lstlisting}
+

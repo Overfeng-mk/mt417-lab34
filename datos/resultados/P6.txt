@@ -1,5 +1,5 @@
 % P6
-% Generado por p6_evaluacion.m el 2026-10-20 22:57 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p6_evaluacion.m el 2026-10-23 22:53 con MATLAB 25.2.0.2998904 (R2025b)
 Tasas (kbit/s): 64           96          128          192
 Musica: compresion respecto de PCM 16 bits: 10.9907      7.32716       5.4954      3.66361
 Musica: SNR (dB): 25.5153       32.314      37.4104      50.8699
@@ -10,5 +10,5 @@ Tono: SNR (dB): 31.9568      55.4576      61.9859      69.4371
 Transitorios: SNR (dB): 20.607       25.787      31.3024      34.0483
 Musica: ancho de banda reproducido (Hz): 22050        22050        22050        22050
 Musica LAME: NMR media (dB): 3.60688     0.841535     -1.34797      -7.9553
-Codificador: factor de tiempo real (musica 128 kbit/s): 0.461371
-Decodificador: factor de tiempo real: 1.99096
+Codificador: factor de tiempo real (musica 128 kbit/s): 0.419341
+Decodificador: factor de tiempo real: 1.7844
