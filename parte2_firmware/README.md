@@ -1,6 +1,6 @@
 # Firmware (ESP-IDF 5.x)
 
-Estado actual: firmware completo de P7 a P13 (compila con ESP-IDF 5.5; falta probarlo con el hardware).
+Estado actual: firmware completo de P7 a P13, compilado con ESP-IDF 5.5 y probado en la perfboard. Guía de uso paso a paso: `../GUIA_USO.md`.
 - Modos: `tono`, `monitor`, `grabar` (WAV PCM16 o IMA ADPCM en la microSD), `reproducir` (MP3, WAV, ADPCM),
   `ram` (5 s en RAM → EQ → parlante) y `wavelet` (monitor a 16 kHz con umbralado DWT).
 - Toda señal pasa por la misma cadena: [wavelet] → filtro seleccionado → ecualizador de 3 bandas → limitador → I2S1.
@@ -34,7 +34,7 @@ el sistema arranca igual. Si la imagen sale corrida, la pantalla es un SH1106: p
 1. Instalar VS Code con la extensión "ESP-IDF" (elegir la versión 5.1 o superior en el asistente).
 2. Abrir la carpeta `parte2_firmware`.
 3. Elegir el puerto del ESP32 y el chip `esp32`.
-4. `ESP-IDF: Build, Flash and Monitor` (o `idf.py -p COM5 flash monitor` en la terminal de ESP-IDF).
+4. `ESP-IDF: Build, Flash and Monitor` (o, en la terminal de ESP-IDF, `idf.py -p COM4 flash monitor` con el puerto que muestre el Administrador de dispositivos).
 5. El monitor debe estar a 921600 baudios (ya viene configurado en `sdkconfig.defaults`).
 
 ## Comandos (escribirlos en el monitor serie)

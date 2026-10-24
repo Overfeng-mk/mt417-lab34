@@ -5,9 +5,9 @@
 // Pulsadores (activos en bajo, con pull-up):     toque corto                     sostenido (> 0.7 s)
 //   MODO   (GPIO4)   siguiente modo                                              EQ si/no
 //   ACCION (GPIO14)  accion del modo (ver ui_accion)                             filtro elegido si/no
-//   SEL    (GPIO0)   Reproducir: siguiente archivo; Grabar: WAV <-> ADPCM;       potenciometros si/no
+//   SEL    (GPIO16)  Reproducir: siguiente archivo; Grabar: WAV <-> ADPCM;       potenciometros si/no
 //                    otros modos: siguiente filtro
-// GPIO0 es el boton BOOT: no mantenerlo apretado al reiniciar (entra al modo de descarga).
+// SEL estaba en GPIO0 (BOOT), pero el DevKit V1 de 30 pines no lo saca: paso al GPIO16 (ver DECISIONES 13).
 #include <stdbool.h>
 #include <stdint.h>
 #include "estado.h"

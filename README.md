@@ -13,7 +13,7 @@ Estructura pedida por la guía:
 | `datos/` | Señales de prueba, mediciones crudas y resultados numéricos |
 | `informe/` | Fuente LaTeX, figuras exportadas y notas por problema |
 
-Decisiones del grupo: ver `CONTRATO.md`.
+Decisiones del grupo: ver `CONTRATO.md`. Cómo usar el aparato y hacer las mediciones: ver `GUIA_USO.md`.
 
 ## Parte I
 

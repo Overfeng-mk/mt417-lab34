@@ -13,7 +13,12 @@ load mtlb;   S(end+1) = struct('nombre', 'voz mtlb de MATLAB (7.4 kHz)', 'x', mt
 load handel; S(end+1) = struct('nombre', 'coro handel de MATLAB (8.2 kHz)', 'x', y(:), 'fs', Fs, 'tipo', 'cancion');
 grab = dir(fullfile(repo, 'datos', 'grabaciones', '*.wav'));
 for k = 1:numel(grab)
-    [xg, fg] = audioread(fullfile(grab(k).folder, grab(k).name));
+    archivo = fullfile(grab(k).folder, grab(k).name);
+    try
+        [xg, fg] = audioread(archivo);
+    catch
+        [xg, fg] = wav_ima_leer(archivo);                         % A###.WAV del ESP32 (IMA ADPCM)
+    end
     S(end+1) = struct('nombre', grab(k).name, 'x', xg(:,1), 'fs', fg, 'tipo', 'grabacion'); %#ok<SAGROW>
 end
 
