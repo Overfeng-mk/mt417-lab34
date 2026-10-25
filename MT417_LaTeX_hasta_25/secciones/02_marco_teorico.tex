@@ -1,0 +1,166 @@
+\section{Marco teórico}\label{sec:marco}
+\label{inicio:marco}
+La notación distingue la frecuencia física $f$ en Hz, la frecuencia angular digital $\omega=2\pi f/f_s$ en rad/muestra y el índice entero $n$. Las demostraciones y verificaciones de cada inciso se desarrollan en las Partes I y II; aquí se fijan los conceptos empleados.
+
+\subsection{Psicoacústica y control perceptual del error}\label{sec:psico}
+La compresión perceptual distribuye el error según su audibilidad. Un componente intenso puede dificultar la percepción de componentes próximos en frecuencia y tiempo; el umbral de enmascaramiento estima el ruido admisible bajo esas condiciones. No equivale a afirmar que toda frecuencia de baja amplitud pueda eliminarse \cite{brandenburg1999}.
+
+La guía utiliza la escala Bark para representar bandas críticas y la aproximación del umbral absoluto de audición \cite{guia}:
+\begin{align}
+z(f)&=13\arctan(0.00076f)+3.5\arctan[(f/7500)^2], \label{eq:bark}\\
+T_q(f)&=3.64(f/1000)^{-0.8}-6.5e^{-0.6(f/1000-3.3)^2}\nonumber\\
+&\quad+10^{-3}(f/1000)^4 \quad [\mathrm{dB~SPL}].\label{eq:ath}
+\end{align}
+En \eqref{eq:bark}, $z$ se expresa en Bark y $f$ en Hz. Las bandas críticas tienen ancho no uniforme; por ello, las particiones psicoacústicas no coinciden con las 32 subbandas uniformes del banco de análisis.
+
+El modelo II estima energía e impredictibilidad espectral a partir de FFT de bloques actuales y anteriores. Una componente estacionaria es más predecible que una de fase aleatoria. La medida ponderada contribuye al índice de tonalidad y a la exigencia de enmascaramiento; los umbrales se transfieren posteriormente a las bandas de factores de escala \cite{guia}.
+
+Si $E_b$, $T_b$ y $D_b$ son, respectivamente, energía de señal, umbral admisible y energía del error en la misma banda y con igual normalización, se definen
+\begin{equation}
+\mathrm{SMR}_b=10\log_{10}\frac{E_b}{T_b},
+\qquad
+\mathrm{NMR}_b=10\log_{10}\frac{D_b}{T_b}.
+\label{eq:smr_nmr}
+\end{equation}
+Así, $\mathrm{NMR}_b\leq0$ indica que el error no supera el umbral estimado, sin constituir por sí solo una garantía perceptual absoluta. No se compara directamente $T_q$ en dB SPL con una FFT en dBFS: debe declararse la correspondencia de niveles adoptada. La entropía perceptual, PE, expresa la demanda estimada de información y ayuda a decidir el tipo de ventana; no es la entropía estadística de los símbolos Huffman \cite{guia}.
+
+\clearpage
+\subsection{Bancos de filtros y representación en subbandas}\label{sec:bancos}
+Un banco de análisis separa componentes espectrales mediante filtros y reduce sus tasas de muestreo. En una representación equivalente del banco de 32 canales,
+\begin{equation}
+S_m[r]=\sum_{\ell}h_m[\ell]\,x[32r-\ell],
+\qquad m=0,\ldots,31.
+\label{eq:banco}
+\end{equation}
+El índice $r$ corresponde al tiempo a la salida del diezmador. La guía especifica un prototipo de 512 coeficientes y una realización polifásica: la organización de fases permite evitar operaciones que no contribuyen a las muestras retenidas. La equivalencia de índices, signos y costos se demuestra en P1(a) \cite{guia}.
+
+Cada trama MP3 contiene 1152 muestras PCM y dos gránulos de 576. Cada gránulo produce 18 muestras en cada una de las 32 subbandas. El banco es pseudo-QMF: su combinación de análisis y síntesis presenta un pequeño error residual aun sin cuantificación. Ese error se evalúa después de compensar el retardo; no debe atribuirse automáticamente al cuantificador \cite{guia}.
+
+\subsection{MDCT, ventanas y cancelación de alias temporal}\label{sec:mdct}
+La MDCT refina cada subbanda usando bloques solapados. Para $2N$ muestras y $N$ coeficientes, la convención de la guía es
+\begin{equation}
+X[k]=\sum_{n=0}^{2N-1}w[n]z[n]
+\cos\!\left[\frac{\pi}{4N}(2n+1+N)(2k+1)\right],
+\quad 0\leq k<N.
+\label{eq:mdct}
+\end{equation}
+En bloque largo $N=18$; en bloque corto se realizan tres transformadas con $N=6$. En ambos casos se obtienen 576 coeficientes por gránulo. El análisis híbrido combina, por tanto, el banco polifásico y la MDCT \cite{guia,brandenburg1999}.
+
+La IMDCT de un bloque aislado contiene alias temporal. La reconstrucción se obtiene con ventanas compatibles, normalización coherente y suma de bloques solapados. Para una ventana simétrica repetida y salto $N$, la condición de Princen--Bradley es
+\begin{equation}
+w^2[n]+w^2[n+N]=1,\qquad w[n]=w[2N-1-n],
+\quad 0\leq n<N.
+\label{eq:pb}
+\end{equation}
+La ventana seno satisface estas condiciones. Las transiciones larga/inicio/corta/parada requieren además compatibilidad entre bloques distintos; su comprobación debe representar el alineamiento de las tres ventanas cortas \cite{guia}.
+
+Las ventanas largas favorecen la resolución frecuencial; las cortas limitan la dispersión temporal del error alrededor de ataques. Esto ayuda a reducir el preeco. La cancelación temporal TDAC y las mariposas entre subbandas resuelven fenómenos de alias diferentes y deben validarse por separado \cite{guia,brandenburg1999}.
+
+\clearpage
+\subsection{Cuantificación no uniforme y control de tasa}\label{sec:cuantificacion}
+Cuantificar sustituye valores continuos por un conjunto discreto e introduce pérdida. Con $\Delta$ como escala efectiva, una forma resumida del cuantificador de la guía es
+\begin{equation}
+q=\max\!\left\{0,\operatorname{nint}\!\left[
+\left(\frac{|x_r|}{\Delta}\right)^{3/4}-0.0946\right]\right\},
+\qquad
+\widehat{x}_r=\operatorname{sgn}(x_r)\Delta q^{4/3}.
+\label{eq:cuantizador}
+\end{equation}
+Aquí $q$ representa la magnitud entera y $\operatorname{nint}$ el entero más próximo. La escala efectiva incluye los factores correspondientes a la banda; \eqref{eq:cuantizador} no sustituye la expresión normativa completa de recuantificación. La potencia $3/4$ comprime el intervalo de amplitudes antes de cuantizar; su inversión produce pasos no uniformes. El desplazamiento modifica los umbrales de decisión y su efecto se analiza y verifica en P4(a) \cite{guia}.
+
+El lazo interno ajusta la ganancia global para respetar el presupuesto de bits. El externo modifica los factores de escala de las bandas cuyo error excede el umbral perceptual. Cada ajuste de distorsión puede aumentar la demanda de bits, por lo que ambos lazos interactúan. A una tasa limitada no siempre es posible satisfacer simultáneamente todos los umbrales \cite{brandenburg1999}.
+
+\subsection{Codificación entrópica, tramas y evaluación}\label{sec:huffman}
+Huffman asigna palabras binarias de longitud variable sin que una palabra sea prefijo de otra. Para probabilidades $p_i$ y longitudes $\ell_i$,
+\begin{equation}
+H=-\sum_i p_i\log_2p_i,\qquad
+\overline{L}=\sum_i p_i\ell_i.
+\label{eq:entropia}
+\end{equation}
+La construcción de Huffman minimiza $\overline{L}$ entre los códigos prefijos símbolo a símbolo para una distribución dada \cite{huffman1952}. Layer III utiliza tablas fijas y selecciona la conveniente en cada región; esto no equivale a diseñar un código óptimo nuevo para cada señal. Huffman no añade distorsión a los enteros cuantificados \cite{guia}.
+
+La reserva de bits permite distribuir datos principales entre tramas. Mantiene el régimen CBR del flujo, aunque el gasto por gránulo varíe. La longitud en bytes de una trama MPEG-1 Layer III satisface
+\begin{equation}
+L_{\mathrm{trama}}=\left\lfloor\frac{144R}{f_s}\right\rfloor+p,
+\qquad p\in\{0,1\},
+\label{eq:trama}
+\end{equation}
+donde $R$ se expresa en bit/s y $p$ indica si se añade un byte de relleno \cite{guia}.
+
+La evaluación distingue error de señal y audibilidad. La SNR compara energías globales; la SNR segmentada revela variaciones temporales; la NMR las relaciona con el umbral auditivo. Las métricas requieren alinear señal original y reconstruida. La escucha simplificada pendiente, con referencia oculta y ancla de 3,5 kHz, debe complementar esas mediciones \cite{guia}.
+
+\clearpage
+\subsection{Filtros IIR y ecualización}\label{sec:iir}
+Para un sistema LTI causal con condiciones iniciales nulas, la función de transferencia relaciona entrada y salida en el dominio Z. Una sección de segundo orden normalizada tiene
+\begin{align}
+H(z)&=\frac{b_0+b_1z^{-1}+b_2z^{-2}}{1+a_1z^{-1}+a_2z^{-2}},\label{eq:biquad}\\
+y[n]&=b_0x[n]+b_1x[n-1]+b_2x[n-2]\nonumber\\
+&\quad-a_1y[n-1]-a_2y[n-2].\label{eq:diferencias}
+\end{align}
+La segunda ecuación se obtiene multiplicando por el denominador y aplicando la transformada Z inversa. Los signos dependen de cómo se almacenan los coeficientes: la convención del fuente oficial se contrasta en P8; falta identificar la versión compilada \cite{guia}.
+
+Un FIR tiene respuesta impulsional finita; un IIR presenta, en general, una cola infinita asociada a realimentación. Para una función racional causal reducida, la estabilidad BIBO exige polos dentro del círculo unidad. La realización en secciones de segundo orden permite evaluar la sensibilidad de cada par de polos y ceros al redondeo. La comparación de formas directas y transpuestas debe considerar estados, operaciones y rango interno \cite{guia}.
+
+La transformación bilineal y su correspondencia de frecuencias son
+\begin{equation}
+s=2f_s\frac{1-z^{-1}}{1+z^{-1}},
+\qquad
+\Omega=2f_s\tan(\omega/2).
+\label{eq:bilineal}
+\end{equation}
+La segunda relación se obtiene sustituyendo $z=e^{j\omega}$; $\Omega$ está en rad/s. Para ubicar una frecuencia digital $f_0$, el prototipo debe diseñarse con $\Omega_0=2f_s\tan(\pi f_0/f_s)$. Esta predistorsión compensa la correspondencia no lineal de frecuencias \cite{guia}.
+
+El ecualizador acordado utiliza low-shelf a 200 Hz, peaking a 1 kHz y high-shelf a 8 kHz, con $Q=0.707$ y ganancias de $-12$ a $+12$ dB \cite{contrato}. Para secciones lineales de coeficientes fijos en cascada,
+\begin{equation}
+H_{\mathrm{EQ}}=H_{\mathrm{LS}}H_{\mathrm{PK}}H_{\mathrm{HS}},
+\qquad
+20\log_{10}|H_{\mathrm{EQ}}|
+=\sum_{i}20\log_{10}|H_i|.
+\label{eq:cascada}
+\end{equation}
+La identidad deriva del producto de transferencias y del logaritmo. Las colas de las otras bandas contribuyen a la ganancia en cada frecuencia.
+
+En las fórmulas de Bristow-Johnson, $A=10^{\mathrm{dBgain}/40}$ y $\alpha=\sin\omega_0/(2Q)$. El centro de un shelving es su punto medio en dB; el peaking define su realce o recorte central. Para shelving, $S=1$ corresponde exactamente a $Q=1/\sqrt{2}$; el valor contractual 0.707 es aproximado. Deben recalcularse los coeficientes al cambiar $f_s$ y reservarse margen para evitar saturación \cite{rbj,guia}.
+
+\clearpage
+\subsection{Predicción y compresión IMA ADPCM}\label{sec:adpcm}
+ADPCM codifica una diferencia respecto de una predicción y adapta el paso de cuantificación. En IMA el predictor utiliza la muestra reconstruida anterior; codificador y decodificador actualizan los mismos estados \cite{guia}:
+\begin{equation}
+d[n]=x[n]-\widehat{x}[n-1],
+\qquad \widehat{x}[n]=\widehat{x}[n-1]+\widehat{d}[n].
+\label{eq:adpcm}
+\end{equation}
+El código de cuatro bits determina signo y magnitud del incremento y modifica el índice de una tabla de 89 pasos. Se limita la muestra reconstruida al rango de 16 bits. La adaptación sigue cambios de amplitud; no utiliza un modelo de enmascaramiento \cite{guia}.
+
+Para estudiar el beneficio de predecir, se considera una señal estacionaria centrada, predictor ideal $a x[n-1]$ y $\rho_1=R_x[1]/R_x[0]$. La varianza del residuo es $\sigma_d^2=\sigma_x^2(1+a^2-2a\rho_1)$; de ella se obtienen
+\begin{equation}
+G_p(a=\rho_1)=\frac{1}{1-\rho_1^2},
+\qquad
+G_p(a=1)=\frac{1}{2(1-\rho_1)}.
+\label{eq:prediccion}
+\end{equation}
+El segundo predictor aporta ganancia si $\rho_1>1/2$. Estas expresiones describen el modelo ideal previo al efecto de realimentar error de cuantificación.
+
+El WAV IMA mono usa una cabecera de cuatro bytes por bloque. Con 256 bytes quedan 252 para 504 códigos de cuatro bits, además de la muestra inicial: 505 muestras por bloque. La relación PCM/ADPCM por bloque es $1010/256\simeq3.945$, antes de la cabecera global y el relleno final \cite{vlsi}.
+
+\subsection{Wavelets y análisis multirresolución}\label{sec:dwt}
+La DWT separa una aproximación $a_j$ y un detalle $d_j$ mediante filtros paso-bajo y paso-alto con diezmado por dos. Repitiendo el análisis sobre la aproximación, con $a_0[n]=x[n]$,
+\begin{equation}
+a_j[k]=\sum_n h[n]a_{j-1}[2k-n],
+\qquad
+d_j[k]=\sum_n g[n]a_{j-1}[2k-n].
+\label{eq:dwt}
+\end{equation}
+El banco de síntesis debe cancelar alias y reconstruir la señal, salvo un retardo y el error numérico. La partición es por octavas y sus bandas se solapan; no son filtros rectangulares ideales \cite{mallat1989}. La guía exige Haar y db2 de cuatro coeficientes, cinco niveles y tramas de 1024 muestras, mediante lifting y con comparación por convolución \cite{guia}.
+
+El umbralado suave modifica los detalles mediante
+\begin{equation}
+\widetilde d=\operatorname{sgn}(d)\max(|d|-\lambda,0),
+\qquad
+\lambda=\widehat{\sigma}\sqrt{2\ln N},\quad
+\widehat{\sigma}=\frac{\operatorname{MAD}(d_1)}{0.6745}.
+\label{eq:umbral}
+\end{equation}
+Aquí $N=1024$ y MAD es la mediana de las desviaciones absolutas respecto de la mediana. Debe comprobarse si el primer detalle representa adecuadamente el ruido; la extensión de bordes también afecta el resultado. La DWT por sí sola no comprime: la reducción de tasa requiere umbralado, cuantificación y codificación de coeficientes \cite{guia}.
+\label{fin:marco}
+

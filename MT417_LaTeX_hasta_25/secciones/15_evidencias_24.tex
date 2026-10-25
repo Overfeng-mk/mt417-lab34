@@ -1,0 +1,64 @@
+\subsection{Datos de P8--P13 y condiciones de comparación}\label{ap:evid24}
+Estos resultados proceden de TXT/CSV/MAT y registros serie recibidos \cite{resultados24}. Los cálculos derivados de capacidad se identifican en el cuerpo. Una figura MATLAB de respuesta digital no mide el altavoz, el recinto o el micrófono.
+\subsubsection{Predicción de las señales disponibles}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Señal&$f_s$ (Hz)&$\rho_1$&$G_{p,*}$ (dB)&$G_{p,1}$ (dB)\\\midrule
+Música sintética&32000&0.992546&18.2818&18.2656\\
+Voz de ejemplo mtlb&7418&0.807924&4.5935&4.1550\\
+Coro de ejemplo handel&8192&0.755402&3.6717&3.1052\\\bottomrule\end{tabular}\end{center}
+Las tres filas son todas las que contiene \texttt{P10b\_prediccion.csv}. Los WAV genéricos \texttt{prueba\_mic.wav} y \texttt{prueba\_voz.wav} no se identifican en ese análisis. Se necesita la ruta y descripción de las grabaciones propias para incorporarlas sin atribuirles resultados ajenos.
+
+\subsubsection{Calibración ADC recibida}
+\begin{center}\small\begin{tabular}{rrrr}\toprule
+Código ADC&Fábrica (mV)&Multímetro (V)&Error fábrica (mV)\\\midrule
+0&142&0.000&142\\875&842&0.821&21\\1897&1661&1.636&25\\2930&2479&2.458&21\\4095&3129&3.298&$-169$\\\bottomrule\end{tabular}\end{center}
+Los extremos pueden saturar: un ajuste cúbico no recupera información fuera del rango. \texttt{p9e\_adc.m} estima el polinomio con los mismos cinco puntos usados para calcular el error; \texttt{potenciometros.c} no utiliza sus coeficientes. Falta ensayo independiente por canal y validación del control sin clics.
+
+\subsubsection{Escritura de microSD}
+\begin{center}\small\begin{tabular}{lrrrrrrrr}\toprule
+Intervalo (ms)&$<1$&$[1,2)$&$[2,5)$&$[5,10)$&$[10,20)$&$[20,50)$&$[50,100)$&$\geq100$\\\midrule
+Escrituras&0&0&1&717&218&2&0&0\\\bottomrule\end{tabular}\end{center}
+Son 938 escrituras; \texttt{P10a\_latencia.txt} repite el segmento de \texttt{bench.txt}, no es una segunda ejecución independiente. El promedio no dimensiona el bloqueo: se utilizó el máximo observado de 43.53 ms.
+
+\subsubsection{Siete puntos del compresor wavelet}
+\begin{center}\small\begin{tabular}{rrrr}\toprule
+$\Delta$&Tasa de conteo (kbit/s)&SNR global (dB)&SNR 20 Hz--7 kHz (dB)\\\midrule
+0.002 & 120.481 & 47.7569 & 48.368\\
+0.004 & 96.003 & 41.7888 & 42.3949\\
+0.008 & 73.4425 & 35.8127 & 36.3618\\
+0.016 & 54.1176 & 30.3349 & 30.7225\\
+0.032 & 38.2055 & 25.1318 & 25.4243\\
+0.064 & 24.895 & 20.5354 & 20.7247\\
+0.128 & 16.263 & 15.8763 & 15.9651\\
+\bottomrule\end{tabular}\end{center}
+La música se remuestrea a 16 kHz y se trunca a 78 bloques de 1024: 79872 muestras (4.992 s). El conteo incluye 32 bits para $\Delta$, pero no un formato completo con $f_s$, longitud, identificación de transformada y checksum. Los códigos se verifican dentro del script para un paso; no se recibió un archivo binario independiente ni su decodificador autónomo.
+
+\clearpage\subsubsection{Comparación conjunta recibida: uso provisional}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.57\textheight,keepaspectratio]{proyecto/informe/figuras/figComparacion_tasa_distorsion.pdf}
+\caption{Figura recibida de Manuel, conservada sin alterar puntos. Música sintética; SNR en banda común de 20 Hz--7 kHz, evaluada contra referencias a la tasa de cada método. Pendiente normalización uniforme de la tasa.}\label{fig:comparacionrecibida}
+\end{figure}
+El comentario del script promete tasa de archivo completo, pero su implementación usa: \texttt{P6.tasaEf} para MP3 propio, tasas nominales para LAME, $f_s\,256\,8/505$ para IMA y conteo de códigos más 32 bits para wavelet. Además, el recorte temporal y la referencia remuestreada varían. Las cifras deben uniformarse en origen para cerrar la comparación definitiva. La figura queda identificada como exploratoria y no se vuelve a generar con supuestos silenciosos.
+
+En la tabla de P10, los tamaños de 5 s son 320044, 81212 y 80249 bytes para PCM, IMA y MP3. Dividir por 5 s da 512.0704, 129.9392 y 128.3984 kbit/s; esta es otra normalización que debe declararse, pues MP3 incluye padding y retardo. En la figura recibida, el punto IMA de 16 kHz es 64.8871 kbit/s y 27.0774 dB en banda; no se lo presenta como calidad perceptual equivalente a MP3 de 64 kbit/s.
+
+\clearpage\subsubsection{Afirmaciones de notas que no cierran ensayos}
+\begin{longtable}{P{4.0cm}P{9.6cm}}\toprule
+Afirmación recibida&Límite documental\\\midrule\endhead
+Latencia 51.4 ms&Solo en notas; falta registro del método, señal y separación de contribuciones. El comando eco no es automáticamente latencia de monitoreo.\\
+Helix 2.43 ms/trama&Falta log de canciones completas a 128/320 kbit/s y tiempos máximos.\\
+Cero subdesbordes&El contador usa un evento de desbordamiento de cola; hay un valor 12 en otro tramo del log. Se requiere instrumentación y contexto.\\
+Clics por acople clase D&Observación de sensibilidad al cableado; no aísla eléctricamente la causa ni demuestra ausencia de fallos temporales.\\
+ADC calibrado a 19 mV&Residuo del ajuste a cinco puntos; polinomio no integrado en firmware.\\
+Firmware final compilado&Se recibió código; faltan log de compilación, sdkconfig y dependencies.lock para reproducir la versión ensayada.\\\bottomrule
+\end{longtable}
+\clearpage\subsubsection{Registros originales P8--P13}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8a\_filtros.txt, conservado sin modificación.}]{proyecto/datos/resultados/P8a_filtros.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8.txt, conservado sin modificación.}]{proyecto/datos/resultados/P8.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8e.txt, conservado sin modificación.}]{proyecto/datos/resultados/P8e.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P9.txt, conservado sin modificación.}]{proyecto/datos/resultados/P9.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P9e.txt, conservado sin modificación.}]{proyecto/datos/resultados/P9e.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P10.txt, conservado sin modificación.}]{proyecto/datos/resultados/P10.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P13.txt, conservado sin modificación.}]{proyecto/datos/resultados/P13.txt}
+\clearpage\subsubsection{Registro del banco físico recibido}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=left,caption={bench.txt: registro completo, incluidas transiciones y contadores.}]{proyecto/datos/mediciones/bench.txt}

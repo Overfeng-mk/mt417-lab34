@@ -1,0 +1,599 @@
+\section{Guía de estudio y demostraciones: avance para el jueves 22}\label{ap:dem22}
+
+\noindent\textbf{Para Braulio.} Este cuaderno desarrolla P4(a,d,f), P5(a,d), P6(b) y P7(a), según la guía original, la división de tareas y el contrato \cite{guia,reparto,contrato}. Explica el fundamento, la demostración, las unidades y su traducción al código. La evidencia del codificador se ha integrado en la Parte I y los Apéndices A, E e I. Este cuaderno conserva los ejemplos didácticos identificados como tales; las mediciones acústicas faltantes se enumeran en el control de la entrega.
+
+\noindent\textbf{Orden de lectura recomendado.} Lee primero este cuaderno. Después revisa los ejemplos y, al final, las versiones compactas del informe. El informe está escrito para comunicar y justificar resultados; este cuaderno está escrito para aprender cómo se obtienen. Si los conceptos de muestra, espectro o MDCT todavía no están claros, repasa primero esas partes de la guía \emph{desde cero} y del cuaderno del miércoles. No necesitas dominar todo el firmware para comenzar P4(a).
+
+\subsection{Punto de partida: qué representa cada cantidad}
+Una muestra PCM representa la amplitud de una señal en un instante. PCM significa \emph{Pulse Code Modulation}, modulación por impulsos codificados. Una transformación, como la MDCT, combina muestras y produce coeficientes que describen el contenido del bloque en distintas componentes. P4 cuantifica esos coeficientes: sustituye muchos valores posibles por un conjunto discreto. Huffman representa los enteros resultantes con bits sin introducir pérdida adicional. P5 empaqueta y recupera esa información. P6 evalúa la reconstrucción; P7 estudia cómo se adquiere el audio.
+
+DSP significa \emph{Digital Signal Processing}, procesamiento digital de señales (PDS). Un bloque DSP puede ser una función que filtra, transforma o cuantifica un grupo de muestras. En el ESP32, el contrato fija grupos de 256 muestras \texttt{float32}; ese tamaño no es la longitud de una trama MP3.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{2.3cm}Y}\toprule
+Símbolo / sigla & Significado y unidades\\\midrule
+$f_s$, Hz, kHz & Frecuencia de muestreo, en muestras por segundo. 1 kHz = 1000 Hz.\\
+$R$, bit/s & Tasa binaria: bits transmitidos o almacenados por segundo. Un byte son ocho bits.\\
+$x_r$, $is$ & Coeficiente de la MDCT y entero cuantificado de la notación de la guía. MDCT: transformada discreta del coseno modificada.\\
+ECM / MSE & Error cuadrático medio / \emph{mean squared error}: promedio del cuadrado de la diferencia.\\
+SNR, NMR & Relación señal a ruido y relación ruido a máscara. Se desarrollan en P6(b).\\
+PE & Entropía perceptual: estimación de la dificultad de codificar respetando el modelo auditivo; no es el tamaño real del archivo.\\
+CBR & \emph{Constant Bit Rate}: tasa binaria constante en el sentido del formato.\\
+CRC & \emph{Cyclic Redundancy Check}: verificación de redundancia cíclica para detectar ciertas alteraciones.\\
+I2S, SCK, WS & Bus de audio serie; reloj de bits; selección de palabra/canal.\\
+MEMS, ADC & Sistema microelectromecánico; convertidor analógico-digital.\\
+SPL, FS, THD & Nivel de presión sonora; escala digital completa; distorsión armónica total.\\
+\bottomrule\end{tabularx}
+\end{center}
+
+En una suma $\sum_n$, se recorren los valores del índice $n$. $\lfloor v\rfloor$ es el mayor entero que no supera $v$. $\mathbb E[\cdot]$ significa promedio ponderado por probabilidades. $\log_2$ se usa para entropía en bits; $\log_{10}$, para decibelios. Para una razón de potencias se escribe $10\log_{10}(P_1/P_0)$; para amplitudes comparables, $20\log_{10}(A_1/A_0)$, porque la potencia es proporcional al cuadrado de la amplitud.
+
+\subsection{P4(a): por qué se eleva a 3/4 y qué hace el -0.0946}\label{d22:p4a}
+
+\subsubsection{Separar compresión, redondeo y reconstrucción}
+Fijemos una banda y un gránulo. Sea $a=|x_r|\geq0$ la magnitud del coeficiente y $\Delta>0$ su escala. Para un bloque largo, la ecuación (10) permite identificar
+\begin{equation}
+\Delta=
+2^{(\texttt{global\_gain}-210)/4}\,
+2^{-\texttt{sfm}(\texttt{scalefac\_l[sfb]}+
+                     \texttt{preflag}\,\texttt{pretab[sfb]})}.
+\label{d22:delta}
+\end{equation}
+Aquí \texttt{sfb} identifica una banda de factores de escala; \texttt{scalefac\_l} es su factor para bloques largos; \texttt{preflag} activa la corrección tabulada \texttt{pretab}; \texttt{sfm} vale 0.5 o 1 según \texttt{scalefac\_scale}. \texttt{global\_gain} controla la escala global del gránulo. Al aumentarlo en uno, el primer factor se multiplica por $2^{1/4}\simeq1.1892$: con los demás parámetros fijos, los niveles reconstruidos se separan más. Esta es la conexión con el lazo interno de presupuesto.
+
+Escribimos las operaciones de P4(a) sin esconder el signo:
+\begin{align}
+u&=a/\Delta,& y&=u^{3/4},\\
+q_\alpha&=\max\{0,\lfloor y+0.5-\alpha\rfloor\},&
+is&=\operatorname{sgn}(x_r)q_\alpha,\\
+\widehat x_r&=\operatorname{sgn}(is)\Delta |is|^{4/3},&
+\widehat a&=\Delta q_\alpha^{4/3}.
+\label{d22:quant}
+\end{align}
+$\alpha=0.0946$ reproduce el desplazamiento de la guía; $\alpha=0$ sirve de referencia. \texttt{nint} significa redondear al entero más cercano. La forma con \texttt{floor} fija cómo tratar las mitades. Para una distribución continua, acertar exactamente en un umbral tiene probabilidad cero.
+
+La potencia $3/4$ comprime las razones entre amplitudes: si $a_2/a_1=16$, entonces $y_2/y_1=16^{3/4}=8$. No significa que todo número disminuya: para $0<u<1$, se cumple $u^{3/4}>u$. Lo que se comprime es el rango de razones. Sin el redondeo, las potencias se cancelarían: $(u^{3/4})^{4/3}=u$. La pérdida aparece al sustituir $y$ por un entero.
+
+\subsubsection{Cómo cambia el error con la amplitud}
+El paso entre enteros de $q$ es uno. En el dominio reconstruido, los niveles son $r_k=\Delta k^{4/3}$ y sus separaciones son
+\begin{equation}
+ r_{k+1}-r_k=\Delta\big[(k+1)^{4/3}-k^{4/3}\big].
+\end{equation}
+Estas separaciones crecen con $k$. Hay resolución absoluta más fina cerca de cero y más gruesa para amplitudes grandes. Para cuantificarlo, definimos $e_y=q-y$ y desarrollamos la inversa $g(y)=\Delta y^{4/3}$ alrededor de $y>0$:
+\begin{align}
+e_a&=g(y+e_y)-g(y)
+       \simeq g'(y)e_y,\\
+g'(y)&=\frac43\Delta y^{1/3}
+       =\frac43\Delta^{3/4}a^{1/4}.
+\end{align}
+Por ello,
+\begin{equation}
+\boxed{e_a\simeq\tfrac43\Delta^{3/4}a^{1/4}e_y,\qquad
+\frac{e_a}{a}\simeq\tfrac43(\Delta/a)^{3/4}e_y.}
+\end{equation}
+Con error comprimido comparable, el error absoluto crece como $a^{1/4}$, pero el relativo disminuye como $a^{-3/4}$. Es una aproximación local: exige que $e_y$ sea pequeño respecto de $y$. En cero no se divide por $a$ ni se usa esta linealización.
+
+El signo del error comprimido también importa. Con el desplazamiento, sus extremos de celda son aproximadamente $-0.5946$ y $+0.4054$; no es correcto suponer automáticamente un error simétrico de media cero. Tampoco esta ley de amplitud garantiza por sí sola enmascaramiento auditivo: hacen falta las bandas, sus umbrales y los lazos de P4(b,c).
+
+\subsubsection{De dónde sale el número 0.0946}
+El cambio de $q=k$ a $q=k+1$ ocurre cuando
+\[
+y-\alpha=k+0.5\quad\Longrightarrow\quad
+y_{\rm umbral}=k+0.5+\alpha .
+\]
+Para el primer cambio, de 0 a 1, el umbral de un redondeo ordinario es $y=0.5$. En amplitud corresponde a
+$a=\Delta(0.5)^{4/3}=0.3968503\Delta$. Sin embargo, los dos niveles reconstruidos son 0 y $\Delta$. La elección que minimiza el error cuadrático entre esos dos niveles cambia exactamente en su punto medio:
+\[
+(a-0)^2=(a-\Delta)^2
+\ \Longrightarrow\ 2a\Delta=\Delta^2
+\ \Longrightarrow\ a=\Delta/2 .
+\]
+En el dominio comprimido, ese punto es
+\begin{equation}
+y^*=(1/2)^{3/4}=0.5946035575\ldots,\qquad
+\boxed{\alpha_0^*=y^*-0.5=0.0946035575\ldots .}
+\end{equation}
+Así se justifica la constante aproximada. Restarla \emph{antes} del redondeo desplaza el umbral \emph{hacia arriba}. Entre aproximadamente $0.39685\Delta$ y $0.5\Delta$, la variante sin corrección elige $\Delta$ aunque cero está más cerca; la corrección evita casi todas esas decisiones.
+
+\subsubsection{Por qué no debemos prometer una mejora universal}
+Para cualquier par de niveles consecutivos, la misma igualdad de errores da
+\begin{align}
+a_k^*&=\tfrac{\Delta}{2}\big[k^{4/3}+(k+1)^{4/3}\big],\\
+\alpha_k^*&=
+\left[\tfrac{k^{4/3}+(k+1)^{4/3}}2\right]^{3/4}-k-\tfrac12 .
+\label{d22:offset}
+\end{align}
+El desplazamiento óptimo depende de $k$. Sus primeros valores son:
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+$k$ & 0 & 1 & 2 & 3\\\midrule
+$\alpha_k^*$ & 0.094604 & 0.027988 & 0.016711 & 0.011921\\\bottomrule
+\end{tabular}
+\end{center}
+Usar 0.0946 en todos los umbrales mejora prácticamente el primero, pero desplaza demasiado otros. La distribución de amplitudes determina cómo pesan estas ganancias y pérdidas. Si se mantienen fijos los niveles reconstruidos, los puntos medios minimizan el error de cada muestra, independientemente de la densidad. Optimizar también los niveles sería otro problema de diseño; no lo exige este cambio de umbral.
+
+\subsubsection{Verificación con una distribución laplaciana}
+Una distribución laplaciana simétrica tiene densidad
+\begin{equation}
+ f_{x_r}(x)=\frac1{2b}e^{-|x|/b},\qquad b>0 .
+\end{equation}
+Su media es cero y su varianza es $2b^2$. Concentra valores cerca de cero y permite valores grandes menos frecuentes. Es un modelo sintético útil para esta prueba; no hemos afirmado que describa exactamente los coeficientes de los tres audios.
+
+Como el error cuadrático es simétrico, basta estudiar $u=|x_r|/\Delta$, cuya densidad es $e^{-u/\beta}/\beta$, con $\beta=b/\Delta$. Para cada entero $k$, la celda y el nivel normalizados son
+\begin{align}
+l_0&=0,&l_k&=(k-0.5+\alpha)^{4/3}\quad(k\geq1),\\
+h_k&=(k+0.5+\alpha)^{4/3},&r_k/\Delta&=k^{4/3}.
+\end{align}
+La suma de los errores ponderados por la densidad es
+\begin{equation}
+\boxed{\frac{D_\alpha}{\Delta^2}
+=\sum_{k=0}^{\infty}\int_{l_k}^{h_k}
+       (u-k^{4/3})^2\,\frac{e^{-u/\beta}}{\beta}\,du.}
+\label{d22:mse}
+\end{equation}
+$D_\alpha$ es el ECM. Su unidad es la del coeficiente al cuadrado; al dividir por $\Delta^2$ queda una magnitud sin unidad. No sería correcto usar el error de $q$ frente a $y$ para verificar una afirmación sobre el dominio reconstruido.
+
+\begin{table}[H]\centering
+\caption{Integración de \eqref{d22:mse}. Cambio $=100(D_{0.0946}/D_0-1)$; negativo significa mejora.}
+\input{control/verificacion_22/laplace.tex}
+\end{table}
+La guía pide verificar una reducción. Se verifica, por ejemplo, en $\beta=0.2$: el ECM baja $11.631\%$. Pero en $\beta=2$ sube $2.483\%$. La conclusión defendible es condicional, no universal. Se mantiene el cuantificador indicado en la guía y se documenta esta precisión para discutirla en la revisión técnica.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\linewidth]{figuras/figP4_cuantizacion_teoria.pdf}
+\caption{Evaluaciones matemáticas del cuantificador. La curva inferior integra la densidad laplaciana; no representa una medición del códec.}\label{fig:d22quant}
+\end{figure}
+
+\subsubsection{Cómo se ve en código y cómo se comprobó}
+\begin{lstlisting}[language=Matlab,numbers=none]
+delta = 1; alpha = 0.0946;
+y = (abs(xr)/delta).^(3/4);     % comprimir magnitudes
+q = max(0,floor(y+0.5-alpha));  % entero no negativo
+is = sign(xr).*q;              % conservar signo
+xhat = sign(is).*delta.*abs(is).^(4/3);
+D = mean((xr-xhat).^2);        % ECM reconstruido
+\end{lstlisting}
+El punto en \texttt{.\textasciicircum} y \texttt{.*} indica una operación elemento por elemento; sin él, MATLAB podría interpretar una operación matricial. \texttt{abs} toma magnitudes, \texttt{sign} devuelve el signo, \texttt{floor} aplica el umbral y \texttt{mean} promedia. Aquí \texttt{delta} es escalar. Si cambia por coeficiente, la división debe ser \texttt{./delta} y la reconstrucción debe usar el mismo vector.
+
+Para generar una Laplace sin herramientas adicionales, si $U$ es uniforme entre $-1/2$ y $1/2$:
+\begin{lstlisting}[language=Matlab,numbers=none]
+rng(41722,'twister');
+U = rand(1000000,1)-0.5;
+xr = -b*sign(U).*log1p(-2*abs(U));
+\end{lstlisting}
+\texttt{log1p(v)} evalúa $\ln(1+v)$ con buena precisión cuando $v$ es pequeño. El generador fija la semilla para repetir el ensayo. Se usan las mismas muestras para las dos variantes, con el fin de comparar sus errores sin añadir variación por muestras distintas.
+
+La verificación ejecutada en Python integró cada celda mediante momentos incompletos y contrastó cuatro escalas con integración numérica independiente. Además empleó un millón de muestras por escala, obtenidas de una misma realización normalizada. Para la diferencia de errores de ambas variantes, el error estándar se calculó como
+\[
+ \mathrm{SE}=\frac{\operatorname{std}(e_{0.0946}^2-e_0^2)}{\sqrt{N}}.
+\]
+Las cuatro diferencias Monte Carlo quedaron a menos de seis errores estándar de sus integrales. La suma se trunca más allá de $45\beta$; se registra una cota de probabilidad de cola menor que $e^{-45}$, no una afirmación de error nulo. \texttt{resultados.json} contiene cifras, semilla y versiones. La versión MATLAB utiliza integración directa por celdas y está pendiente de ejecución.
+
+\subsection{P4(d): qué optimiza Huffman y cómo se demuestra}\label{d22:p4d}
+
+\subsubsection{El problema de longitud media}
+Una vez cuantificado el espectro, ya tenemos símbolos discretos. Huffman asigna a cada símbolo una palabra de bits. Los frecuentes reciben, en general, palabras cortas. Un código es de \emph{prefijo} cuando ninguna palabra completa es el comienzo de otra; así puede decodificarse de izquierda a derecha sin un separador.
+
+Si el símbolo $i$ aparece con probabilidad $p_i$ y su palabra mide $\ell_i$ bits, la longitud media es
+\begin{equation}
+\overline L=\sum_i p_i\ell_i,\qquad \sum_i p_i=1 .
+\end{equation}
+El objetivo es minimizar $\overline L$ entre códigos binarios de prefijo para un alfabeto y una distribución dados. No se está afirmando optimalidad entre todos los compresores posibles ni entre todas las maneras de agrupar símbolos.
+
+\subsubsection{Demostración por intercambio y reducción}
+Representa el código con un árbol: cada rama aporta 0 o 1 y cada hoja corresponde a un símbolo. La profundidad de una hoja es su longitud.
+
+\begin{enumerate}
+\item \textbf{Un árbol óptimo no necesita un nodo con un solo hijo.} Eliminar esa rama acorta las palabras que pasan por ella y reduce el costo cuando sus probabilidades son positivas.
+\item \textbf{Los símbolos más probables pueden colocarse a menor profundidad.} Supongamos $p_i>p_j$, pero $\ell_i>\ell_j$. Intercambiar sus hojas cambia el costo en
+\[
+\Delta L=(p_i-p_j)(\ell_j-\ell_i)<0 .
+\]
+La asignación original no era óptima. Con igualdades, el intercambio no empeora el costo.
+\item \textbf{Existe un óptimo con los dos menos probables como hermanos más profundos.} En un árbol binario completo, una hoja de profundidad máxima tiene un hermano que también es hoja. Mediante los intercambios anteriores se colocan ahí los dos símbolos menos probables sin aumentar el costo.
+\item \textbf{Fusionar esos dos símbolos reduce el problema.} Si sus probabilidades son $p_a$ y $p_b$, se sustituyen por un símbolo de probabilidad $p_a+p_b$. Al expandirlo, cada uno agrega una rama; por tanto,
+\begin{equation}
+L(T)=L(T')+p_a+p_b .
+\end{equation}
+Si el árbol reducido $T'$ no fuera óptimo, reemplazarlo por uno mejor también mejoraría $T$, contradiciendo su optimalidad.
+\item \textbf{Aplicar la misma regla termina la demostración.} Se fusionan repetidamente los dos mínimos hasta quedar un símbolo. La inducción sobre el número de símbolos demuestra que el resultado minimiza la longitud media.
+\end{enumerate}
+Esta es la propiedad estructural que fundamenta el procedimiento de Huffman \cite{huffman1952}. Requiere probabilidades conocidas, costos de bit iguales y longitudes enteras sin restricciones adicionales de profundidad.
+
+\subsubsection{Ejemplo completo y comparación con entropía}
+Para $p=(0.4,0.3,0.2,0.1)$, las fusiones son $0.1+0.2=0.3$, después $0.3+0.3=0.6$ y finalmente $0.4+0.6=1$. Una asignación válida es:
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Símbolo & $p_i$ & Palabra & $\ell_i$\\\midrule
+A & 0.4 & 0 & 1\\
+B & 0.3 & 10 & 2\\
+C & 0.2 & 110 & 3\\
+D & 0.1 & 111 & 3\\\bottomrule
+\end{tabular}
+\end{center}
+\[
+\overline L=0.4(1)+0.3(2)+0.2(3)+0.1(3)=1.9\;\text{bits/símbolo}.
+\]
+Dos bits fijos por símbolo darían longitud media 2. La entropía es
+\begin{equation}
+H=-\sum_i p_i\log_2 p_i=1.8464393447\;\text{bits/símbolo}.
+\end{equation}
+Un suceso poco probable tiene mayor información $-\log_2 p_i$; la entropía es su promedio. Como las longitudes de palabras deben ser enteras, usualmente no coinciden con esos valores fraccionarios. Aquí la redundancia es $\overline L-H=0.0535606553$ bits/símbolo.
+
+Para explicar la cota inferior, sea $K=\sum_i2^{-\ell_i}\leq1$ (desigualdad de Kraft para un código de prefijo), y $q_i=2^{-\ell_i}/K$. Entonces
+\begin{equation}
+\overline L=H+D_{\rm KL}(p\Vert q)-\log_2 K\geq H,\qquad
+D_{\rm KL}(p\Vert q)=\sum_i p_i\log_2\frac{p_i}{q_i}\geq0.
+\end{equation}
+$D_{\rm KL}$ es la divergencia de Kullback--Leibler: mide aquí el costo del desajuste entre la distribución y las longitudes. Para un árbol completo, $K=1$ y la redundancia coincide con esa divergencia.
+
+La cota superior se obtiene construyendo longitudes $\ell_i=\lceil-\log_2p_i\rceil$, que satisfacen Kraft y dan una media menor que $H+1$. Huffman, al ser óptimo, no puede ser peor: $H\leq L_{\rm H}<H+1$. Esto se refiere al código construido para esas probabilidades. Una tabla fija inadecuada puede tener redundancia superior a un bit por símbolo.
+
+\subsubsection{Aplicación correcta al Layer III y correspondencia con el código}
+En la guía se usan tablas predeterminadas. Se separan \texttt{big\_values}, \texttt{count1} y ceros finales. En \texttt{big\_values} se codifican parejas; en \texttt{count1}, cuádruplas de valores en $\{-1,0,1\}$. Los ceros finales quedan implícitos según los límites. Las tres regiones de parejas pueden elegir tablas distintas \cite{guia}. El ejemplo A--D anterior es didáctico, no una tabla MP3.
+
+Para una región y tabla $t$, la cuenta que decide debe incluir
+\begin{equation}
+B_t=B_{\rm palabras,t}+B_{\rm signos,t}+B_{\rm linbits,t}.
+\end{equation}
+\texttt{linbits} son bits de extensión para magnitudes que exceden el rango base de determinadas tablas. Una palabra corta no garantiza menor costo total si aumenta esa extensión. Cada coeficiente no nulo necesita su signo. Las tablas que no pueden representar la región se descartan.
+
+\begin{lstlisting}[language=Matlab,numbers=none]
+% counts: frecuencias de simbolos de UNA region y UNA unidad.
+valid = counts > 0;
+p = counts(valid)/sum(counts);
+H = -sum(p.*log2(p));
+Lpalabras = sum(p.*longitudes(valid));
+Ltotal = (bitsPalabras + bitsSignos + bitsLinbits)/nSimbolos;
+redundanciaPalabras = Lpalabras-H;
+redundanciaTotal = Ltotal-H; % incluye sobrecostos; declararlos
+\end{lstlisting}
+Para que la comparación sea interpretable, el alfabeto de la entropía y el de las palabras deben coincidir. Si $H$ se calcula sobre índices de magnitudes de la tabla, se compara primero con las palabras de esos índices; signos y extensiones se reportan aparte. Si se usa el alfabeto completo de parejas con signo, la longitud comparada debe incluir esos signos y extensiones. No se mezclan ambas convenciones.
+
+Una media en bits/par no se resta de una entropía en bits/coeficiente. Para expresarla por coeficiente se divide por dos; para cuádruplas, por cuatro. La distribución empírica se obtiene de conteos reales. El código de apoyo solo comprueba el ejemplo de cuatro símbolos, incluido el mínimo entre longitudes admisibles; no calcula redundancias de las tablas utilizadas por Manuel. La tabla recibida se añade al apéndice de tablas del informe actualizado, distinguiendo palabras Huffman de signos y linbits.
+
+\subsection{P4(f): reserva de bits sin aumentar la tasa}\label{d22:p4f}
+
+\subsubsection{Distinguir trama física y datos lógicos}
+Una trama física es una porción del flujo con cabecera e información lateral. Los datos comprimidos que permiten reconstruir el audio asociado pueden empezar antes, en el espacio principal de una trama anterior. El puntero \texttt{main\_data\_begin} expresa ese retroceso en bytes, sin contar cabeceras, CRC ni información lateral \cite{rfc3119}. En MPEG-1 tiene nueve bits: su máximo representable es $2^9-1=511$ bytes \cite{ffmpeg71}.
+
+Esto permite que un tramo fácil deje capacidad disponible para uno difícil. En particular, un transitorio puede necesitar más bits para mantener el ruido bajo la máscara. La relación con PE es una expectativa del modelo, no una igualdad: PE no cuenta los bits finales de Huffman, ni incluye automáticamente todos los gastos del formato.
+
+Para MPEG-1 mono, definimos:
+\begin{align}
+L_t&:\text{bytes totales de la trama }t,\\
+C_t&=L_t-4-17-c_{\rm CRC}:\text{capacidad principal},\\
+D_t&:\text{demanda lógica de datos principales},\\
+R_{t-1}&:\text{reserva antes de procesar la trama},\\
+A_t&:\text{capacidad drenada como datos auxiliares o relleno interno}.
+\end{align}
+$c_{\rm CRC}$ es 0 o 2 bytes. Este modelo usa demandas enteras en bytes para facilitar la explicación. El codificador real trabaja también con longitudes en bits y debe resolver su alineación.
+
+\subsubsection{Conservación del presupuesto}
+Entran $C_t$ bytes nuevos, se gastan $D_t$ y se descartan o reservan para usos auxiliares $A_t$. Así,
+\begin{equation}
+\boxed{R_t=R_{t-1}+C_t-D_t-A_t,\qquad0\leq R_t\leq511.}
+\end{equation}
+La demanda debe satisfacer $D_t\leq C_t+R_{t-1}$. Al sumar desde $t=1$ hasta $T$, se cancelan las reservas intermedias:
+\begin{equation}
+\sum_{t=1}^{T}D_t=\sum_{t=1}^{T}C_t+R_0-R_T-\sum_{t=1}^{T}A_t .
+\end{equation}
+Solo se redistribuye capacidad finita. La tasa física la siguen determinando el número y la longitud de las tramas. No aparecen bits adicionales por permitir una demanda alta en una trama.
+
+\begin{table}[H]\centering
+\caption{Ejemplo sintético: 128 kbit/s, 44,1 kHz, mono, sin CRC, $A_t=0$. Todas las columnas de capacidad están en bytes.}
+\input{control/verificacion_22/reserva.tex}
+\end{table}
+La tercera demanda, de 520 bytes, supera sus 397 nuevos bytes en 123; puede atenderse porque había 193. Quedan 70. Las cinco capacidades suman 1984 bytes, las demandas 1870 y la reserva final 114. Las primeras tramas usan el patrón de relleno derivado en P5(a).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figuras/figP4_reserva_teoria.pdf}
+\caption{Cada fila recorre el mismo flujo principal. Los límites de los datos lógicos U no coinciden con los de las tramas T. La zona rayada representa los 114 bytes disponibles al terminar el ejemplo.}\label{fig:d22reserva}
+\end{figure}
+La tercera trama física comienza en el byte $396+397=793$, pero sus datos lógicos comienzan en $280+320=600$. Por tanto, su retroceso es $793-600=193$ bytes. El puntero no significa que esos datos se decodifiquen dos veces; identifica dónde empieza la unidad lógica correspondiente.
+
+\subsubsection{Qué calcula el código y qué falta implementar}
+\begin{lstlisting}[language=Matlab,numbers=none]
+C = [396 397 397 397 397];    % capacidad fisica disponible
+D = [280 320 520 450 300];    % ejemplo; no viene del codec
+Rdespues = cumsum(C-D);
+Rantes = [0 Rdespues(1:end-1)];
+assert(all(Rdespues>=0 & Rdespues<=511));
+assert(sum(D)==sum(C)-Rdespues(end));
+\end{lstlisting}
+\texttt{cumsum} suma acumulativamente. El segundo \texttt{assert} comprueba conservación. Es una simulación contable; no escribe campos MPEG ni prueba un archivo MP3.
+
+El codificador necesita retener tramas pendientes de emisión para colocar los datos futuros en capacidad anterior; no puede modificar una trama ya transmitida. También debe respetar las longitudes por gránulo, el alineamiento y las condiciones de inicio y cierre. La cifra 511 es el límite del puntero en MPEG-1, no una autorización para ignorar esos otros límites. Las 1152 muestras de una trama contienen dos gránulos de 576 muestras; el reparto de bits entre ambos también forma parte de la implementación.
+
+Para cerrar P4(f), Manuel debe entregar la reserva real trama a trama y la PE con definición de su agregación por trama. Braulio puede comprobar balances y comentar dónde se acumula y gasta la reserva. No se ha generado una serie ficticia de PE para presentarla como resultado.
+
+\subsection{P5(a): derivación de la regla de relleno}\label{d22:p5a}
+
+\subsubsection{De muestras y segundos a bytes}
+En MPEG-1 Layer III, una trama representa 1152 muestras por canal. A $f_s$ muestras/s,
+\[
+T_{\rm trama}=\frac{1152}{f_s}\;\text{s}.
+\]
+Si se desea una tasa $R$ en bit/s, esa duración recibe $RT_{\rm trama}$ bits. Al dividir entre ocho:
+\begin{equation}
+\boxed{L^*=\frac{R(1152/f_s)}8=\frac{144R}{f_s}\;\text{bytes}.}
+\end{equation}
+El 144 proviene de $1152/8$. Si se introduce $R$ en kbit/s, debe multiplicarse por 1000. Por ejemplo, para 128 kbit/s y 44,1 kHz:
+\[
+L^*=\frac{144(128000)}{44100}
+=417+\frac{47}{49}=417.9591837\ldots .
+\]
+No existe una trama de un número fraccionario de bytes. La solución es alternar longitudes enteras de 417 y 418 bytes. El campo de relleno de la cabecera tiene un bit, pero indica la presencia de \emph{un byte} adicional en Layer III:
+\begin{equation}
+L_t=\lfloor L^*\rfloor+p_t,\qquad p_t\in\{0,1\}.
+\end{equation}
+No añade una muestra PCM ni cambia las 1152 muestras representadas. Tampoco es el relleno con ceros que se utiliza para aumentar el tamaño de una FFT.
+
+\subsubsection{Acumulador sin deriva y demostración}
+Escribamos $L^*=B+\rho$, donde $B$ es entero y $0\leq\rho<1$. En cada trama se acumula $\rho$; cuando el acumulador alcanza uno se añade un byte y se resta uno. Con fase inicial cero,
+\[
+\sum_{t=1}^{K}p_t=\lfloor K\rho\rfloor,\qquad
+\sum_{t=1}^{K}L_t=KB+\lfloor K\rho\rfloor=\lfloor KL^*\rfloor.
+\]
+Por la definición de parte entera,
+\begin{equation}
+0\leq KL^*-\sum_{t=1}^{K}L_t<1\;\text{byte}.
+\end{equation}
+El error acumulado nunca crece sin límite. Puede implementarse sin redondeos de coma flotante, acumulando el residuo entero:
+\begin{lstlisting}[language=Matlab,numbers=none]
+R = 128000; fs = 44100; K = 49;
+base = floor(144*R/fs);
+residuo = mod(144*R,fs); acc = 0;
+padding = zeros(1,K);
+for t = 1:K
+    acc = acc + residuo;
+    if acc >= fs
+        padding(t) = 1;
+        acc = acc - fs;
+    end
+end
+bytesTrama = base + padding;
+\end{lstlisting}
+\texttt{mod} devuelve el residuo de la división. \texttt{acc} está en unidades del numerador, por eso se compara con \texttt{fs}, no con uno. Otra fase inicial puede cambiar el orden de las tramas largas manteniendo el mismo promedio.
+
+\begin{table}[H]\centering
+\caption{Patrones con fase inicial cero a 44,1 kHz. La última columna comprende cabeceras y todos los campos de las 49 tramas.}
+\input{control/verificacion_22/padding.tex}
+\end{table}
+Las 49 tramas duran $49(1152/44100)=1.28$ s. En el ejemplo de 128 kbit/s, $20480(8)/1.28=128000$ bit/s exactamente. Una cabecera CRC opcional reduce la capacidad disponible para el audio, pero no cambia la fórmula de longitud total.
+
+Para calcular la tasa de un archivo real hay que declarar si se incluyen metadatos, cabeceras adicionales, retardo inicial y muestras de cierre. Este balance se refiere al flujo de tramas MPEG-1. El formateador recibido escribe la cabecera de 32 bits y la información lateral y omite el CRC opcional; la Parte I contrasta sus tramas con este balance. Su acumulador comienza con otra fase, por lo que el patrón finito puede diferir del ejemplo sin violar CBR.
+
+\subsection{P5(d): por dónde puede propagarse un error}\label{d22:p5d}
+
+\subsubsection{Error de bits y pérdida de límites entre símbolos}
+Invertir un bit significa cambiar 0 por 1 o 1 por 0. En un campo de longitud fija, la posición siguiente sigue siendo identificable. En palabras de longitud variable, una alteración puede cambiar dónde se cree que termina una palabra.
+
+Con el código del ejemplo de Huffman:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{3.8cm}Y}\toprule
+Situación & Secuencia\\\midrule
+Mensaje original & A B C D A\\
+Palabras originales & $0\mid10\mid110\mid111\mid0$\\
+Bits concatenados & \texttt{0101101110}\\
+Segundo bit invertido & \texttt{0001101110}\\
+Nueva lectura por prefijos & $0\mid0\mid0\mid110\mid111\mid0$\\
+Mensaje resultante & A A A C D A\\\bottomrule
+\end{tabularx}
+\end{center}
+Un solo cambio produjo otra secuencia y otro número de símbolos. Es una demostración del mecanismo, no una simulación de toda la sintaxis MP3. El decodificador MP3 dispone de límites y conteos que condicionan cómo detecta y maneja esa situación.
+
+No todos los bits tienen el mismo efecto. Un bit de signo puede invertir un coeficiente conservando la estructura; un factor de escala alterado puede afectar una banda; un código Huffman modificado puede alterar sucesivas decisiones de lectura. La magnitud acústica del daño depende de qué campo y qué coeficiente fueron afectados.
+
+\subsubsection{Dependencia de reserva y memoria de síntesis}
+La Figura~\ref{fig:d22reserva} permite seguir otra propagación. La tercera unidad lógica comienza en el byte 600, dentro de la segunda trama física. Aunque la cabecera de la tercera trama esté intacta, parte de su audio depende de datos anteriores. Una pérdida o una corrupción amplia de una trama física puede afectar varias unidades lógicas \cite{rfc3119}.
+
+Un bit individual pertenece a un lugar del flujo y no se reutiliza sin fin como audio de todas las tramas. La reserva crea dependencia de ubicación, no una duplicación indefinida. Por eso no es correcto concluir que cualquier bit erróneo destruye todas las tramas posteriores.
+
+Además, la IMDCT (transformada inversa del coseno modificada) usa solapamiento y suma, y el banco de síntesis conserva memoria. Un error ya decodificado puede influir en muestras de salida posteriores aun después de recuperar los límites del flujo. Hay tres fenómenos que deben distinguirse: lectura de símbolos, dependencia de los datos principales y memoria temporal de la síntesis. La política de ocultación de errores del decodificador puede modificar lo escuchado.
+
+\subsubsection{Qué significan las tasas de error de la guía}
+BER significa \emph{Bit Error Rate}, tasa de error de bits. Para generar un ensayo Bernoulli, cada bit elegible se invierte de manera independiente con probabilidad $p$. Si hay $N$ bits elegibles, el número de cambios $K$ satisface
+\[
+\mathbb E[K]=Np,\qquad
+\Pr(K\geq1)=1-(1-p)^N.
+\]
+La fracción observada $K/N$ no tiene por qué ser exactamente $p$ en un archivo finito. Una trama con 397 bytes principales tiene 3176 bits; para $p=10^{-5}$ espera 0.03176 cambios y, para $10^{-4}$, 0.3176. No se interpreta $10^{-4}$ como un error seguro cada 10000 bits: es una probabilidad.
+
+\begin{lstlisting}[language=Matlab,numbers=none]
+% bits: vector logico de una COPIA del flujo.
+% elegibles: mascara producida por el analizador de tramas.
+rng(41722,'twister'); p = 1e-5;
+idx = find(elegibles);
+flip = rand(size(idx)) < p;
+corruptos = bits;
+corruptos(idx(flip)) = ~corruptos(idx(flip));
+K = nnz(flip); BERobservada = K/numel(idx);
+\end{lstlisting}
+Este fragmento supone que el analizador ya identificó los bits de datos principales. No debe aplicarse indiscriminadamente al archivo completo: eso alteraría también sincronía, cabeceras o información lateral y cambiaría la pregunta del ensayo. El CRC opcional tampoco debe describirse como protección total del audio; su cobertura debe comprobarse en la implementación.
+
+Para cerrar P5(d), se necesitan los dos archivos alterados a $10^{-5}$ y $10^{-4}$, sus semillas, número de bits elegibles y cambios observados, mensajes del decodificador y comparación auditiva con el original reconstruido. El informe describirá clics, silencios u otros artefactos solo si se observaron realmente. El ensayo recibido usa un número fijo de posiciones aleatorias sin reemplazo, no el Bernoulli de este ejemplo. Sus WAV, semilla, cambios y SNR se integran en P5(d); la escucha formal del grupo continúa pendiente.
+
+\subsection{P6(b): por qué la SNR no determina la calidad percibida}\label{d22:p6b}
+
+\subsubsection{Definiciones que deben conservar el mismo protocolo}
+SNR es \emph{Signal-to-Noise Ratio}, relación señal a ruido. Si $x[n]$ es la referencia y $\widehat x[n]$ la reconstrucción alineada, el error es $e[n]=x[n]-\widehat x[n]$. La SNR global es
+\begin{equation}
+\mathrm{SNR}_g=10\log_{10}
+\frac{\sum_n x[n]^2}{\sum_n e[n]^2}\quad\text{dB}.
+\end{equation}
+Los factores $1/N$ se cancelan si se usan potencias medias sobre las mismas muestras. Se requieren igual frecuencia de muestreo, alineación temporal y escala. Un retardo sin compensar puede producir un error grande aunque la forma de onda se conserve. No se deben normalizar arbitrariamente y por separado las dos señales antes de comparar.
+
+La SNR segmentada calcula una razón por ventana $\mathcal W_m$ y promedia sus valores en dB:
+\begin{equation}
+\mathrm{SNR}_{\rm seg}=
+\frac1M\sum_{m=1}^{M}10\log_{10}
+\frac{\sum_{n\in\mathcal W_m}x[n]^2}
+     {\sum_{n\in\mathcal W_m}e[n]^2}.
+\end{equation}
+Promediar logaritmos no equivale a tomar el logaritmo de las energías totales. La segmentada evita que un pasaje de mucha energía domine por completo a otros de menor energía, pero depende de duración de ventana, solapamiento y tratamiento del silencio. Si se eligieran 20 ms a 44,1 kHz, serían 882 muestras por ventana; es un ejemplo, no un parámetro impuesto al código de Manuel.
+
+Si la energía de referencia es cero, la razón puede ser cero o indefinida. Si el error es cero y la referencia no, la SNR es $+\infty$. La política de ventanas válidas y cualquier recorte de valores deben documentarse; añadir una constante sin explicarla cambia la métrica.
+
+\subsubsection{La máscara introduce el contexto auditivo}
+NMR es \emph{Noise-to-Mask Ratio}, relación ruido a máscara. Para la banda $b$ y un bloque:
+\begin{equation}
+D_b=\sum_{k\in b}|X[k]-\widehat X[k]|^2,\qquad
+\mathrm{NMR}_b=10\log_{10}\frac{D_b}{T_b}.
+\end{equation}
+$T_b$ es la distorsión admisible del modelo psicoacústico, trasladada al mismo dominio y normalización que $D_b$. Si la implementación usa un promedio por coeficiente en lugar de una suma, el umbral debe corresponder a ese promedio.
+
+Cuando $T_b>0$, NMR negativa significa error menor que la máscara; cero, igualdad; positiva, exceso. Es una predicción del modelo, no una garantía universal de inaudibilidad. Deben respetarse los factores de escala, tamaños de bloque y correspondencia entre bandas.
+
+\subsubsection{Contraejemplo con la misma SNR y distinto enmascaramiento}
+Consideremos dos bandas ortogonales con energías $E=(1,0.01)$, de modo que las energías se sumen. Elegimos umbrales ilustrativos $T=(0.01,10^{-5})$. Los errores de dos reconstrucciones son:
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Caso & Error en banda 1 & Error en banda 2 & Error total\\\midrule
+A & $10^{-3}$ & 0 & $10^{-3}$\\
+B & 0 & $10^{-3}$ & $10^{-3}$\\\bottomrule
+\end{tabular}
+\end{center}
+Ambos tienen
+\[
+\mathrm{SNR}_g=10\log_{10}\frac{1.01}{0.001}=30.0432137\;\text{dB}.
+\]
+En A, la banda con error tiene NMR $10\log_{10}(10^{-3}/10^{-2})=-10$ dB: cumple su máscara. En B, vale $10\log_{10}(10^{-3}/10^{-5})=20$ dB: la supera cien veces en energía. Una banda con error cero y máscara positiva tendría NMR $-\infty$.
+
+El resultado demuestra que la SNR global pierde información sobre \emph{dónde} se concentra el error. Los umbrales se fijaron para construir un ejemplo; no son una medición de escucha. La pobre correspondencia entre SNR y calidad en codificación perceptual se explica por la distribución deliberada del ruido según su percepción \cite{brandenburg1999}.
+
+También importa \emph{cuándo} aparece el error. Concentrarlo antes de un ataque puede producir preeco; ubicar la misma energía en un pasaje que la enmascare puede ser menos perceptible. La SNR segmentada agrega localización temporal, pero no describe por sí sola la selectividad en frecuencia ni el enmascaramiento.
+
+\subsubsection{Código, promedios y límites de interpretación}
+\begin{lstlisting}[language=Matlab,numbers=none]
+E = [1 0.01]; T = [0.01 1e-5];
+DA = [1e-3 0]; DB = [0 1e-3];
+snrA = 10*log10(sum(E)/sum(DA));
+snrB = 10*log10(sum(E)/sum(DB));
+nmrA = 10*log10(DA./T);
+nmrB = 10*log10(DB./T);
+\end{lstlisting}
+La división \texttt{./} compara cada banda con su propio umbral. La suma en la SNR elimina esa localización. No tiene sentido interpretar las energías de este ejemplo como niveles en dB SPL: son unidades relativas consistentes.
+
+Para la NMR media se debe declarar si se promedian razones lineales y después se aplica el logaritmo, o si se promedian valores en dB; dan resultados distintos. Asimismo, una media negativa puede esconder bandas positivas. Conviene conservar la curva por bandas y el máximo o la proporción de bandas que exceden su máscara como información complementaria.
+
+El cierre de P6(b) requiere calcular las tres métricas para los audios y tasas de la guía, con un protocolo idéntico y explícito. La prueba MUSHRA simplificada de P6(d), con al menos cinco oyentes, es otra evidencia necesaria. MUSHRA significa \emph{Multiple Stimuli with Hidden Reference and Anchor}: múltiples estímulos, referencia oculta y ancla. Ninguna cifra sintética de este cuaderno reemplaza sus puntuaciones.
+
+\subsection{P7(a): leer la hoja de datos y justificar los 32 kHz}\label{d22:p7}
+
+\subsubsection{Qué se especifica y qué se ha calculado}
+El INMP441 integra un transductor MEMS, conversión analógico-digital y filtrado antes de entregar audio digital por I2S. Se consultó DS-INMP441-00, revisión 1.1, de 21 de mayo de 2014, especialmente tablas 1 y 3 y apartados de sensibilidad e interfaz \cite{inmp441}. Los siguientes datos son del fabricante; no son resultados del montaje.
+
+\begin{table}[H]\centering
+\caption{Datos necesarios para P7(a). Los límites de la banda total y del filtro digital describen magnitudes diferentes.}
+\begin{tabularx}{\linewidth}{P{4.2cm}Y}\toprule
+Magnitud & Especificación\\\midrule
+Respuesta nominal & Puntos de $-3$ dB: 60 Hz y 15 kHz. Máscara y curva típica: figuras 4 y 5 de la hoja.\\
+Sensibilidad a 1 kHz, 94 dB SPL & Típica $-26$ dBFS; mínima $-29$, máxima $-23$ dBFS.\\
+Relación señal a ruido & 61 dBA; ruido equivalente de entrada 33 dBA SPL.\\
+Entrada acústica máxima & 120 dB SPL de pico. THD: 3\% a 105 dB SPL.\\
+Reloj SCK / selección WS & 0.5--3.2 MHz / 7.8--50 kHz; 64 períodos de SCK por período de WS.\\
+Filtro digital & Banda pasante hasta $0.423f_s$, rizado $\pm0.04$ dB; $-6$ dB en $0.5f_s$.\\
+Palabra de salida & 24 bits, complemento a dos, dentro de ranuras de 32 bits.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+Un punto de $-3$ dB significa una razón de amplitudes $10^{-3/20}\simeq0.708$, respecto de la referencia de respuesta; no significa que por encima o por debajo la salida sea cero. No se reconstruye una curva completa uniendo solo dos puntos. La Figura~\ref{fig:d22mic} representa límites calculables, no una respuesta acústica medida.
+
+\subsubsection{Sensibilidad, ruido y sobrecarga: referencias diferentes}
+SPL significa \emph{Sound Pressure Level}, nivel de presión sonora:
+\[
+L_{\rm SPL}=20\log_{10}(p_{\rm rms}/20\,\mu{\rm Pa}).
+\]
+Así, 94 dB SPL corresponden aproximadamente a 1 Pa eficaz. El término \emph{rms} significa raíz del promedio del cuadrado y se llama valor eficaz.
+
+FS significa \emph{Full Scale}, escala completa digital. La sensibilidad indica cuánta amplitud digital produce una presión acústica de referencia. La hoja usa como referencia una senoide de escala completa. Con normalización digital de pico uno, $-26$ dBFS corresponde a
+\begin{equation}
+A_{\rm pico}=10^{-26/20}=0.0501187,\qquad
+A_{\rm rms}=\frac{A_{\rm pico}}{\sqrt2}=0.0354393 .
+\end{equation}
+Si se calculase $20\log_{10}(A_{\rm rms})$ usando uno como referencia eficaz, se obtendría aproximadamente $-29.01$ dB. No es una contradicción: cambió la referencia. Para una comparación acústica hay que conservar la convención de dBFS, el tono y el nivel.
+
+La letra A en dBA indica ponderación A: se filtran las contribuciones de frecuencia antes de resumir el ruido. La identidad $94-61=33$ dB relaciona, bajo esas condiciones, la señal acústica de referencia, la SNR y el ruido equivalente de entrada. Veinticuatro bits de salida describen el formato; no aseguran veinticuatro bits de precisión efectiva frente al ruido del micrófono.
+
+AOP significa \emph{Acoustic Overload Point}, punto de sobrecarga acústica. La guía pide ese dato, pero esta revisión de la hoja da entrada acústica máxima de 120 dB SPL de pico y un ensayo de THD al 3\% a 105 dB SPL; no define un AOP al criterio de 10\% de THD. Debemos informar la condición publicada y esa limitación. Tampoco debe confundirse un máximo absoluto de supervivencia con una amplitud útil de grabación sin distorsión.
+
+\subsubsection{Nyquist y la banda del filtro interno}
+Una señal muestreada a $f_s$ no permite distinguir de manera única todas las componentes por encima de $f_s/2$: aparecen réplicas que se superponen. Para adquirir una banda hasta $f_{\max}$ se necesita $f_s>2f_{\max}$ y un filtrado previo que limite las componentes que producirían alias. La igualdad exacta no garantiza conservar amplitud y fase de un tono en Nyquist.
+
+Para 32 kHz, $f_N=f_s/2=16$ kHz. El límite nominal de 15 kHz está por debajo de Nyquist. Sin embargo, el filtro digital tiene su propia banda pasante:
+\begin{equation}
+f_{\rm PB}=0.423f_s,\qquad
+f_{\rm PB}(32000)=13536\ {\rm Hz}.
+\end{equation}
+A 15 kHz la frecuencia normalizada es $15000/32000=0.46875$, situada entre $0.423$ y $0.5$. Está en la transición del filtro; no se puede asignar una atenuación concreta con solo esos dos límites. La respuesta total combina transductor y filtros internos. El valor de Nyquist no demuestra planitud.
+
+Si se desea que 15 kHz esté dentro de la banda pasante digital especificada:
+\begin{equation}
+0.423f_s\geq15000
+\quad\Longrightarrow\quad
+f_s\geq35460.99\ {\rm Hz}.
+\end{equation}
+Es una inferencia calculada a partir de la hoja; por ello 44,1 o 48 kHz ofrecen mayor margen en el extremo agudo que 32 kHz.
+
+\begin{table}[H]\centering
+\caption{Cálculos a partir de los límites publicados y del bloque contractual de 256 muestras.}
+\input{control/verificacion_22/microfono.tex}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figuras/figP7_limites_muestreo_teoria.pdf}
+\caption{Comparación de extremos superiores. Las líneas azules no son curvas de ganancia ni garantizan planitud del transductor. El eje comienza en 1 kHz para mostrar el extremo agudo; no representa el corte inferior.}\label{fig:d22mic}
+\end{figure}
+
+\subsubsection{Relojes, muestras y memoria}
+I2S significa \emph{Inter-IC Sound}, bus de audio entre circuitos. SCK es el reloj que desplaza los bits; WS indica el canal de cada palabra. Hay dos ranuras de 32 bits por período de WS. Aunque se conecte un solo micrófono:
+\begin{equation}
+f_{\rm SCK}=2(32)f_{\rm WS}=64f_s
+=64(32000)=2.048\ {\rm MHz}.
+\end{equation}
+La frecuencia calculada está entre 0.5 y 3.2 MHz, y WS = 32 kHz está entre 7.8 y 50 kHz. Usar 24 bits de información no autoriza sustituir 64 por 24 en este reloj. Esos límites se comprueban conjuntamente; no son dos parámetros que se eligen de forma independiente.
+
+Los presupuestos dependen de qué representación se almacene:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{5cm}Y}\toprule
+Representación a 32 kHz & Cálculo\\\midrule
+PCM16 mono en archivo & $32000(2)=64000$ bytes/s = 64 kB/s.\\
+Muestras mono \texttt{float32} & $32000(4)=128000$ bytes/s.\\
+Bloque DSP del contrato & $256(4)=1024$ bytes; $256/32000=8$ ms.\\
+Reloj físico I2S & 2.048 millones de períodos de bit/s, con dos ranuras.\\\bottomrule
+\end{tabularx}
+\end{center}
+Los 8 ms son el tiempo que representan las muestras del bloque, no una medición de la latencia completa. Colas, conversiones, filtrado y salida añaden sus propios retardos.
+
+\subsubsection{Justificación del contrato y comparación con una tasa común}
+La grabación a 32 kHz conserva una banda amplia para voz y para los tonos de P7(c), de 100 Hz a 8 kHz, dentro del margen digital calculado. Frente a 44,1 kHz, reduce el número de muestras por segundo en
+\[
+100\left(1-\frac{32000}{44100}\right)=27.4376\%.
+\]
+La misma reducción se aplica al flujo de PCM con igual profundidad y canales. Es un ahorro de datos y de operaciones cuyo costo sea proporcional a las muestras; no equivale automáticamente a ese porcentaje de ahorro en todo el firmware. El compromiso es una menor conservación del extremo agudo. Esta justificación respeta la decisión del grupo sin atribuirle prestaciones que no se deducen de la hoja.
+
+Una tasa única puede simplificar los coeficientes de filtros, las colas y los cambios de reloj. Pero grabar todo a 44,1 kHz aumentaría datos respecto del contrato; reproducir todo a 32 kHz exigiría remuestrear las canciones y perdería parte de su banda. La decisión vigente es grabar a 32 kHz, reproducir MP3 a 44,1 kHz y usar wavelets a 16 kHz.
+
+Si alguna ruta necesita convertir una grabación de 32 a 44,1 kHz, la razón racional es $441/320$: interpolación, filtrado y diezmado coherentes con esa razón. Cambiar solo la etiqueta de frecuencia en el archivo cambia velocidad y tono; no es remuestrear. La conversión correcta conserva la duración, pero no recupera contenido eliminado al adquirir. Para bajar de 32 a 16 kHz se requiere un paso-bajo que evite alias antes de diezmar por dos.
+
+La integración de ruido hasta 20 kHz de P7(d) no puede realizarse con muestras de 32 kHz, cuyo Nyquist es 16 kHz. Será necesario acordar una captura de caracterización a mayor tasa o explicar formalmente la limitación del ensayo. Además, el high-shelf de 8 kHz coincide con Nyquist en el modo de 16 kHz; el proyecto recibido propone desplazarlo. Su justificación se reserva para P9, fuera del alcance de esta entrega. Este documento no modifica las frecuencias ni el ecualizador acordados.
+
+\subsection{Qué quedó desarrollado y cómo prepararlo para la defensa}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{1.7cm}YY}\toprule
+Inciso & Aporte resuelto de Braulio & Evidencia que aún falta\\\midrule
+P4(a) & Efecto de la potencia; umbral; integral laplaciana, mejora y contraejemplo. & Integrado el ensayo de Manuel; no se reejecutó MATLAB aquí.\\
+P4(d) & Demostración de optimalidad y unidades de redundancia. & Integradas tablas; falta costo total con signos/linbits.\\
+P4(f) & Balance de reserva y ejemplo byte a byte. & Implementación y curva recibidas e integradas.\\
+P5(a) & Derivación y cuatro patrones de relleno. & Formateador incorporado; CRC opcional omitido.\\
+P5(d) & Mecanismos de daño y protocolo de BER. & Resultados y WAV incorporados; escucha formal pendiente.\\
+P6(b) & Métricas y contraejemplo de igual SNR. & Curvas y tabla de 12 condiciones incorporadas.\\
+P7(a) & Datos publicados, cálculos y justificación con límites. & P7(b--d) y decisiones de caracterización.\\\bottomrule
+\end{tabularx}
+\end{center}
+
+Para comprobar tu comprensión, intenta explicar sin leer: por qué restar 0.0946 sube un umbral; qué condición hace óptimo a Huffman; por qué gastar 520 bytes con una trama de capacidad 397 no crea bits; por qué un bit de padding representa un byte; y cómo dos reconstrucciones con SNR idéntica pueden tener NMR distintas. En P7, distingue 32 kHz de muestreo, 16 kHz de Nyquist y 2.048 MHz de reloj.
+
+\noindent\textbf{Ruta de trabajo conjunto.} Braulio estudia este desarrollo y prepara la redacción. El asistente ayuda a comprobar derivaciones, interpretar tablas y revisar la coherencia de los resultados que se reciban. Manuel aporta el códec, sus medidas y firmware; Erick, el montaje y las capturas. Las cifras oficiales conservan \path{datos/resultados/P<n>.txt}; los controles matemáticos de este cuaderno permanecen en \path{control/verificacion_22/}. Las tres figuras nuevas son vectoriales y están identificadas como teoría.
+
+\noindent\textbf{Verificación realizada.} El script Python completó 38 controles matemáticos con semilla 41722. Se entregan sus resultados y la versión MATLAB de apoyo, que no se ha ejecutado en este entorno. Las 57 comprobaciones del miércoles se conservan como registro independiente. Ninguna de ellas declara validado el códec completo ni el sistema embebido.

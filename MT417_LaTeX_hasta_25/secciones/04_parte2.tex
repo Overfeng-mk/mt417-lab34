@@ -1,0 +1,185 @@
+\section{Parte II: sistema embebido de audio}\label{sec:parte2}
+\subsection{Requisitos, arquitectura y alcance de la evidencia}
+Los resultados se transcriben de los registros recibidos \cite{resultados24}. Se conserva el contrato y la división del trabajo: Manuel aporta código y diseño; Erick, montaje y mediciones; Braulio desarrolla la teoría y redacta \cite{contrato,reparto}. El cierre documental del domingo utiliza esos mismos archivos. Una función presente en el código no se considera una prueba física superada.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{3.5cm}Y}\toprule
+Parámetro&Contrato y material recibido\\\midrule
+Muestreo&Grabación 32 kHz mono; MP3 44.1 kHz; wavelet 16 kHz.\\
+EQ&Tres biquads IIR, 200/1000/8000 Hz, $Q\simeq0.707$, $\pm12$ dB.\\
+Bloques&256 muestras float32 mono (1024 bytes); colas entre núcleos.\\
+Plataforma&Notas: DevKit V1, ESP32-WROOM-32, sin PSRAM. El registro \texttt{bench.txt} también informa PSRAM ausente.\\
+Herramientas&\texttt{idf\_component.yml}: IDF $\geq5.1$, esp-dsp \texttt{\^{}1.4.0}; Helix incluido. Las notas declaran IDF 5.5 y esp-dsp 1.8.2; faltan bloqueo de dependencias y log de compilación que lo confirmen.\\
+Reparto&Núcleo 0: adquisición, SD e interfaz; núcleo 1: DSP.\\\bottomrule
+\end{tabularx}
+\end{center}
+La entrada INMP441 usa I2S0; la salida MAX98357A usa I2S1. La microSD se conecta por SPI y los tres potenciómetros por ADC1. El esquema recibido se inserta en el Apéndice~\ref{ap:planos}; la instantánea conserva conexiones y planos de placa perforada. Los STL de gabinete están declarados obsoletos en la guía de montaje; falta el diseño actualizado. Estos archivos no prueban que el aparato final corresponda al diseño. Las notas describen clics sensibles a la posición del cableado; su causa aún no está aislada por un ensayo controlado.
+
+\textbf{Diferencias que requieren acuerdo del grupo.} El código y \texttt{conexiones.csv} usan SEL en GPIO16; el contrato remite a GPIO0. A 16 kHz el código desplaza agudos a 6.4 kHz, mientras el contrato fija 8 kHz. Se describe lo implementado y su justificación en P9, sin cambiar el contrato ni atribuir una aprobación no recibida.
+
+Cada bloque DSP dura $256/f_s$: 8 ms a 32 kHz, 5.805 ms a 44.1 kHz y 16 ms a 16 kHz. No se confunde con el bloque IMA de 256 \emph{bytes}, la trama MP3 de 1152 muestras ni la trama DWT de 1024 muestras. Estas duraciones son cálculos, no la latencia total medida.
+
+\clearpage
+\subsection{Problema 7: adquisición y selección del muestreo}\label{sec:p7}
+\input{secciones/04a_p7a_22}
+\subsubsection{P7(b): palabra I2S y eliminación de continua}
+\texttt{audio\_io.c} configura I2S0 maestro, formato Philips, dos ranuras de 32 bits. Selecciona el canal del micrófono, desplaza ocho bits con signo y normaliza:
+\begin{equation}
+x[n]=\frac{\operatorname{int32}(r[n])\gg8}{2^{23}},\qquad
+y[n]=x[n]-x[n-1]+a\,y[n-1],\quad a=e^{-2\pi20/f_s}.
+\end{equation}
+Así, $H_{\rm DC}(z)=(1-z^{-1})/(1-az^{-1})$ tiene un cero en continua y un polo estable. El corte de aproximadamente 20 Hz elimina el desplazamiento de continua y preserva la banda de prueba desde 100 Hz; se combina con el paso-alto interno del micrófono. La justificación y la conversión quedan documentadas por el código, sin atribuirles una captura de analizador lógico.
+\todo{P7(c,d): faltan tonos identificados con SPL y distancia, y 10 s de silencio para Welch y ruido A. A 32 kHz no es posible integrar hasta 20 kHz: medir temporalmente a 48 kHz, documentarlo y volver a 32 kHz; la configuración de caracterización no altera el contrato de grabación. Los WAV genéricos recibidos no acreditan estas condiciones.}
+
+\clearpage
+\subsection{Problema 8: filtros y realización numérica}\label{sec:p8}
+\subsubsection{P8(a,b): diseño bilineal y estructuras}
+El Apéndice~\ref{ap:dem23} desarrolla los prototipos, la sustitución bilineal, las cuatro realizaciones y las ecuaciones de cada familia. Para $z=e^{j\omega}$,
+\begin{equation}
+s=2f_s\frac{1-z^{-1}}{1+z^{-1}},\quad
+\Omega=2f_s\tan(\omega/2),\quad
+\Omega_c=2f_s\tan(\pi f_c/f_s).
+\end{equation}
+La última igualdad predistorsiona el corte deseado. En el ensayo de 4 kHz a 16 kHz, \texttt{P8.txt} sitúa el corte en 4000 Hz con predistorsión y 3391.22 Hz sin ella. El segundo valor procede de una rejilla; la relación analítica es $f_s\arctan(\pi f_c/f_s)/\pi$.
+
+A 32 kHz se recibieron seis diseños: Butterworth paso-bajo de orden 4 a 4 kHz; Chebyshev I paso-alto de orden 4, 0.5 dB y 300 Hz; Butterworth paso-banda de orden 4 entre 300 y 3400 Hz; notch de 60 Hz y $Q=10$; peaking de 1 kHz, $+6$ dB y $Q=1$; y low-shelf de 200 Hz y $+6$ dB. Las respuestas, coeficientes y ecuaciones numéricas completas se conservan en los Apéndices~\ref{ap:evid24} y \ref{ap:atlas24}.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Forma&Multiplicaciones&Sumas&Estados&SNR float32 (dB)\\\midrule
+DF-I&5&4&4&92.8661\\
+DF-II&5&4&2&87.2498\\
+DF-I transpuesta&5&4&4&87.3599\\
+DF-II transpuesta&5&4&2&93.0668\\\bottomrule
+\end{tabular}
+\end{center}
+La comparación es una simulación con música de prueba y un shelf de 200 Hz, $+12$ dB a 44.1 kHz, respecto a doble precisión. DF-II tiene un pico interno de 782.407 veces el de entrada, frente a 1.23968 en DF-II transpuesta. La segunda reduce el rango interno y obtiene la mejor SNR de este ensayo; no existe una estructura óptima para cualquier filtro y señal.
+
+El fuente oficial \texttt{dsps\_biquad\_f32\_ae32.S} implementa DF-II: resta $a_1w_1+a_2w_2$, conserva dos estados y usa el arreglo $(b_0,b_1,b_2,a_1,a_2)$ \cite{espdspfuente}. El firmware emplea ese núcleo optimizado. En el Butterworth de orden 8 a 200 Hz, redondear el polinomio a float32 produce $\max|p|=1.19207$; cuatro SOS dan 0.994457. La cascada evita el mal condicionamiento observado en la forma de orden alto; conviene escalar y ordenar sus secciones.
+
+\clearpage
+\subsubsection{P8(c--e): sensibilidad, FIR e implementación}
+Para el low-shelf de 200 Hz y $+12$ dB, \texttt{P8c\_lowshelf.csv} separa el efecto de redondear coeficientes de los errores acumulados por ejecutar el filtro:
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$f_s$ (Hz)&Radio de polos&Desviación float32 (dB)&Desviación Q2.14 (dB)\\\midrule
+16000&0.961436&0.00008880&0.0468795\\
+44100&0.985836&0.00017980&0.718075\\\bottomrule
+\end{tabular}
+\end{center}
+El error es el máximo de la diferencia de magnitudes en una rejilla logarítmica de 3000 frecuencias entre 20 Hz y $0.495f_s$. Al crecer $f_s$ con $f_0$ fijo, los polos se aproximan a uno y se cancelan términos casi iguales. La sensibilidad aumenta, aunque el error concreto de redondeo no tiene que ser monótono. El firmware calcula coeficientes en doble precisión solo cuando cambia un parámetro y procesa muestras en float32.
+
+El FIR de Hamming, orden 64, tiene 65 coeficientes simétricos y retardo de grupo de 32 muestras: 2 ms a 16 kHz. Su fase es lineal salvo saltos en ceros; el biquad Butterworth de segundo orden tiene fase y retardo variables. Para ambos se fija $f_c=4$ kHz a $f_s=16$ kHz. Los coeficientes se exportaron a \texttt{main/coef\_p8.h}. Atención: el firmware conserva los coeficientes FIR al cambiar $f_s$, por lo que su corte físico pasa a $f_s/4$; el biquad sí se recalcula a 4 kHz.
+
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Núcleo medido&ae32 (ciclos/muestra)&ANSI (ciclos/muestra)&Factor\\\midrule
+Biquad&17.0&44.0&2.588\\
+FIR de 65 coeficientes&290.4&1421.5&4.895\\\bottomrule
+\end{tabular}
+\end{center}
+Son resultados de \texttt{bench.txt} en ESP32 a 240 MHz, prueba de 1024 muestras; no incluyen toda la E/S. Justifican los biquads para el EQ por su menor costo, a cambio de fase no lineal. El FIR es útil cuando se prioriza fase lineal y mayor selectividad.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth,height=5.3cm,keepaspectratio]{figuras/figP8_esp32_respuesta.pdf}
+\caption{P8(e): barridos digitales recibidos del ESP32 frente al diseño MATLAB. Las mediciones MAT contienen 32768 pares entrada/salida a 16 kHz. No incluyen la respuesta acústica.}\label{fig:p8medido}
+\end{figure}
+La estimación $\widehat H=S_{xy}/S_{xx}$ se limita por fuga espectral cerca de los ceros FIR. Los errores numéricos citados solo en notas quedan pendientes de su registro de cálculo.
+
+\clearpage
+\subsection{Problema 9: ecualizador paramétrico}\label{sec:p9}
+Las tres secciones de Bristow-Johnson se derivan en el Apéndice~\ref{ap:dem23}, con $A=10^{G/40}$ y $\alpha=\sin\omega_0/(2Q)$. Para filtros lineales en cascada y estados iniciales nulos,
+\begin{equation}
+H=H_{\rm LS}H_{\rm PK}H_{\rm HS},\qquad
+20\log_{10}|H|=\sum_k20\log_{10}|H_k|.
+\end{equation}
+\texttt{P9.txt} da una discrepancia numérica de $5.33\,10^{-15}$ dB. La suma es exacta en teoría, pero cada control actúa también fuera de su frecuencia central:
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Sección a $+12$ dB, $f_s=32$ kHz&200 Hz&1000 Hz&8000 Hz\\\midrule
+Low-shelf&6.0000&0.0255&0.0000\\
+Peaking&1.1886&12.0000&0.3077\\
+High-shelf&0.0000&0.0015&6.0000\\
+Cascada (dB)&7.1886&12.0271&6.3077\\\bottomrule
+\end{tabular}
+\end{center}
+En un shelf, $f_0$ es el punto de media ganancia en dB, no la meseta. Además de las colas de las otras bandas, esto explica por qué no se obtienen 12 dB en los tres $f_0$. El parámetro $S=1$ corresponde exactamente a $Q=1/\sqrt2$; 0.707 y el 0.7071 del código son aproximaciones.
+
+\textbf{P9(b,c).} A 16 kHz, 8 kHz da $\omega_0=\pi$ y $\alpha=0$: numerador y denominador del high-shelf normalizado son $[1,2,1]$, con cancelación de polos/ceros en $-1$ y $H=1$. No se debe ejecutar esa realización degenerada. El código activa \texttt{EQ\_AGUDOS\_DESPLAZAR=1}: usa $0.4f_s=6.4$ kHz en wavelet; a 32/44.1 kHz conserva 8 kHz. Es una excepción implementada que debe constar en el acuerdo del grupo.
+
+La preatenuación usa el máximo estimado en 64 frecuencias y un limitador final. Para graves/agudos/todo a $+12$ dB, el ensayo de música a plena escala informa recorte sin margen de 1.9052/0.0331/11.0939\%, y preatenuaciones de $-11.9984/-12/-12.0256$ dB. No es una garantía de ausencia de picos transitorios: la cota uniforme requiere $\|h\|_1$ y el limitador introduce distorsión.
+
+\textbf{P9(d,e).} Se recibieron los tres barridos digitales de graves, medios y agudos, a 32 kHz, y su figura superpuesta a la teoría (Apéndice~\ref{ap:atlas24}). Los cinco puntos ADC arrojan errores máximos de 115.87 mV (lineal nominal), 169 mV (calibración de fábrica) y 19.11 mV (ajuste cúbico sobre esos mismos puntos). El último es un residuo de ajuste, no validación independiente; el firmware usa calibración de fábrica, no ese polinomio. Promedia 16 lecturas, filtra cada 20 ms, limita cambios a 1 dB y conmuta bancos al inicio del bloque. Falta medir clics y validar los tres canales; el mecanismo programado no demuestra por sí solo su ausencia.
+
+\clearpage
+\subsection{Problema 10: WAV e IMA ADPCM}\label{sec:p10}
+\textbf{P10(a).} \texttt{grabador.c} escribe RIFF/WAV PCM16 o IMA (etiqueta 0x0011), acumula 4096 bytes y actualiza tamaños al cerrar. En 60 s a 32 kHz se registraron 1\,920\,000 muestras, 938 escrituras, media 8.73 ms, máximo 43.53 ms y cero muestras perdidas en ese ensayo. El flujo PCM es 64000 bytes/s:
+\begin{equation}
+B_{\min}>64000(0.04353)=2785.92\ \mathrm{bytes},\qquad
+T_{\rm circular}=32768/64000=0.512\ \mathrm{s}.
+\end{equation}
+La memoria de 32 KiB supera el peor bloqueo observado por un factor 11.76 en duración; hay que añadir margen de planificación y ocupación inicial. El peor caso medido en 60 s no es una cota universal de la tarjeta.
+
+\textbf{P10(b).} Para un proceso estacionario centrado, $d[n]=x[n]-ax[n-1]$ da $\sigma_d^2=\sigma_x^2(1+a^2-2a\rho_1)$. Minimizar produce
+\begin{equation}
+a_*=\rho_1,\quad G_{p,*}=\frac1{1-\rho_1^2},\qquad
+G_{p,a=1}=\frac1{2(1-\rho_1)}>1\ \Longleftrightarrow\ \rho_1>\tfrac12.
+\end{equation}
+El CSV da $\rho_1=0.992546$ para música sintética a 32 kHz, 0.807924 para \texttt{mtlb} y 0.755402 para \texttt{handel}: ganancias fijas de 18.2656, 4.1550 y 3.1052 dB. Son ejemplos, no voz propia; falta esa parte del inciso. El paso adaptativo sigue el residuo; no es Lloyd--Max optimizado para una PDF fija.
+
+\textbf{P10(c,d).} Los módulos propios C y MATLAB contienen predictor, tabla de 89 pasos, ajuste de índice, saturación y empaquetado de dos códigos por byte. Por bloque hay una muestra inicial de 16 bits, índice, byte reservado y 252 bytes de códigos: $1+2(256-4)=505$ muestras. La razón de datos es $1010/256=3.9453125:1$; para 5 s, con cabeceras y relleno, 3.940846:1 \cite{vlsi,repo}.
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Música de prueba&Bytes&SNR (dB)&SNR seg. (dB)&Ciclos/muestra\\\midrule
+PCM16, 32 kHz&320044&$\infty$&$\infty$&---\\
+IMA, 32 kHz&81212&36.6900&34.4145&127.3 / 80.5\\
+MP3 propio 128, 44.1 kHz&80249&37.4104&34.1715&Sin log completo\\\bottomrule
+\end{tabular}
+\end{center}
+Los ciclos IMA son codificación/decodificación en ESP32. Las SNR usan la referencia de cada tasa; falta escucha y voz propia. La tasa IMA asintótica es 129.774 kbit/s; archivo completo sobre 5 s da 129.939 kbit/s. La comparación debe declarar ese criterio.
+
+\textbf{P10(e).} Cinco segundos PCM16/float32 requieren 320000/640000 bytes; 317 bloques IMA, 81152. El log sin PSRAM confirma reserva y entrada a reproducción: heap libre 159496 antes y 77572 bytes después. Se decodifica y ecualiza al reproducir, sin almacenar otra señal completa. Falta evidencia audible del cambio EQ. LC3/Opus queda excluido por el reparto.
+
+\clearpage
+\subsection{Problema 11: reproducción y cambio de frecuencia}\label{sec:p11}
+\textbf{P11(a,b).} \texttt{lector\_audio.c} integra Helix de punto fijo y los lectores PCM/IMA. La ruta inspeccionada es archivo SD, decodificador, mezcla mono, wavelet opcional, filtro, EQ, limitador e I2S1. El código Helix se entrega completo en \path{proyecto/parte2_firmware/components/libhelix-mp3/}; el mapa siguiente permite localizar los bloques de P5.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{4.1cm}Y}\toprule
+Bloque&Fuente / funciones dentro de Helix\\\midrule
+Cabecera y reserva&\texttt{mp3dec.c}: \texttt{MP3Decode}, memoria \texttt{mainBuf}; \texttt{bitstream.c}: \texttt{UnpackFrameHeader}, \texttt{UnpackSideInfo}.\\
+Factores y Huffman&\texttt{scalfact.c}: \texttt{UnpackScaleFactors}; \texttt{huffman.c}: \texttt{DecodeHuffman}.\\
+Recuantificación&\texttt{dequant.c}, \texttt{dqchan.c}: \texttt{Dequantize}, \texttt{DequantChannel}.\\
+Alias e IMDCT&\texttt{imdct.c}: \texttt{AntiAlias}, \texttt{HybridTransform}, \texttt{IMDCT36}, \texttt{IMDCT12x3}.\\
+Síntesis polifásica&\texttt{subband.c}, \texttt{dct32.c}, \texttt{polyphase.c}: \texttt{Subband}, \texttt{FDCT32}, \texttt{PolyphaseMono/Stereo}.\\\bottomrule
+\end{tabularx}
+\end{center}
+Tablas y aproximaciones para potencias, productos enteros con extracción de bits altos (\texttt{MULSHIFT32}), desplazamientos y bits de guarda sustituyen operaciones costosas; cada bloque controla su escala. Esa organización explica la viabilidad, pero no reemplaza la medición temporal exigida. Mezclar $(L+R)/2$ antes de una misma cadena lineal equivale a filtrar ambos canales con estados compatibles y mezclar después, con la mitad de filtros; la equivalencia deja de ser general al incluir el limitador no lineal.
+
+\textbf{P11(c).} Una trama MP3 dura $1152/44100=26.122$ ms. La configuración reserva seis DMA de 256 muestras por dirección: 34.830 ms de capacidad a 44.1 kHz. La memoria de lectura comprimida es 16 KiB (aproximadamente 1.024/0.410 s de carga útil a 128/320 kbit/s). No son la latencia efectiva ni una prueba de suficiencia bajo toda carga. Las notas reportan 2.43 ms por trama, pero faltan logs de canciones completas a ambas tasas, tiempos máximos y carga de ambos núcleos.
+
+\textbf{Contador por verificar.} La función \path{audio_subdesbordes()} incrementa en el evento \path{on_send_q_ovf}, documentado como desbordamiento de cola TX \cite{idfi2s}. No equivale automáticamente a contar muestras de audio no alimentadas. \texttt{bench.txt} muestra 12 en un tramo wavelet: no se afirma ni cero interrupciones ni 12 interrupciones acústicas. Manuel debe validar la instrumentación y separar intervalos de reproducción y transiciones.
+
+\textbf{P11(d,e).} El firmware atenúa, vacía mediante silencio, reconfigura reloj/coeficientes y aplica entrada gradual; falta captura y escucha de las transiciones 44.1/32 kHz. Para un seno ideal a escala completa, $\mathrm{SNR}_q=6.02B+1.76$ dB da 49.92 dB a 8 bits y 98.08 dB a 16 bits. Son límites de cuantificación, no SNR reales del MAX98357A ni del DAC. Faltan ambas grabaciones a 1 kHz, nivel y distancia controlados, circuito de salida del DAC y THD. Hay que registrar la frecuencia real del generador DAC.
+
+\clearpage
+\subsection{Problema 12: estados, tareas y presupuesto}\label{sec:p12}
+\textbf{P12(a).} Los seis estados son Tono, Monitor, Grabar, Reproducir, RAM y Wavelet. MODO solicita el siguiente; ACCIÓN inicia/detiene según el estado; SEL selecciona formato, archivo o filtro. RAM tiene subestados vacío, grabando y reproduciendo. La interfaz publica \texttt{modo\_pedido}; DSP acepta el cambio en la frontera del bloque. La Figura~\ref{fig:arquitectura24} amplía el diagrama de tareas y estados.
+\begin{center}\small
+\begin{tabular}{lrrrl}\toprule
+Tarea&Núcleo&Prioridad&Pila reservada (B)&Comunicación\\\midrule
+\texttt{i2s\_rx}&0&6&4096&Cola de 8 bloques a DSP\\
+\texttt{sd\_io}&0&4&4096&Circulares SD\\
+\texttt{ui}&0&3&6144&Pedidos de estado\\
+\texttt{botones}&0&3&4096&Pedidos de estado\\
+\texttt{pots}&0&2&3072&Banco EQ inactivo\\
+\texttt{oled}&0&1&3072&Lectura de medidores\\
+\texttt{dsp}&1&5&6144&I2S1 y cadena DSP\\\bottomrule
+\end{tabular}
+\end{center}
+Las pilas suman 30720 bytes si se crea OLED, sin tareas del sistema ni la tarea temporal de resistencia (4096 bytes). Son reservas del código, no máximos de uso medidos. La cola recibe bloques mono de 256 float32; al reproducir desde SD se suspende su alimentación y la escritura I2S marca el ritmo. Un mutex protege el cálculo de los bancos inactivos y DSP realiza la conmutación; el uso de \texttt{volatile} en otros pedidos no prueba ausencia de carreras.
+
+\textbf{P12(b).} DMA RX/TX pueden almacenar 48 ms cada uno a 32 kHz; un bloque dura 8 ms y ocho bloques en cola representan 64 ms. No deben sumarse sus capacidades como una latencia fija, porque dependen de la ocupación y del flujo. El comando \texttt{eco} emite y detecta un pulso acústico; no basta por sí solo para aislar el retardo micrófono--altavoz en monitoreo. El valor 51.4 ms de las notas queda sin cierre hasta recibir captura, marcadores, distancia y método. Separar físicamente micrófono/altavoz y limitar ganancia reduce el riesgo de realimentación; verificarlo en el montaje final.
+
+\textbf{P12(c).} Solo las muestras de DMA ocupan 12288 bytes RX y 6144 TX; el contenido de la cola, 8192; las circulares SD, 32768 y 16384. Esos 75776 bytes no incluyen descriptores, estructuras, decodificador ni pilas. La RAM de cinco segundos añade 81152 bytes en su modo; no se suman asignaciones mutuamente excluyentes como si fueran simultáneas. Falta la medición de heap, mayor bloque libre y mínimo de pila por modo.
+
+En \texttt{bench.txt}, EQ cuesta 82.8 ciclos/muestra y FIR+EQ, 373.1. A 32 kHz y 240 MHz representan 1.10\% y 4.97\% de un núcleo para esas operaciones aisladas, no la carga total de las tareas. La evidencia de un tramo wavelet informa DSP 7.8\%; no es una matriz completa de modos. \texttt{carga 5} está implementado para obtenerla.
+\todo{P12(d): no se recibió un log completo de 30 min alternando modos. Faltan duración, secuencia, reinicios, fallos y contadores validados; la existencia del comando \texttt{resistencia 30} no acredita el ensayo.}

@@ -1,0 +1,17 @@
+\section{Preparación y pendientes de MUSHRA del sábado 24}\label{ap:mushra24}
+La tarea del sábado es una prueba de escucha con al menos cinco personas, no una simulación de puntuaciones. En esta entrega se prepara su ejecución y se audita el material disponible. El protocolo operativo completo está en \path{control/PROTOCOLO_MUSHRA_24.md}; el verificador de integridad de CSV se encuentra en \path{codigo/validar_mushra.py}.
+
+\subsection{Material comprobado}
+Se abrieron los 24 WAV: tres señales por ocho versiones, todas con 220500 muestras, 44.1 kHz, mono y 16 bits. Cada pantalla compara referencia oculta, ancla de 3.5 kHz, MP3 propio de 64/96/128/192 kbit/s y LAME de 128 kbit/s, además del botón de referencia visible. Las referencias visible/oculta son idénticas byte a byte. Las señales son sintéticas, de cinco segundos; los resultados no se generalizarán a toda la música ni se declarará conformidad completa con un ensayo normativo.
+
+\subsection{Procedimiento listo para aplicar}
+Usar auriculares y equipo comunes, volumen cómodo fijo, recinto tranquilo, instrucciones y familiarización previas. Cada participante evalúa por separado y recibe un ID único. Ejecutar \texttt{p6d\_mushra('O01')} y cambiar el ID en la sesión siguiente. La interfaz aleatoriza orden de señales y de condiciones. No revelar identidades ni orientar puntuaciones.
+
+Escuchar la referencia y todas las letras antes de continuar. El valor inicial de cada deslizador es 50: la interfaz permite guardarlo sin interacción, por lo que se debe comprobar que cada valoración sea deliberada. Terminar las tres pantallas y esperar confirmación de guardado; el archivo se escribe al final, no tras cada señal.
+
+\subsection{Integridad, exclusiones y análisis pendiente}
+Cada CSV debe contener 21 combinaciones únicas de señal/condición, un ID, puntajes finitos de 0 a 100 y tres referencias ocultas. El filtro recibido excluye una persona si más del 15\% de las referencias está por debajo de 90; con tres señales basta una para superar ese porcentaje. Reportar exclusiones y conservar los originales. El script acepta actualmente la ausencia de referencias por una rama \texttt{isempty(ref)}: el verificador adjunto detecta esa entrada incompleta antes de analizarla.
+
+Con al menos cinco sesiones válidas, calcular media e IC95\% por señal y condición con $\overline x\pm t_{0.975,n-1}s/\sqrt n$. El tamaño muestral es el número de oyentes, no la suma de todas las puntuaciones de la misma persona. El script produce la figura; falta guardar también la tabla y el contexto. La prueba simplificada no permite inferencias poblacionales fuertes con cinco personas.
+
+\todo{No hay archivos \texttt{P6d\_mushra\_Oxx.csv}; faltan las sesiones reales, el contexto y las observaciones de escucha. No se asignan medias, intervalos, preferencias ni aprobación auditiva a partir de SNR.}

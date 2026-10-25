@@ -1,0 +1,44 @@
+\section{Figuras complementarias de P8--P13}\label{ap:atlas24}
+PDF recibidos del proyecto, sin modificar sus datos. El texto identifica simulaciones y pruebas digitales; las notas de cada figura acotan su interpretación. Las figuras que abarcan varias décadas conservan los ejes de origen; se pide corregir a logaritmo donde corresponda antes de la entrega final.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_filtros.pdf}
+\caption{Seis diseños a 32 kHz. Las ecuaciones numéricas están en P8a\_filtros.txt. El filtro paso-alto del modo firmware es distinto del Chebyshev de este ensayo.}\label{fig:atlas24_figp8_filtros}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_predistorsion.pdf}
+\caption{Predistorsión del Butterworth: 4 kHz deseados a 16 kHz. Comparación del diseño, no medición acústica.}\label{fig:atlas24_figp8_predistorsion}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_lowshelf_precision.pdf}
+\caption{Sensibilidad del shelf de 200 Hz y +12 dB al redondeo de coeficientes. Q2.14 es una comparación numérica, no el formato usado por esp-dsp.}\label{fig:atlas24_figp8_lowshelf_precision}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_fir_iir.pdf}
+\caption{FIR de Hamming de orden 64 y biquad Butterworth: magnitud, fase y retardo a 16 kHz. El retardo en ceros de magnitud no está definido.}\label{fig:atlas24_figp8_fir_iir}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_esp32_respuesta.pdf}
+\caption{Barridos digitales ESP32 frente a MATLAB, P8(e); archivos originales de 32768 muestras a 16 kHz.}\label{fig:atlas24_figp8_esp32_respuesta}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP8_ciclos.pdf}
+\caption{Ciclos por muestra del registro físico: ESP32 a 240 MHz, núcleos ae32 y ANSI. No incluye toda la cadena de E/S.}\label{fig:atlas24_figp8_ciclos}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP9_cascada.pdf}
+\caption{Interacción de las tres bandas a +12 dB y 32 kHz. La ganancia de un shelf en su frecuencia central es la mitad de su meseta en dB.}\label{fig:atlas24_figp9_cascada}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP9_fs.pdf}
+\caption{High-shelf a distintas tasas y efecto de reutilizar coeficientes de otra tasa. El caso degenerado de 16 kHz no es una realización robusta.}\label{fig:atlas24_figp9_fs}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP9_respuesta.pdf}
+\caption{Tres configuraciones del EQ: teoría, simulación float32 y barridos digitales recibidos del ESP32. No incluye transductores acústicos.}\label{fig:atlas24_figp9_respuesta}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP9_adc.pdf}
+\caption{Cinco puntos ADC comparados con multímetro y ajuste cúbico. El residuo de ajuste no es error validado en datos independientes ni calibración aplicada al firmware.}\label{fig:atlas24_figp9_adc}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP10_prediccion.pdf}
+\caption{Ganancia predictiva de señales disponibles: música sintética, mtlb y handel. No hay fila de una grabación propia identificada.}\label{fig:atlas24_figp10_prediccion}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP13_plano_tf.pdf}
+\caption{Particiones esquemáticas del plano tiempo--frecuencia en la zona de 0 a 2 kHz. Los anchos temporales son saltos de coeficientes, no soportes de filtros.}\label{fig:atlas24_figp13_plano_tf}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP13_energia_niveles.pdf}
+\caption{Energía por nivel de música sintética, remuestreada a 16 kHz en MATLAB. No es telemetría de una canción reproducida en ESP32.}\label{fig:atlas24_figp13_energia_niveles}\end{figure}
+\clearpage\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.77\textheight,keepaspectratio]{figuras/figP13_umbralado.pdf}
+\caption{Voz de ejemplo mtlb con ruido sintético y umbral suave solapado. La ordenada es amplitud normalizada; el ensayo no utiliza una grabación del micrófono.}\label{fig:atlas24_figp13_umbralado}\end{figure}

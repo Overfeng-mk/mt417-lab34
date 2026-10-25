@@ -1,0 +1,28 @@
+\subsection{Diagramas del firmware inspeccionado}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=11mm and 8mm,box/.style={draw=azul,rounded corners,align=center,font=\small,text width=3.7cm,minimum height=1.25cm},arr/.style={-{Latex},thick}]
+\node[box] (rx) {I2S0 / i2s\_rx\\núcleo 0, prioridad 6};
+\node[box,right=of rx] (q) {Cola de entrada\\8 $\times$ 256 float32};
+\node[box,right=of q] (dsp) {DSP / decodificador\\núcleo 1, prioridad 5};
+\node[box,below=of rx] (sd) {SD / sd\_io\\núcleo 0, prioridad 4};
+\node[box,below=of q] (ui) {UI, botones, pots\\núcleo 0, prioridades 3/3/2};
+\node[box,below=of dsp] (tx) {Filtro / EQ / limitador\\I2S1 / MAX98357A};
+\draw[arr] (rx)--(q);\draw[arr] (q)--(dsp);\draw[arr] (dsp)--(tx);
+\draw[arr] (ui.north east)--node[above,sloped,font=\scriptsize]{pedidos}(dsp.south west);
+\draw[arr] (sd.south) -- ++(0,-.8) -| node[near start,below,font=\scriptsize]{lectura: circular 16 KiB hacia DSP}(dsp.east);
+\draw[arr] (dsp.north) -- ++(0,.65) -| node[near start,above,font=\scriptsize]{grabación: circular 32 KiB hacia SD}(sd.west);
+\end{tikzpicture}
+\caption{Relaciones principales. Los pedidos de control viven en el estado compartido y se atienden en frontera de bloque. OLED (núcleo 0, prioridad 1) lee medidores. En reproducción el micrófono deja de alimentar la cola.}\label{fig:arquitectura24}
+\end{figure}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=10mm and 9mm,box/.style={draw=azul,rounded corners,align=center,font=\small,text width=3.6cm,minimum height=1.2cm},arr/.style={-{Latex},thick}]
+\node[box] (t) {Tono\\activar/silenciar};
+\node[box,right=of t] (m) {Monitor\\micrófono a salida};
+\node[box,right=of m] (g) {Grabar\\PCM / IMA a SD};
+\node[box,below=of g] (r) {Reproducir\\archivo seleccionado};
+\node[box,left=of r] (a) {RAM\\vacío/graba/reproduce};
+\node[box,left=of a] (w) {Wavelet\\16 kHz, umbral elegible};
+\draw[arr] (t)--(m);\draw[arr] (m)--(g);\draw[arr] (g)--(r);\draw[arr] (r)--(a);\draw[arr] (a)--(w);\draw[arr] (w)--(t);
+\end{tikzpicture}
+\caption{Ciclo del pulsador MODO. Comandos permiten pedir directamente un estado; ACCIÓN y SEL operan dentro del modo. DSP realiza limpieza, rampa y cambio cuando corresponde. Es la máquina inspeccionada en el código, no evidencia de que cada transición haya sido ensayada.}
+\end{figure}

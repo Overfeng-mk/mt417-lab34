@@ -1,0 +1,36 @@
+\section{Revisión de requisitos y cierre documental del domingo}\label{ap:revision25}
+La revisión contrasta la guía (secciones 2, 6 y 7), el reparto y el contrato con el informe y los archivos recibidos. \textbf{No equivale a una certificación de cumplimiento total}: siguen abiertos resultados y documentos de terceros. La matriz detallada de cada inciso P1--P13 y la lista de archivos faltantes están en \path{control/}.
+\begin{longtable}{P{4.1cm}P{9.4cm}}\toprule
+Requisito&Estado del avance\\\midrule\endhead
+Resumen de 200--250 palabras&237 palabras: propósito, método, cifras principales y límites.\\
+Introducción y contribuciones&Redactadas con alcance real, fuentes y distinción entre inspección, simulación y ensayo.\\
+Cuerpo de hasta 30 páginas&Revisar el total final indicado en \path{control/verificacion_25/REVISION_DOCUMENTAL.txt}; excluye apéndices. Se preservan los límites por bloque del reparto.\\
+Discusión integradora&Figura conjunta recibida, costos por plataforma, limitaciones y trabajo futuro. Comparación explícitamente exploratoria; tasas no homogéneas pendientes.\\
+Conclusiones numeradas&Siete, cada una con cifra y referencia interna a resultados. No se afirma validación final sin evidencia.\\
+Ecuaciones y bibliografía&Ecuaciones desarrolladas numeradas y fuentes citadas. Fórmulas breves en línea; código recibido conservado como listings.\\
+Tipografía y márgenes&Se conserva la plantilla: A4, 12 pt, familia Times, margen izquierdo 3 cm y derecho 2.5 cm. La guía no fija valores tipográficos ni exige una norma bibliográfica específica.\\
+Apéndices A/B&Código MATLAB y módulos principales/configuración de firmware; instantánea ejecutable íntegra en el ZIP.\\
+Apéndice C&Esquema vectorial recibido y rutas a planos; montaje, editable final y gabinete actual pendientes. Los STL recibidos están obsoletos según su guía.\\
+Apéndice D&Inventario preliminar por aparato derivado del diseño; cantidades compradas, fabricante, costo y comprobantes pendientes.\\
+Apéndice E&Tablas y registros completos disponibles, con procedencia y límites.\\
+Apéndice F&Borrador operativo contrastado con código; validación de Erick y fotos del panel pendientes.\\
+Contrato sin cambios&Se preservan el texto y los 353 archivos originales. Se documentan SEL GPIO16/GPIO0, agudos 6.4/8 kHz, falta de README de mediciones y evidencia de dos aparatos.\\
+Nombre final y repositorio&Faltan grupo/códigos y fecha oficial. Al cierre: \texttt{MT417\_L34\_<GRUPO>.pdf}. La compilación local no acredita commits, PR ni merge.\\\bottomrule
+\end{longtable}
+
+\clearpage
+\subsection{Observaciones de formato que requieren fuente corregida}
+Se mantienen las figuras recibidas para conservar su trazabilidad. Sus pies describen la magnitud cuando el eje es ambiguo, pero un pie explicativo no sustituye corregir la gráfica original. La guía pide título, ejes con unidades, leyendas y escala logarítmica de frecuencia cuando se abarca más de una década; los índices de secuencias discretas deben ser legibles.
+\begin{longtable}{P{5.1cm}P{8.4cm}}\toprule
+Archivo / familia&Corrección pendiente en origen\\\midrule\endhead
+\path{figP8_predistorsion.pdf}, \path{figP8_fir_iir.pdf}, \path{figP8_esp32_respuesta.pdf}&Respuestas de banda amplia con eje lineal: representar las frecuencias positivas en eje logarítmico, preservando las muestras; informar continua por separado si es necesaria.\\
+\path{figP1_subbandas.pdf}&Añadir identificación inequívoca de las 32 curvas por índice de subbanda; no hay leyenda explícita.\\
+\path{figP2_xmin.pdf}&Representar las 21 bandas discretas con \texttt{stem}, conservando la escala logarítmica de la ordenada y la identificación de señales.\\
+\path{figP6_espectrogramas.pdf}, \path{figP6_preeco.pdf}&Rotular la barra de color con la magnitud y referencia utilizadas por el script; el pie del informe identifica la escala relativa.\\
+\path{figP13_umbralado.pdf}&Falta rótulo de la ordenada: amplitud normalizada, adimensional. El pie ya identifica la magnitud, pero queda pendiente corregir el PDF fuente.\\
+Figuras de múltiples paneles&Confirmar que cada panel tenga unidades y que las leyendas identifiquen todas las curvas. El inventario detallado se conserva en \path{control/REVISION_CUMPLIMIENTO_25.md}.\\\bottomrule
+\end{longtable}
+No se altera el código de Manuel ni se recalculan resultados para reemplazar esas figuras. La corrección debe exportarse desde la fuente con los mismos datos y conservarse junto al resultado. Las gráficas que muestran un intervalo estrecho alrededor de una frontera, desplazamientos con valores negativos o un plano tiempo--frecuencia no se convierten mecánicamente a escala logarítmica.
+
+\subsection{Cierre que aún requiere evidencia}
+La prioridad es recibir los CSV de escucha, capturas acústicas y su contexto; logs completos de reproducción, latencia, recursos y resistencia; validaciones/entorno del código; y documentación del aparato final. La revisión halló además diferencias entre los diseños de placa (64/65 columnas), condensadores y gabinete. Esos puntos no se resuelven por inferencia. Las conclusiones y el resumen se revisarán si la nueva evidencia cambia los resultados.

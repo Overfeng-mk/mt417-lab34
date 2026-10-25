@@ -1,0 +1,531 @@
+\section{Demostraciones desarrolladas de la Parte I: miércoles 21}\label{ap:dem21}
+
+\noindent\textbf{Alcance.} Se desarrollan los fundamentos asignados a Braulio en P1(a,c), P2(a,b,c) y P3(a,b,c,d,e), a partir de las ecuaciones de la guía limpia y del contrato \cite{guia,contrato,reparto}. Las identidades y los cálculos analíticos no dependen de los audios del grupo. Los resultados del banco, los barridos y el rango de líneas del código recibido se integran ahora en la Parte I y el Apéndice de figuras. Las comprobaciones de este cuaderno siguen siendo apoyo matemático independiente, no una nueva ejecución del códec.
+
+Esta explicación complementa el texto compacto del cuerpo del informe. \textbf{No amplía las cinco páginas del marco teórico.} Para estudiar cada apartado, identifica primero las entradas, sus índices y unidades; sigue la sustitución algebraica y después localiza la operación correspondiente en el código de apoyo.
+
+\noindent\textbf{Vocabulario para esta lectura.} PDS significa procesamiento digital de señales; DSP es la misma expresión en inglés. Un \emph{bloque DSP} es una etapa que recibe muestras y aplica una operación, como filtrar o transformar. No significa necesariamente un chip distinto. En este cuaderno, un bloque temporal es un grupo de muestras y un bloque funcional es una operación del algoritmo.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lY}
+\toprule
+Sigla o término & Significado en estas demostraciones\\
+\midrule
+PCM & Modulación por impulsos codificados: muestras de amplitud representadas con números.\\
+FFT & Transformada rápida de Fourier: algoritmo para calcular la transformada discreta de Fourier. Un \emph{bin} es una de sus posiciones frecuenciales.\\
+ATH & Umbral absoluto de audición: nivel mínimo audible en ausencia de un enmascarador, según el modelo.\\
+dB / dBFS & Decibelio, medida logarítmica de una razón; dBFS usa el máximo digital como referencia.\\
+ISO / MPEG & Organismo internacional de normalización / grupo de expertos en imágenes en movimiento; se citan por la especificación del audio MP3.\\
+PE / CPU & Entropía perceptual / unidad central de procesamiento.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Las demás siglas se desarrollan al introducir su mecanismo. Los índices de las ecuaciones empiezan en cero; los índices de MATLAB empiezan en uno.
+
+\subsection{P1(a): equivalencia entre el banco directo y la forma polifásica}\label{d21:p1a}
+
+\subsubsection{Qué se está comparando}
+Un filtro FIR de 512 coeficientes produce una suma de 512 productos. FIR significa respuesta impulsional finita. Un banco contiene 32 filtros y entrega una secuencia por subbanda. Diezmar por 32 significa conservar una salida de cada 32, después del filtrado.
+
+Fijamos una convención causal explícita para la memoria FIFO, del inglés \emph{First In, First Out}:
+\begin{equation}
+ X_r[i]=x[32r-i],\qquad 0\leq i<512.
+\end{equation}
+Así, $i=0$ guarda la muestra más reciente. El índice $r$ cuenta actualizaciones de 32 muestras, no muestras PCM individuales. Cambiar la orientación de la FIFO exige reindexar las expresiones; no cambia por sí mismo la matemática del filtro.
+
+La ecuación (1) de la guía entrega
+\begin{align}
+ S_r[m]
+ &=\sum_{k=0}^{63}M[m,k]\sum_{j=0}^{7}C[k+64j]X_r[k+64j]\nonumber\\
+ &=\sum_{j=0}^{7}\sum_{k=0}^{63}
+ C[k+64j]M[m,k]x[32r-(k+64j)].
+ \label{d21:sumas}
+\end{align}
+Como cada $i$ entre 0 y 511 tiene una representación única $i=k+64j$, estas dos sumas recorren exactamente la misma memoria que un FIR de longitud 512.
+
+\subsubsection{Por qué se alterna el signo cada 64 coeficientes}
+Sea $\theta_m(i)=(2m+1)(i-16)\pi/64$. Entonces
+\begin{align}
+ \cos\theta_m(k+64j)
+ &=\cos\left[\theta_m(k)+(2m+1)j\pi\right]\nonumber\\
+ &=(-1)^j M[m,k].
+\end{align}
+El factor $2m+1$ es impar; por ello su múltiplo de $\pi$ cambia el signo exactamente según la paridad de $j$. Definimos
+\begin{equation}
+ \boxed{h[i]=(-1)^{\lfloor i/64\rfloor}C[i].}
+ \label{d21:hC}
+\end{equation}
+Para $i=k+64j$ se obtiene
+\[
+ h[i]\cos\theta_m(i)
+ =(-1)^jC[i]\,(-1)^jM[m,k]=C[i]M[m,k].
+\]
+Sustituyendo en \eqref{d21:sumas},
+\begin{equation}
+ \boxed{S_r[m]=\sum_{i=0}^{511}h_m[i]x[32r-i],
+ \quad h_m[i]=h[i]\cos\theta_m(i).}
+ \label{d21:directo}
+\end{equation}
+El miembro derecho es el resultado de filtrar por $h_m$ y tomar la salida en el instante $32r$. La equivalencia queda demostrada para cualquier vector $C$ compatible con los índices. La calidad del banco MP3 sí depende de usar la tabla normativa correcta.
+
+\subsubsection{Conteo de operaciones con una comparación justa}
+Se consideran coeficientes y cosenos precalculados; una multiplicación por un coeficiente cuenta como una multiplicación. No se descuentan simetrías, ceros ni algoritmos rápidos.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule
+Método & Por 32 entradas & Por entrada\\
+\midrule
+Directo, calculando solo salidas retenidas & $32(512)=16384$ & $512$\\
+Ventana y matriz de la ecuación (1) & $512+32(64)=2560$ & $80$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Por tanto,
+\[
+ \boxed{\frac{512}{80}=6.4,\qquad
+ 100\left(1-\frac{80}{512}\right)=84.375\%.}
+\]
+El ahorro compara métodos que ya aprovechan el diezmado. Si el método directo calcula las 32 salidas en \emph{cada} muestra y después descarta 31 de cada 32, cuesta $32(512)=16384$ multiplicaciones por entrada; frente a él el factor es $204.8$. Esa cifra incluye el ahorro por no calcular salidas descartadas y debe declararse como otra referencia.
+
+Las sumas de la forma dada son $64(7)+32(63)=2464$ por actualización, es decir, 77 por entrada, frente a 511 del directo diezmado. No se han contado movimientos de memoria, índices o instrucciones de control. Un conteo aritmético no es una medición de tiempo en CPU.
+
+\subsubsection{Dónde aparece la demostración en MATLAB}
+\begin{lstlisting}[language=Matlab,numbers=none]
+% xNew: 32 muestras, en orden cronologico.
+X = [flipud(xNew(:)); X(1:480)];  % la mas reciente queda primero
+Z = C(:).*X;                     % 512 multiplicaciones
+Y = sum(reshape(Z,64,8),2);      % 64 sumas de 8 elementos
+S = M*Y;                        % 32 x 64 por 64 x 1
+\end{lstlisting}
+MATLAB llena las matrices por columnas: la fila $k+1$ de \texttt{reshape} contiene los índices matemáticos $k,k+64,\ldots,k+448$. Se repite 18 veces por gránulo, pues $576/32=18$, y se obtiene una matriz de $18\times32$. El código de verificación compara la forma directa y la polifásica con $C$ artificial; no valida una transcripción ISO.
+
+\subsection{P1(c): por qué el banco es pseudo-QMF}\label{d21:p1c}
+
+QMF significa \emph{Quadrature Mirror Filter}. En un banco críticamente muestreado, el número total de salidas por segundo coincide con el de entradas: $32(f_s/32)=f_s$. La decimación pliega espectros; la síntesis debe cancelar los términos de alias y reconstruir el término deseado.
+
+Denotemos por $H_m(z)$ y $G_m(z)$ los filtros de análisis y síntesis, respectivamente. Para el banco uniforme de 32 canales, con $W_{32}=e^{-j2\pi/32}$,
+\begin{align}
+ \widehat X(z)&=\frac1{32}\sum_{\ell=0}^{31}
+ T_\ell(z)X(zW_{32}^{\ell}),\nonumber\\
+ T_\ell(z)&=\sum_{m=0}^{31}G_m(z)H_m(zW_{32}^{\ell}).
+ \label{d21:transferencias}
+\end{align}
+$T_0$ describe la transferencia deseada; los otros 31 términos trasladan espectros que deberían desaparecer. Para reconstrucción perfecta, con ganancia $g$ y retraso $d$, se exige
+\begin{equation}
+ T_0(z)=32g z^{-d},\qquad T_\ell(z)=0
+ \quad(1\leq\ell\leq31).
+ \label{d21:pr}
+\end{equation}
+Estas son igualdades sobre toda la banda, no solo en las frecuencias centrales.
+
+El diseño pseudo-QMF usa modulación y relaciones de fase para cancelar los términos dominantes, pero no impone simultáneamente las igualdades exactas de \eqref{d21:pr}. El rechazo finito y las restricciones aproximadas del prototipo dejan términos residuales y una transferencia deseada aproximadamente constante tras compensar la fase. Rothweiler distingue expresamente su construcción PQMF de los bancos posteriores de reconstrucción perfecta \cite{rothweilerpqmf}. La guía identifica al banco MPEG de este laboratorio como casi perfecto \cite{guia}.
+
+\textbf{El solapamiento y la longitud finita no son una prueba de reconstrucción imperfecta.} Existen bancos FIR con solapamiento y reconstrucción perfecta. El argumento correcto es si el conjunto análisis-síntesis satisface las identidades \eqref{d21:pr}. Tampoco debe atribuirse todo el error a redondeo: un diseño casi perfecto tiene un residuo de diseño aun en aritmética ideal.
+
+Para cerrar la parte experimental de P1(c), Manuel debe suministrar las curvas con la tabla normativa, el rechazo, la transición y el solapamiento con criterios de medición declarados. P1(e) debe estimar el retardo y medir el error sin cuantificación. No se asigna aquí un rechazo, retraso o SNR inventado. La MDCT puede tener TDAC exacto y, a la vez, el banco completo conservar el residuo de su etapa pseudo-QMF.
+
+\subsection{P2(a): bandas críticas, escala Bark y umbral absoluto}\label{d21:p2a}
+
+Una banda crítica representa una región de interacción auditiva en frecuencia. Dos tonos cercanos no se perciben como si excitaran canales totalmente independientes. Su ancho en Hz cambia con la frecuencia. La escala Bark aproxima esa organización mediante
+\begin{equation}
+ z(f)=13\arctan(0.00076f)+3.5\arctan[(f/7500)^2].
+\end{equation}
+$f$ se introduce en Hz y $z$ se expresa en Bark. Bark es una coordenada perceptual; no es una tasa de muestreo. El umbral absoluto de la guía es
+\begin{align}
+ T_q(f)&=3.64(f/1000)^{-0.8}
+ -6.5e^{-0.6(f/1000-3.3)^2}\nonumber\\
+ &\quad+10^{-3}(f/1000)^4\quad[\mathrm{dB\ SPL}].
+\end{align}
+SPL significa nivel de presión sonora. Su referencia acústica usual es $20\,\mu$Pa. Una FFT normalizada carece de esa calibración física: no se superpone directamente su magnitud en dBFS con esta curva en dB SPL sin declarar la conversión de nivel.
+
+Para interpretar el tercio de banda crítica, derivamos:
+\begin{equation}
+ z'(f)=\frac{13(0.00076)}{1+(0.00076f)^2}
+ +\frac{7f/7500^2}{1+(f/7500)^4}.
+\end{equation}
+En una región pequeña, $\Delta z\simeq z'(f)\Delta f$. Una partición de $\Delta z=1/3$ Bark tiene ancho local aproximado
+\begin{equation}
+ \Delta f_{1/3}(f)\simeq\frac{1}{3z'(f)}.
+ \label{d21:barkwidth}
+\end{equation}
+\begin{center}\small
+\input{control/verificacion_21/bark.tex}
+\end{center}
+La aproximación es local; especialmente en el extremo alto no reemplaza invertir $z(f)$ para hallar fronteras finitas. Las particiones normativas también se adaptan a las líneas discretas de la FFT y pueden reunir una o varias.
+
+En contraste, una subbanda del banco uniforme mide nominalmente $44100/64=689.0625$ Hz. A 1 kHz el tercio crítico local es aproximadamente 52.19 Hz: una sola subbanda uniforme cubriría regiones perceptualmente diferentes. A mayor frecuencia, un ancho fijo en Hz tampoco conserva una distancia Bark fija. El modelo utiliza particiones más finas para no convertir un pico de energía en permiso de ruido para una región auditiva demasiado amplia. Después aplica la dispersión y transfiere umbrales a las bandas de factores de escala; estas tres particiones no son sinónimos.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.87\linewidth]{figuras/figP2_bark_ath_teoria.pdf}
+\caption{Cálculo teórico de las ecuaciones (2) y (3) de la guía, de 20 Hz a 20 kHz. No es una medición del oído ni del micrófono.}\label{d21:figbark}
+\end{figure}
+
+\subsection{P2(b): por qué un tono produce impredictibilidad nula}\label{d21:p2b}
+
+En una línea espectral, $r_t$ es magnitud y $\phi_t$ fase del bloque $t$. La predicción de la guía usa dos bloques anteriores:
+\[
+ \widehat r_t=2r_{t-1}-r_{t-2},\qquad
+ \widehat\phi_t=2\phi_{t-1}-\phi_{t-2}.
+\]
+Escribiendo $U_t=r_te^{j\phi_t}$, la ecuación (4) equivale a
+\begin{equation}
+ c_t=\frac{|U_t-\widehat r_te^{j\widehat\phi_t}|}
+ {r_t+|\widehat r_t|}.
+ \label{d21:unpredict}
+\end{equation}
+El numerador mide distancia entre el punto complejo observado y el predicho. El denominador normaliza esa distancia. Por la desigualdad triangular, $0\leq c_t\leq1$ cuando el denominador es positivo.
+
+\subsubsection{Demostración para la componente estacionaria}
+Una componente ideal de amplitud constante y fase que avanza uniformemente cumple
+\[
+ r_t=R>0,\qquad \phi_t=\phi_0+t\Omega.
+\]
+Por sustitución,
+\[
+ \widehat r_t=2R-R=R,\qquad
+ \widehat\phi_t=2[\phi_0+(t-1)\Omega]
+ -[\phi_0+(t-2)\Omega]=\phi_0+t\Omega.
+\]
+Por tanto el numerador de \eqref{d21:unpredict} es cero y $\boxed{c_t=0}$. En una implementación real se escribe $c\to0$ para expresar el comportamiento esperado cuando ruido, fugas, interferencias y errores numéricos se vuelven pequeños.
+
+Para un tono $x[n]=A\cos(\omega_0n+\phi_0)$ observado en ventanas idénticas separadas $H$ muestras, la fase de su componente avanza $\Omega=\omega_0H$. Se obtiene la situación ideal si se considera la componente compleja aislada; en una FFT real una línea puede contener aportes de ambos lados del espectro, fugas o varios tonos. No se exige $c=0$ en todos los bins de un bloque que contiene una senoide.
+
+\subsubsection{Fase aleatoria: resultado estadístico, no garantía por bloque}
+Supongamos magnitud $R$ constante y fases independientes uniformes. La diferencia $\delta=\phi_t-\widehat\phi_t$, módulo $2\pi$, es uniforme. Como
+\[
+ |e^{j\phi_t}-e^{j\widehat\phi_t}|
+ =2\left|\sin\frac{\delta}{2}\right|,
+\]
+se obtiene
+\begin{equation}
+ c=\left|\sin\frac{\delta}{2}\right|,\qquad
+ \mathbb E[c]=\frac1{2\pi}\int_{-\pi}^{\pi}
+ \left|\sin\frac{\delta}{2}\right|d\delta=\frac2\pi\simeq0.63662.
+\end{equation}
+Además, $\Pr(c\geq0.5)=2/3$. Así se justifica un valor elevado típico. Un bloque aleatorio puede coincidir por azar con la predicción; no se demuestra que todo ruido produzca siempre $c\geq0.5$. Para ruido real también fluctúan las magnitudes, por lo que $2/\pi$ pertenece al modelo simplificado declarado.
+
+\begin{lstlisting}[language=Matlab,numbers=none]
+r = abs(U); rp = 2*abs(Uprev)-abs(Uprev2);
+pp = 2*angle(Uprev)-angle(Uprev2);
+den = r + abs(rp);
+c = zeros(size(r));
+ok = den > 0;
+c(ok) = abs(U(ok)-rp(ok).*exp(1j*pp(ok)))./den(ok);
+\end{lstlisting}
+El cálculo usa la distancia compleja, no una resta aislada de fases. En esta combinación entera de ángulos, los saltos de $2\pi$ desaparecen al evaluar la exponencial. Si el denominador es cero, la contribución energética también es cero y el código adopta $c=0$ como convención numérica. Hay que conservar ambas historias entre llamadas.
+
+El ensayo de apoyo usa Hann periódica, FFT de 1024 y 256, tono en el bin 13 y salto $N_{\rm FFT}/2$. Es un contraste controlado de la demostración; no fija el alineamiento de la FFT en el codificador. El rango normativo donde se calcula $c$ a partir de bloques cortos y aquel donde se asigna $c=0.4$ debe identificarse con las tablas y el código real de Manuel. No se inventa un corte en Hz.
+
+\subsection{P2(c): ponderación energética y significado de 29 y 6 dB}\label{d21:p2c}
+
+Sea $p_\ell=|U[\ell]|^2$ la energía de la línea $\ell$. Para una partición $b$:
+\[
+ e_b=\sum_{\ell\in b}p_\ell,\qquad
+ c_b=\sum_{\ell\in b}p_\ell c_\ell.
+\]
+Aquí $c_b$ no es todavía un promedio: es una suma ponderada. Sea $F_{bq}\geq0$ el peso con que la partición $q$ influye sobre $b$ mediante dispersión. Entonces
+\begin{align}
+ ec_b&=\sum_qF_{bq}\sum_{\ell\in q}p_\ell,\nonumber\\
+ ct_b&=\sum_qF_{bq}\sum_{\ell\in q}p_\ell c_\ell,\nonumber\\
+ \frac{ct_b}{ec_b}
+ &=\sum_q\sum_{\ell\in q}
+ \underbrace{\frac{F_{bq}p_\ell}{ec_b}}_{\alpha_{bq\ell}}
+ c_\ell,\quad
+ \alpha_{bq\ell}\geq0,\quad \sum_{q,\ell}\alpha_{bq\ell}=1.
+ \label{d21:weighted}
+\end{align}
+Para $ec_b>0$, el cociente es una combinación convexa de impredictibilidades: un promedio ponderado por energía y por dispersión. Una línea débil no recibe el mismo peso que una fuerte. Por ejemplo, $p=[1,9]$, $c=[0.8,0.1]$ y $F=[0.25,1]$ dan $(0.2+0.9)/(0.25+9)=0.118919$, no $(0.8+0.1)/2=0.45$.
+
+Si $\gamma_b=ct_b/ec_b$, el índice de tonalidad es
+\[
+ t_b=\operatorname{clip}[-0.299-0.43\ln\gamma_b,\,0,\,1].
+\]
+\emph{Clip} limita un valor al intervalo indicado. Cuando $\gamma_b\to0^+$, $t_b\to1$ tras limitarlo. Se anula para
+\[
+ \gamma_b\geq e^{-0.299/0.43}\simeq0.4989.
+\]
+Si $ec_b=0$, no se divide por cero: la energía es nula y se aplica la política de silencio y umbral absoluto. La elección de un epsilon no debe introducir un nivel de ruido ficticio.
+
+La guía exige
+\begin{equation}
+ {\rm SNR}_b=\max\{\mathrm{minval}_b,\,
+ 29t_b+6(1-t_b)\}
+ =\max\{\mathrm{minval}_b,\,6+23t_b\}\ {\rm dB}.
+ \label{d21:snr}
+\end{equation}
+SNR significa relación señal a ruido. Estos valores son distancias relativas entre energía enmascaradora y ruido admisible, no niveles absolutos en dB SPL. Un enmascarador tonal ($t_b=1$) exige al menos 29 dB; uno de carácter ruidoso ($t_b=0$), al menos 6 dB, salvo que $\mathrm{minval}_b$ eleve esa exigencia.
+
+Antes de la renormalización, memoria y combinación con ATH de P2(d), el factor de ruido permitido es $10^{-{\rm SNR}_b/10}$. Para una energía de referencia $E$:
+\[
+ \frac{T_{\rm tonal}}{E}\leq10^{-2.9}=0.001258925,\qquad
+ \frac{T_{\rm ruido}}{E}\leq10^{-0.6}=0.251188643.
+\]
+Son aproximadamente 0.126\,\% y 25.119\,\% de energía, respectivamente: una diferencia de un factor $10^{23/10}\simeq199.53$. El mayor margen exigido para un tono refleja que el ruido se detecta con mayor facilidad junto a una señal tonal. Hellman encontró la asimetría de eficacia al intercambiar ruido y tono como enmascarador \cite{hellman1972}. Los números 29 y 6 son parámetros del modelo indicado por la guía; no se deducen como constantes universales del experimento.
+
+\subsection{P3(a): IMDCT, alias temporal y Princen-Bradley}\label{d21:p3a}
+
+MDCT significa transformada coseno discreta modificada; IMDCT es su síntesis inversa. Un bloque de $2N$ muestras produce $N$ coeficientes y avanza $N$ muestras. Se comparte la mitad de sus datos con el bloque vecino. Una IMDCT aislada no puede recuperar arbitrariamente $2N$ números a partir de $N$; la recuperación utiliza el solapamiento.
+
+\subsubsection{Normalización y derivación del término de alias}
+Definimos la matriz $C_N$ por
+\[
+ [C_N]_{k,n}=\cos[(2k+1)\alpha_n],\qquad
+ \alpha_n=\frac{\pi}{4N}(2n+1+N).
+\]
+$C_N$ tiene $N$ filas y $2N$ columnas; no es el vector $C[i]$ de P1. Con $q[n]=w[n]z[n]$, la ecuación (6) es $X=C_Nq$. La síntesis que corresponde a esa normalización es
+\begin{equation}
+ u=\frac2N C_N^{T}X,\qquad y[n]=w[n]u[n].
+ \label{d21:imdct}
+\end{equation}
+El superíndice $T$ indica transpuesta.
+
+Para calcular lo que ocurre en la síntesis usamos $2\cos a\cos b=\cos(a-b)+\cos(a+b)$ y la suma finita
+\[
+ F_N(\theta)=\sum_{k=0}^{N-1}\cos[(2k+1)\theta]
+ =\frac{\sin(2N\theta)}{2\sin\theta}.
+\]
+En $\theta=q\pi$ se toma su límite $N(-1)^q$. Por tanto,
+\begin{align}
+ \left[\frac2N C_N^TC_N\right]_{n,\ell}
+ &=\frac1N\{F_N(\alpha_n-\alpha_\ell)
+       +F_N(\alpha_n+\alpha_\ell)\}\nonumber\\
+ &=\delta_{n,\ell}-\delta_{n+\ell,N-1}
+       +\delta_{n+\ell,3N-1}.
+ \label{d21:kernel}
+\end{align}
+$\delta_{a,b}$ vale 1 cuando $a=b$ y 0 en otro caso. La primera suma solo sobrevive si $n=\ell$. La segunda sobrevive cuando $n+\ell=N-1$ o $3N-1$, con signos negativo y positivo, respectivamente.
+
+Si $J_N$ invierte el orden de $N$ elementos, la identidad se escribe
+\begin{equation}
+ Q_N\equiv\frac2N C_N^TC_N
+ =\begin{bmatrix}I_N-J_N&0\\0&I_N+J_N\end{bmatrix}.
+ \label{d21:gram}
+\end{equation}
+De aquí se leen los dos términos de alias:
+\begin{align}
+ u[n]&=q[n]-q[N-1-n], &&0\leq n<N,\nonumber\\
+ u[N+n]&=q[N+n]+q[2N-1-n], &&0\leq n<N.
+ \label{d21:alias}
+\end{align}
+No son ruido aleatorio. Son copias invertidas de muestras del mismo bloque, introducidas por la representación de menor dimensión.
+
+\subsubsection{Cómo se cancelan los bloques vecinos}
+Sea $x_o[n]$ una muestra en el solapamiento de los bloques $a$ y $b$. Se encuentra en la posición $N+n$ de $a$ y en la posición $n$ de $b$. Su pareja reflejada se llama $x_o[N-1-n]$. Aplicando \eqref{d21:alias} y las ventanas de síntesis:
+\begin{align}
+ y_o[n]&=\{w_a[N+n]^2+w_b[n]^2\}x_o[n]\nonumber\\
+ &\quad+\{w_a[N+n]w_a[2N-1-n]
+       -w_b[n]w_b[N-1-n]\}x_o[N-1-n].
+ \label{d21:overlap}
+\end{align}
+Si ambas ventanas son la misma y son simétricas, $w[2N-1-n]=w[n]$ y $w[N+n]=w[N-1-n]$. Los dos productos del segundo renglón son idénticos y se restan. Para recuperar la amplitud original falta que
+\[
+ w[n]^2+w[n+N]^2=1.
+\]
+Así quedan probadas las dos condiciones (7): simetría para cancelar alias y complementariedad cuadrática para obtener ganancia unidad.
+
+Para la ventana seno, $w[n]=\sin\theta_n$ con $\theta_n=\pi(n+1/2)/(2N)$, se tiene $w[n+N]=\cos\theta_n$ y $w[2N-1-n]=\sin(\pi-\theta_n)=w[n]$. Entonces $\sin^2\theta_n+\cos^2\theta_n=1$. Este mecanismo es TDAC, cancelación de alias en el dominio del tiempo.
+
+El extremo inicial o final de un archivo no tiene automáticamente un vecino. Hay que rellenar y vaciar estados, o excluir bordes en la prueba. Nuestro contraste numérico compara el interior válido; no declara resuelto el manejo final de archivos del códec.
+
+\subsection{P3(b): condición (8) y ventanas de transición}\label{d21:p3b}
+
+\subsubsection{Derivación de las dos igualdades}
+En \eqref{d21:overlap}, las muestras $x_o[n]$ y $x_o[N-1-n]$ pueden elegirse independientemente para $N=18$ o $6$. Recuperar cualquier señal exige que su coeficiente propio sea 1 y el coeficiente de su reflejo sea 0. Resulta exactamente
+\begin{align}
+ \boxed{w_a[N+n]^2+w_b[n]^2=1,}\nonumber\\
+ \boxed{w_a[N+n]w_a[2N-1-n]
+ =w_b[n]w_b[N-1-n].}
+ \label{d21:eq8}
+\end{align}
+No basta verificar solo la suma de cuadrados: podría quedar ganancia correcta con alias residual. Las igualdades usan las ventanas de análisis y síntesis iguales dentro de cada bloque y bloques alineados en una rejilla común.
+
+\subsubsection{Las cuatro ventanas del MP3}
+Con índices desde cero, la larga tiene $N=18$, soporte de 36 muestras de subbanda y
+\[
+ w_L[n]=\sin\frac{\pi(n+1/2)}{36},\qquad 0\leq n<36.
+\]
+La de inicio conserva la primera mitad larga y prepara la entrada a las cortas:
+\[
+ w_I[n]=
+ \begin{cases}
+ \sin[\pi(n+1/2)/36],&0\leq n<18,\\
+ 1,&18\leq n<24,\\
+ \sin[\pi(n-18+1/2)/12],&24\leq n<30,\\
+ 0,&30\leq n<36.
+ \end{cases}
+\]
+La corta elemental tiene $N=6$:
+\[
+ w_S[q]=\sin\frac{\pi(q+1/2)}{12},\qquad0\leq q<12.
+\]
+Se aplican \textbf{tres} MDCT de seis coeficientes a las posiciones $6+6j+q$, con $j=0,1,2$, dentro de la rejilla de 36 muestras. Sus comienzos son 6, 12 y 18. Los resultados suman $3(6)=18$ coeficientes por subbanda. El bloque de parada es
+\[
+ w_P[n]=
+ \begin{cases}
+ 0,&0\leq n<6,\\
+ \sin[\pi(n-6+1/2)/12],&6\leq n<12,\\
+ 1,&12\leq n<18,\\
+ \sin[\pi(n+1/2)/36],&18\leq n<36.
+ \end{cases}
+\]
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{figuras/figP3_ventanas_teoria.pdf}
+\caption{Ventanas de análisis. El tercer panel contiene tres ventanas cortas distintas, alineadas en una rejilla de 36 muestras; no una MDCT larga con otra ventana.}\label{d21:figwindows}
+\end{figure}
+
+\subsubsection{Cómo comprobar las cortas sin mezclar tamaños}
+Para una ventana larga o de transición, su operador análisis-síntesis es
+\[
+ K_\alpha=\frac2{18}A_\alpha^TA_\alpha,\qquad
+ A_\alpha=C_{18}\operatorname{diag}(w_\alpha).
+\]
+El operador del gránulo corto se construye insertando las tres transformadas reales:
+\begin{equation}
+ K_C=\sum_{j=0}^{2}\frac2{6}
+ E_j^T\operatorname{diag}(w_S)C_6^TC_6
+ \operatorname{diag}(w_S)E_j.
+ \label{d21:shortop}
+\end{equation}
+$E_j$ extrae las 12 muestras que comienzan en $6+6j$. Las ventanas cortas vecinas cancelan internamente su alias. En la rejilla de 36 muestras, el resultado admite la envolvente equivalente
+\[
+ w_E[n]=
+ \begin{cases}
+ 0,&0\leq n<6,\\
+ \sin[\pi(n-6+1/2)/12],&6\leq n<12,\\
+ 1,&12\leq n<24,\\
+ \sin[\pi(n-18+1/2)/12],&24\leq n<30,\\
+ 0,&30\leq n<36.
+ \end{cases}
+\]
+Se obtiene $K_C=\operatorname{diag}(w_E)Q_{18}\operatorname{diag}(w_E)$. La prueba numérica verifica esta identidad con las tres matrices de seis coeficientes. La envolvente permite aplicar \eqref{d21:eq8} a los bordes en una rejilla común; \textbf{no autoriza reemplazar las tres MDCT cortas por una MDCT de 18}, porque sus coeficientes y su resolución temporal son distintos.
+
+\subsubsection{Resultados de las fronteras y necesidad de inicio}
+Se evaluaron las 16 parejas posibles, de modo que las fronteras de cualquier secuencia legal formada por estos estados quedan cubiertas. Se define
+\[
+ e_g=\max_n|g[n]-1|,\quad e_a=\max_n|a[n]|,\quad
+ e_K=\max_{i,j}|(K_a^{RR}+K_b^{LL}-I)_{ij}|.
+\]
+Aquí $g$ y $a$ son los coeficientes de señal y alias en \eqref{d21:overlap}; $RR$ y $LL$ seleccionan las mitades derecha e izquierda. Se utiliza float64; \texttt{e-15} significa $\times10^{-15}$.
+\begin{center}\small
+\input{control/verificacion_21/fronteras.tex}
+\end{center}
+Las seis fronteras del recorrido usual
+\[
+ L\longrightarrow I\longrightarrow C\longrightarrow P\longrightarrow L
+\]
+con permanencias $L\to L$ y $C\to C$ tienen errores del orden de la precisión numérica. También pasan algebraicamente $P\to I$ e $I\to P$. \textbf{Compatibilidad TDAC no equivale por sí sola a permiso de la máquina de estados}: el ensayo adicional no autoriza insertar una transición que el control normativo no emita. No se ha cambiado la política PE de P2(e).
+
+El paso directo $L\to C$ falla: $e_g\simeq0.272$ y $e_a\simeq0.410$. La segunda mitad larga no complementa la zona de entrada de las cortas. La ventana de inicio combina una mitad compatible con la larga anterior y otra compatible con las cortas siguientes. La parada cumple la función inversa.
+
+Como comprobación independiente de las igualdades escalares, se sumaron los operadores de una secuencia completa de 15 gránulos sobre una señal artificial. El interior reconstruyó dentro de la tolerancia $10^{-11}$. Esta comprobación no incluye el banco pseudo-QMF ni cuantificación.
+
+\subsection{P3(c): inversión de signo y orientación de subbandas}\label{d21:p3c}
+
+La subbanda $m$ ocupa nominalmente
+\[
+ m\frac{f_s}{64}\leq f\leq(m+1)\frac{f_s}{64}.
+\]
+Escribamos su frecuencia digital positiva como
+$\omega=m\pi/32+\delta$, con $0\leq\delta\leq\pi/32$. Al diezmar por 32, la frecuencia en la secuencia de salida es
+\[
+ \Omega=32\omega=m\pi+32\delta\pmod{2\pi}.
+\]
+Para $m$ par, la coordenada positiva es $32\delta$: aumenta al aumentar la frecuencia original. Para $m$ impar, $\pi+32\delta$ se pliega a $-\pi+32\delta$; en la representación real de frecuencias positivas aparece $\pi-32\delta$. La banda queda invertida.
+
+Multiplicar una secuencia por $(-1)^r=e^{j\pi r}$ desplaza su espectro en $\pi$:
+\[
+ \mathcal F\{(-1)^rs[r]\}(\Omega)=S(\Omega-\pi).
+\]
+Aplicarlo solo a subbandas impares corrige esa orientación. La regla conjunta es
+\begin{equation}
+ \boxed{S_{\rm corregida}[r,m]=(-1)^{rm}S[r,m].}
+\end{equation}
+Solo cambia el signo cuando ambos índices matemáticos son impares. En MATLAB, con filas de tiempo y columnas de subbanda:
+\begin{lstlisting}[language=Matlab,numbers=none]
+S(2:2:end,2:2:end) = -S(2:2:end,2:2:end);
+\end{lstlisting}
+La posición MATLAB 2 representa el índice matemático 1. Usar \texttt{1:2:end} invertiría las muestras equivocadas. Se aplica una vez en la ubicación coherente del análisis y se deshace en síntesis; aplicarla dos veces devuelve exactamente la entrada. Como el gránulo tiene 18 posiciones temporales, reiniciar el índice local por gránulo no altera la paridad global.
+
+\subsection{P3(d): mariposa ortogonal y su inversa}\label{d21:p3d}
+
+Una mariposa mezcla dos coeficientes de lados opuestos de una frontera. Para $u=x_{18s-1-i}$ y $v=x_{18s+i}$, la ecuación (9) es
+\[
+ \begin{bmatrix}u'\\v'\end{bmatrix}
+ =R_i\begin{bmatrix}u\\v\end{bmatrix},\qquad
+ R_i=\begin{bmatrix}c_{s,i}&c_{a,i}\\-c_{a,i}&c_{s,i}\end{bmatrix}.
+\]
+Para cualquier $c_i$ real,
+\[
+ c_{s,i}^2+c_{a,i}^2
+ =\frac1{1+c_i^2}+\frac{c_i^2}{1+c_i^2}=1.
+\]
+Multiplicando matrices,
+\begin{equation}
+ R_i^TR_i=
+ \begin{bmatrix}
+ c_s^2+c_a^2&c_sc_a-c_ac_s\\
+ c_ac_s-c_sc_a&c_a^2+c_s^2
+ \end{bmatrix}=I,\qquad\det R_i=1.
+\end{equation}
+Es una rotación ortogonal, no una reflexión. Si $\theta_i=\arctan c_i$, entonces $c_s=\cos\theta_i$, $c_a=\sin\theta_i$ y la matriz rota un ángulo $-\theta_i$ en la convención usual.
+
+Su inversa es su transpuesta:
+\[
+ \boxed{u=c_su'-c_av',\qquad v=c_au'+c_sv'.}
+\]
+También conserva energía: $u'^2+v'^2=u^2+v^2$. La reducción de alias cambia su distribución entre coeficientes; no elimina energía total mediante una transformación no invertible. Tampoco convierte automáticamente el prototipo pseudo-QMF en uno de reconstrucción perfecta.
+
+\begin{lstlisting}[language=Matlab,numbers=none]
+% s=1:31, i=0:7; xr tiene indices MATLAB desde 1.
+ia = 18*s-i; ib = 18*s+i+1;
+u = xr(ia); v = xr(ib);     % conservar los dos originales
+xr(ia) = cs(i+1)*u + ca(i+1)*v;
+xr(ib) = cs(i+1)*v - ca(i+1)*u;
+\end{lstlisting}
+El temporal \texttt{u} evita usar accidentalmente el primer coeficiente ya modificado al calcular el segundo. La guía indica ocho mariposas por cada una de 31 fronteras en bloque largo; ninguna entre subbandas de un gránulo puramente corto. En modo mixto se restringen a la frontera entre las primeras dos subbandas. Los $c_i$ deben proceder de la tabla normativa.
+
+La ortogonalidad queda probada sin conocer sus valores concretos. El barrido real recibido se incorpora en la figura de mariposas del informe actualizado. No se sustituye por una gráfica de una rotación arbitraria.
+
+\subsection{P3(e): qué significan las resoluciones temporal y frecuencial}\label{d21:p3e}
+
+Tras el diezmado, cada subbanda tiene frecuencia de muestreo
+\[
+ f_{\rm sb}=\frac{44100}{32}=1378.125\ {\rm muestras/s}.
+\]
+La MDCT cubre una semibanda $f_{\rm sb}/2$ mediante $N$ líneas. El espaciado nominal entre centros es
+\begin{equation}
+ \Delta f=\frac{f_{\rm sb}}{2N}=\frac{f_s}{64N}.
+\end{equation}
+El soporte temporal de una ventana es $2N/f_{\rm sb}$; el salto entre ventanas del mismo tamaño es $N/f_{\rm sb}$.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Magnitud & Larga ($N=18$) & Corta elemental ($N=6$)\\
+\midrule
+Entrada de subbanda & 36 muestras & 12 muestras\\
+Equivalente PCM & 1152 muestras & 384 muestras\\
+Coeficientes & 18 & 6\\
+Soporte & 26.12245 ms & 8.70748 ms\\
+Salto elemental & 13.06122 ms & 4.35374 ms\\
+Espaciado nominal & 38.28125 Hz & 114.84375 Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+La corta localiza un evento en un soporte tres veces menor y separa centros espectrales tres veces más distantes. Tres cortas producen los mismos 18 coeficientes por subbanda; el gránulo completo sigue avanzando 576 muestras PCM, es decir, 13.06122 ms. Las tres ventanas ocupan conjuntamente 24 muestras de subbanda dentro de la rejilla de 36, con zonas inicial y final nulas.
+
+No deben confundirse soporte, salto y latencia total. Tampoco el espaciado entre líneas garantiza separar dos tonos: el ancho del lóbulo principal y el nivel relativo también importan. La ventana reduce discontinuidades y fuga espectral a cambio de ensanchar ese lóbulo.
+
+La FFT de 1024 puntos del modelo auditivo tiene $\Delta f_{\rm FFT}=44100/1024=43.06641$ Hz y soporte 23.21995 ms; la de 256 tiene 172.26563 Hz y 5.80499 ms. Esos tamaños no son los $N=18$ y $N=6$ de las MDCT por subbanda.
+
+Comparando con \eqref{d21:barkwidth}, a 1 kHz un tercio Bark local mide 52.19 Hz: es comparable al espaciado largo, pero menor que el corto. A 5 kHz mide 287.48 Hz y reúne varias líneas. A 100 Hz es aproximadamente 33.89 Hz, menor incluso que un bin de la FFT larga; por eso el agrupamiento real debe respetar la rejilla discreta. Las particiones psicoacústicas son aproximadamente uniformes en Bark, mientras que las líneas de una transformada de tamaño fijo son uniformes en Hz.
+
+\Needspace{5cm}
+\subsection{Registro de comprobación y límites del avance}
+
+El programa \texttt{codigo/verificar\_demostraciones\_21.py} ejecutó 57 comprobaciones satisfactorias. Incluye equivalencia P1 con coeficientes artificiales, predictor tonal con Hann, identidad MDCT/IMDCT, las 16 fronteras, reconstrucción de una secuencia con cambios, inversión de signo y mariposas ortogonales. Las fronteras incompatibles se conservan como controles negativos.
+
+Los errores, tolerancias y la semilla 41721 están registrados en \path{control/verificacion_21/VERIFICACION_21.txt}. Los datos internos documentan las demostraciones; no sustituyen los resultados oficiales de Manuel en \path{datos/resultados/P<n>.txt}. El ensayo estadístico de 200000 fases dio media 0.635669, próxima a $2/\pi=0.636620$, y proporción 0.665905 por encima de 0.5, frente a $2/3$ teórico.
+
+El archivo MATLAB equivalente se entrega para revisión y ejecución por el grupo. \textbf{No se ejecutó MATLAB en este entorno}. Las figuras incorporadas son evaluaciones de fórmulas y ventanas conocidas, identificadas como teóricas. No se han medido el rechazo del banco, su error de reconstrucción, el barrido con mariposas ni la calidad de un MP3 producido por el grupo.
+
+Para la sustentación, Braulio debe poder reconstruir en una hoja \eqref{d21:hC}, explicar la referencia del factor 6.4, identificar los dos coeficientes de \eqref{d21:overlap}, distinguir la envolvente equivalente del bloque corto real y justificar por qué 29 dB permite menos ruido que 6 dB.

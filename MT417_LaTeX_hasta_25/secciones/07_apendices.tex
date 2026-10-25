@@ -1,0 +1,102 @@
+\section{Código MATLAB de la Parte I}\label{ap:matlab}
+Se incorpora el código recibido sin modificarlo; la copia ejecutable y las tablas están en \path{proyecto/parte1_mp3/}. Los datos mantienen la estructura contractual en \path{proyecto/datos/}. Las fuentes MATLAB de P8--P13 se conservan en la instantánea y se relacionan con los resultados de esta ampliación. No se ejecutó MATLAB en este entorno.
+
+Para regenerar resultados, usar MATLAB con el directorio de la Parte I en la ruta y ejecutar \texttt{main\_parte1}; el script resuelve sus datos mediante \texttt{mfilename('fullpath')}. Esa ruta está inspeccionada; falta la ejecución completa desde otra carpeta. Los generadores de MUSHRA incluidos solo preparan/recogen ensayos; no demuestran que se haya realizado la escucha.
+
+\Needspace{5cm}\subsection{Entrada y configuración}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main_parte1.m}}]{proyecto/parte1_mp3/main_parte1.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/mp3_config.m}}]{proyecto/parte1_mp3/codec/mp3_config.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/mp3_state_init.m}}]{proyecto/parte1_mp3/codec/mp3_state_init.m}
+\Needspace{5cm}\subsection{P1: banco polifásico}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/polyphase_analysis.m}}]{proyecto/parte1_mp3/codec/polyphase_analysis.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/polyphase_synthesis.m}}]{proyecto/parte1_mp3/codec/polyphase_synthesis.m}
+\Needspace{5cm}\subsection{P2: modelo y umbrales}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/psymodel2.m}}]{proyecto/parte1_mp3/codec/psymodel2.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/calc_xmin.m}}]{proyecto/parte1_mp3/codec/calc_xmin.m}
+\Needspace{5cm}\subsection{P3: transformada híbrida}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/hybrid_mdct.m}}]{proyecto/parte1_mp3/codec/hybrid_mdct.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/imdct_hibrida.m}}]{proyecto/parte1_mp3/codec/imdct_hibrida.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/alias_reduction.m}}]{proyecto/parte1_mp3/codec/alias_reduction.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/alias_reconstruction.m}}]{proyecto/parte1_mp3/codec/alias_reconstruction.m}
+\Needspace{5cm}\subsection{P4: cuantificador y codificación entrópica}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/cuantificar.m}}]{proyecto/parte1_mp3/codec/cuantificar.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/recuantificar.m}}]{proyecto/parte1_mp3/codec/recuantificar.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/inner_loop.m}}]{proyecto/parte1_mp3/codec/inner_loop.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/outer_loop.m}}]{proyecto/parte1_mp3/codec/outer_loop.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/amplificacion.m}}]{proyecto/parte1_mp3/codec/amplificacion.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/bits_parte2.m}}]{proyecto/parte1_mp3/codec/bits_parte2.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/regiones_huffman.m}}]{proyecto/parte1_mp3/codec/regiones_huffman.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/elegir_tabla.m}}]{proyecto/parte1_mp3/codec/elegir_tabla.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/contar_bits.m}}]{proyecto/parte1_mp3/codec/contar_bits.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/cargar_huffman.m}}]{proyecto/parte1_mp3/codec/cargar_huffman.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/escribir_factores.m}}]{proyecto/parte1_mp3/codec/escribir_factores.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/escribir_huffman.m}}]{proyecto/parte1_mp3/codec/escribir_huffman.m}
+\Needspace{5cm}\subsection{P5: codificador, flujo y decodificador}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/mp3_encode.m}}]{proyecto/parte1_mp3/codec/mp3_encode.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/format_frame.m}}]{proyecto/parte1_mp3/codec/format_frame.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{codec/mp3_decode.m}}]{proyecto/parte1_mp3/codec/mp3_decode.m}
+\Needspace{5cm}\subsection{Validación, métricas y figuras}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/generar_senales.m}}]{proyecto/parte1_mp3/analisis/generar_senales.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p1_banco_polifasico.m}}]{proyecto/parte1_mp3/analisis/p1_banco_polifasico.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p2_psicoacustico.m}}]{proyecto/parte1_mp3/analisis/p2_psicoacustico.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p3_mdct.m}}]{proyecto/parte1_mp3/analisis/p3_mdct.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p3f_preeco.m}}]{proyecto/parte1_mp3/analisis/p3f_preeco.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p4_cuantificacion.m}}]{proyecto/parte1_mp3/analisis/p4_cuantificacion.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p5_flujo_bits.m}}]{proyecto/parte1_mp3/analisis/p5_flujo_bits.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p6_evaluacion.m}}]{proyecto/parte1_mp3/analisis/p6_evaluacion.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p6d_mushra.m}}]{proyecto/parte1_mp3/analisis/p6d_mushra.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p6d_mushra_preparar.m}}]{proyecto/parte1_mp3/analisis/p6d_mushra_preparar.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/p6d_mushra_resultados.m}}]{proyecto/parte1_mp3/analisis/p6d_mushra_resultados.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{analisis/validar_tablas.m}}]{proyecto/parte1_mp3/analisis/validar_tablas.m}
+\Needspace{5cm}\subsection{Utilidades}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/alinear.m}}]{proyecto/parte1_mp3/util/alinear.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/guardar_fig.m}}]{proyecto/parte1_mp3/util/guardar_fig.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/guardar_resultados.m}}]{proyecto/parte1_mp3/util/guardar_resultados.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/leer_wav.m}}]{proyecto/parte1_mp3/util/leer_wav.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/metricas_audio.m}}]{proyecto/parte1_mp3/util/metricas_audio.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/nmr_medida.m}}]{proyecto/parte1_mp3/util/nmr_medida.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/rutas.m}}]{proyecto/parte1_mp3/util/rutas.m}
+\lstinputlisting[language=Matlab,basicstyle=\ttfamily\scriptsize,caption={\protect\path{util/snr_banda.m}}]{proyecto/parte1_mp3/util/snr_banda.m}
+\clearpage
+\section{Firmware de la Parte II}\label{ap:firmware}
+Se reproduce una selección de módulos principales de Manuel, sin editar el fuente. El proyecto ejecutable íntegro, cabeceras, utilidades y Helix se encuentra en \path{proyecto/parte2_firmware/}. La inclusión de código no implica una compilación ESP-IDF ni una prueba física realizada en este entorno. Los scripts MATLAB de apoyo P7--P13 están en su subcarpeta \texttt{matlab/}; no se ejecutó MATLAB aquí.
+\input{secciones/14_arquitectura}
+\subsection{Configuración y dependencias}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,caption={Configuración CMake del proyecto.}]{proyecto/parte2_firmware/CMakeLists.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,caption={Requisitos declarados de IDF y esp-dsp.}]{proyecto/parte2_firmware/main/idf_component.yml}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,caption={Opciones predeterminadas; no sustituyen el sdkconfig de la compilación ensayada.}]{proyecto/parte2_firmware/sdkconfig.defaults}
+\clearpage\subsection{Pines, estados e inicio}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/config.h} (fuente recibido).}]{proyecto/parte2_firmware/main/config.h}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/estado.h} (fuente recibido).}]{proyecto/parte2_firmware/main/estado.h}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/main.c} (fuente recibido).}]{proyecto/parte2_firmware/main/main.c}
+\clearpage\subsection{Adquisición y cadena de filtros}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/audio_io.c} (fuente recibido).}]{proyecto/parte2_firmware/main/audio_io.c}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/dsp_cadena.h} (fuente recibido).}]{proyecto/parte2_firmware/main/dsp_cadena.h}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/dsp_cadena.c} (fuente recibido).}]{proyecto/parte2_firmware/main/dsp_cadena.c}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/potenciometros.c} (fuente recibido).}]{proyecto/parte2_firmware/main/potenciometros.c}
+\clearpage\subsection{Contenedor, ADPCM y lectura}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/ima_adpcm.h} (fuente recibido).}]{proyecto/parte2_firmware/main/ima_adpcm.h}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/ima_adpcm.c} (fuente recibido).}]{proyecto/parte2_firmware/main/ima_adpcm.c}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/grabador.c} (fuente recibido).}]{proyecto/parte2_firmware/main/grabador.c}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/lector_audio.c} (fuente recibido).}]{proyecto/parte2_firmware/main/lector_audio.c}
+\clearpage\subsection{Tarea DSP y transiciones}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/tarea_dsp.c} (fuente recibido).}]{proyecto/parte2_firmware/main/tarea_dsp.c}
+\clearpage\subsection{Wavelets y procesamiento solapado}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/dwt.c} (fuente recibido).}]{proyecto/parte2_firmware/main/dwt.c}
+\lstinputlisting[language=C,basicstyle=\ttfamily\scriptsize,caption={\protect\path{main/wavelet_rt.c} (fuente recibido).}]{proyecto/parte2_firmware/main/wavelet_rt.c}
+
+\clearpage
+\section{Planos electrónicos}\label{ap:planos}
+Se recibió un esquema PDF vectorial, tabla de conexiones, planos de placa perforada 12 $\times$ 18 cm en HTML, generadores y dos STL de gabinete. \textbf{La guía de montaje declara obsoletos esos STL, destinados a una placa anterior de 9 $\times$ 15 cm.} El plano siguiente se inserta como fue recibido. El ZIP conserva \texttt{montaje.html}, \texttt{guia\_soldadura.html} y \texttt{ensamble3d.html}; no son fotografías de un montaje realizado. No se recibió el proyecto editable EasyEDA que menciona la documentación, ni archivos KiCad/Gerber. La guía de montaje declara la elección de placa perforada; falta acreditar su realización y equivalencia. Los Gerber solo corresponden a una alternativa PCB. Además, la guía de montaje cita 46 $\times$ 64 agujeros y \texttt{perfboard.md}, 46 $\times$ 65: confirmar la geometría real antes de aprobar planos y gabinete.
+
+\todo{Erick debe aportar fotos de ambas caras y gabinete, identificación de la placa ensayada y conexiones verificadas; Manuel, planos finales editables si hay cambios. Registrar el acuerdo de SEL GPIO16 y la correspondencia con el firmware.}
+\includepdf[pages=-,fitpaper=true,pagecommand={\thispagestyle{empty}}]{proyecto/hardware/esquematico.pdf}
+\section{Lista de materiales y costo}\label{ap:bom}
+\input{secciones/18_materiales_manual_25}
+\clearpage
+\section{Tablas y trazabilidad de resultados}\label{ap:mediciones}
+Las rutas de este apéndice son relativas a \path{proyecto/}. Se conservan los TXT oficiales; CSV y MAT son complementarios. Los redondeos son editoriales; los archivos contienen la precisión original. Los registros de verificación matemática de los Apéndices G/H no sustituyen los ensayos del códec.
+\input{secciones/11_tablas_evidencias}
+\clearpage\input{secciones/15_evidencias_24}
+\clearpage\section{Manual de uso del dispositivo}\label{ap:manual}
+\input{secciones/19_manual_25}

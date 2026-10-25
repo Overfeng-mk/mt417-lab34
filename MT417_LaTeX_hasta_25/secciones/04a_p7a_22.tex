@@ -1,0 +1,17 @@
+\subsubsection{P7(a): especificaciones y justificación de 32 kHz}
+La hoja DS-INMP441-00, revisión 1.1, especifica los siguientes valores; no son mediciones de la placa del grupo \cite{inmp441}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{4.0cm}Y}\toprule
+Magnitud & Dato y condición\\\midrule
+Respuesta nominal & Puntos de $-3$ dB en 60 Hz y 15 kHz.\\
+Sensibilidad & $-26$ dBFS típica; intervalo $[-29,-23]$ a 1 kHz y 94 dB SPL.\\
+SNR / ruido equivalente & 61 dBA / 33 dBA SPL, ponderación A.\\
+Entrada acústica máxima & 120 dB SPL de pico; THD de 3\% especificada a 105 dB SPL. No se declara un AOP al 10\% de THD.\\
+Relojes & SCK: 0.5--3.2 MHz; WS: 7.8--50 kHz; $f_{\rm SCK}=64f_{\rm WS}$.\\
+Filtro digital & Banda pasante hasta $0.423f_s$; rizado $\pm0.04$ dB; $-6$ dB en $0.5f_s$.\\\bottomrule
+\end{tabularx}
+\end{center}
+Con grabación a 32 kHz, Nyquist es 16 kHz y SCK es 2.048 MHz: se cumplen los límites. Sin embargo, la banda pasante digital llega a 13.536 kHz; no se puede prometer planitud hasta 15 kHz solo por cumplir Nyquist. Para incluir 15 kHz en esa banda se necesitarían $f_s\geq15000/0.423=35.461$ kHz. El Apéndice~\ref{d22:p7} compara las tasas y explica los datos acústicos.
+
+La elección contractual conserva una banda amplia para voz y la prueba de 100 Hz--8 kHz, con un 27.44\% menos de muestras por segundo que 44,1 kHz. Un bloque de 256 muestras dura 8 ms; PCM16 mono requiere 64 kB/s. Es un compromiso documentado: 44,1 o 48 kHz conservarían mejor el extremo agudo. Las tres tasas del contrato se mantienen. Una tasa común simplificaría el procesamiento, pero exigiría remuestrear o cambiar los acuerdos; interpolar 32 a 44,1 kHz no recupera las frecuencias eliminadas.
+
