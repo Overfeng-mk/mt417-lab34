@@ -1,0 +1,57 @@
+REVISIÓN DOCUMENTAL — DOMINGO 25 DE OCTUBRE DE 2026
+
+Alcance: revisión del informe con la guía, el reparto y el contrato recibidos.
+No es una certificación de ensayos ni de cumplimiento final.
+
+FUENTES ABIERTAS
+ZIP recibido íntegro: 384 entradas, 353 archivos de proyecto.
+Guía: 16 páginas legibles. Reparto: 5 páginas legibles.
+RAR de Prism: 52 archivos regulares leídos con libarchive.
+
+COMPILACIÓN LIMPIA
+Proyecto empaquetado en ZIP, extraído en una carpeta nueva y compilado sin build previo.
+Comando desde la raíz: latexmk -pdf -outdir=build -interaction=nonstopmode -halt-on-error main.tex
+Motor: pdfLaTeX; bibliografía: BibTeX/unsrt; sin shell-escape.
+Resultado: correcto; sin avisos LaTeX, referencias/citas indefinidas, etiquetas duplicadas,
+caracteres ausentes, cajas Overfull ni Underfull en el log final.
+Texto extraído de las 233 páginas idéntico al PDF revisado visualmente.
+
+EXTENSIÓN Y ESTRUCTURA
+233 páginas físicas: portada/índice 4; cuerpo con referencias 30; apéndices 199.
+Resumen e introducción: 1–2 (2 de un máximo de 2).
+Marco teórico: 3–7 (5 de 5).
+Parte I: 8–15 (8 de 8).
+Hardware y P7: 16–17 (2 de 3).
+Firmware P8–P12: 18–23 (6 de 6).
+Wavelets: 24–26 (3 de 3).
+Discusión y conclusiones: 27–29 (3 de 3).
+Referencias: 30. Apéndices: 31–229.
+Resumen: 237 palabras por separación en espacios del texto de lectura conservado.
+Conclusiones: 7 numeradas; las 7 citan resultados mediante referencias internas resueltas.
+Plantilla: A4, 12 pt, Times; márgenes 3/2.5/3/2.6 cm (izq./der./sup./inf.).
+Se conservan tamaños menores apropiados para bibliografía, tablas, pies y código.
+La guía no fija fuente ni márgenes específicos.
+
+REVISIÓN VISUAL
+Se renderizaron las 233 páginas y se revisaron en hojas de contacto.
+Se ampliaron portada, resumen/introducción, discusión, tabla de costos, conclusiones,
+referencias, hardware, materiales, manual y apéndice M.
+Se volvió a renderizar el manual después de separar su inicio en página nueva.
+No se observaron cortes, superposición de texto ni figuras ausentes.
+Se revisaron visualmente las 41 figuras originales y sus fuentes cuando fue necesario.
+Permanecen correcciones de formato de origen detalladas en REVISION_CUMPLIMIENTO_25.md;
+no se declara conformidad total de figuras. Los PDF originales se conservaron.
+
+INTEGRIDAD Y EVIDENCIA
+Los 353 archivos de proyecto son idénticos byte a byte al ZIP recibido.
+El contrato se conserva idéntico. Las figuras originales comparadas no se alteraron.
+La auditoría existente auditar_ampliacion_24.py se repitió: 56 controles satisfactorios,
+24 WAV MUSHRA legibles, 5 MAT de barridos, cero CSV de oyentes.
+Se conservan los registros históricos de 101 controles de P1–P6 y de demostraciones;
+no se les atribuye una nueva ejecución. No se ejecutaron MATLAB, ESP-IDF ni pruebas físicas.
+Los cuadernos independientes conservan su validación anterior; este registro compila main.tex.
+
+PENDIENTES
+Consulte ARCHIVOS_FALTANTES_MT417.md, MATRIZ_REQUISITOS.md y REVISION_CUMPLIMIENTO_25.md.
+Faltan datos externos, validación del aparato, correcciones de figuras, identificación de portada
+y decisiones sobre diferencias respecto al contrato. Resumen/discusión/conclusiones ya redactados.

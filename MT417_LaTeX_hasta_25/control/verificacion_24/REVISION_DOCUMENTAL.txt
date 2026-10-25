@@ -1,0 +1,31 @@
+REVISIÓN DOCUMENTAL — ACTUALIZACIÓN HASTA EL SÁBADO 24
+
+Archivos originales: los cuatro paquetes/documentos recibidos pudieron abrirse.
+PDF principal: 226 páginas físicas.
+Portada e índice: 4 páginas. Cuerpo incluidas referencias: 27 páginas.
+Apéndices: 195 páginas. Límite del cuerpo: 30 páginas; se cumple.
+Bloques: marco teórico 5; Parte I 8; hardware/P7 2; firmware/P8–P12 6;
+wavelets/P13 3. Introducción/alcance 1; estado del cierre 1; referencias 1.
+
+Compilación principal: pdfLaTeX + BibTeX mediante latexmk, correcta.
+Cuaderno demostraciones_23.tex: 16 páginas; compilación correcta.
+Compilación independiente: ZIP extraído en carpeta nueva, compilado desde
+otra carpeta con latexmk -cd; 226 páginas y texto idéntico al PDF revisado.
+Sin advertencias LaTeX, referencias indefinidas, caracteres ausentes ni cajas
+Overfull/Underfull en los registros finales principal, cuaderno y compilación limpia.
+Cuadernos 21/22 preservados: no se atribuye una nueva ejecución a sus controles.
+
+Revisión visual: páginas renderizadas, hojas de contacto del documento y
+ampliaciones de cuerpo, diagramas, tabla de pendientes, demostraciones y atlas.
+Se corrigieron saltos de página de bibliografía, pendientes y comienzo del
+apéndice J. Sin recortes o superposiciones visibles en el material revisado.
+Se conserva el esquema vectorial en su orientación original.
+
+Integridad: 353 archivos del proyecto recibido idénticos; contrato idéntico.
+Ampliación: 56 comprobaciones satisfactorias, registradas en auditoria_24.json.
+Auditoría histórica P1–P6: 101 controles conservados; no se declara repetición.
+MUSHRA: 24 WAV leídos, tres parejas de referencias idénticas, cero CSV de oyentes.
+No se ejecutaron MATLAB, ESP-IDF ni ensayos físicos. No se fabricaron resultados.
+
+Estado vigente: ARCHIVOS_FALTANTES_MT417.md, MATRIZ_REQUISITOS.md y
+DECISIONES_PENDIENTES.md. Registros hasta el jueves: historia, no estado actual.

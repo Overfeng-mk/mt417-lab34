@@ -1,0 +1,85 @@
+VERIFICACION ANALITICA PROPIA - 21/10/2026
+No son mediciones del codec ni validacion de las tablas ISO.
+57 comprobaciones satisfactorias.
+Criterio: maximo absoluto en float64; FFT solo para el contraste.
+MATLAB: archivo entregado para ejecutar, NO ejecutado en este entorno.
+
+P1a: directo y polifasico, C artificial: error=1.417532758e-12; tolerancia=1.0e-11
+P2b: c tono Hann N=1024: error=2.072581518e-15; tolerancia=1.0e-12
+P2b: c tono Hann N=256: error=1.563208212e-15; tolerancia=1.0e-12
+P2c: promedio ponderado de ejemplo: error=0.000000000e+00; tolerancia=1.0e-15
+P3a: identidad 2/N C^T C: error=8.071111788e-15; tolerancia=1.0e-11
+P3b: operador corto real y envolvente equivalente: error=1.887379142e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador L-L: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador L-I: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador L-C: error=3.049514979e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador L-P: error=3.820229611e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador I-L: error=3.636576724e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador I-I: error=3.636576724e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador I-C: error=3.147608258e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador I-P: error=3.718254865e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador C-L: error=3.636576724e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador C-I: error=3.636576724e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador C-C: error=1.554312234e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador C-P: error=3.718254865e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador P-L: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador P-I: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador P-C: error=3.049514979e-15; tolerancia=1.0e-11
+P3b: ecuacion (8) frente a operador P-P: error=3.820229611e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera L-L: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera L-I: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera I-C: error=3.147608258e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera I-P: error=3.718254865e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera C-C: error=1.433788604e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera C-P: error=3.718254865e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera P-L: error=3.735397855e-15; tolerancia=1.0e-11
+P3b: reconstruccion en frontera P-I: error=3.735397855e-15; tolerancia=1.0e-11
+P3a-b: reconstruccion de secuencia completa sin bordes: error=2.042810365e-14; tolerancia=1.0e-11
+P3c: aplicar dos veces la inversion: error=0.000000000e+00; tolerancia=0.0e+00
+P3c: orientacion impar tras modulacion: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 0: error=1.778357836e-17; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 0: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 0: error=5.551115123e-17; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 1: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 1: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 1: error=1.110223025e-16; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 2: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 2: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 2: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 3: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 3: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 3: error=1.110223025e-16; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 4: error=1.423646752e-18; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 4: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 4: error=4.440892099e-16; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 5: error=4.783031364e-18; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 5: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 5: error=0.000000000e+00; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 6: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 6: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 6: error=4.440892099e-16; tolerancia=1.0e-14
+P3d: ortogonalidad ci de ensayo 7: error=3.330669074e-16; tolerancia=1.0e-14
+P3d: determinante ci de ensayo 7: error=2.220446049e-16; tolerancia=1.0e-14
+P3d: inversa transpuesta ci de ensayo 7: error=5.551115123e-17; tolerancia=1.0e-14
+
+FRONTERAS (ganancia, alias, operador)
+L-L: 4.440892099e-16, 2.775557562e-16, 3.735397855e-15
+L-I: 4.440892099e-16, 2.775557562e-16, 3.735397855e-15
+L-C: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+L-P: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+I-L: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+I-I: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+I-C: 2.220446049e-16, 4.440892099e-16, 3.147608258e-15
+I-P: 2.220446049e-16, 4.440892099e-16, 3.718254865e-15
+C-L: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+C-I: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+C-C: 2.220446049e-16, 4.440892099e-16, 1.433788604e-15
+C-P: 2.220446049e-16, 4.440892099e-16, 3.718254865e-15
+P-L: 4.440892099e-16, 2.775557562e-16, 3.735397855e-15
+P-I: 4.440892099e-16, 2.775557562e-16, 3.735397855e-15
+P-C: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+P-P: 2.716537823e-01, 4.095760221e-01, 4.095760221e-01
+
+Fase aleatoria: {'media_muestral': 0.6356685811068624, 'media_teorica': 0.6366197723675814, 'fraccion_c_ge_05': 0.665905, 'probabilidad_teorica': 0.6666666666666666}
+
+Bark: [{'f': 100.0, 'z': 0.9867265581717046, 'tercio_bark_hz': 33.890130247424715, 'ATH': 22.95289635166741}, {'f': 1000.0, 'z': 8.510531510721993, 'tercio_bark_hz': 52.1886679147854, 'ATH': 3.369066525895342}, {'f': 5000.0, 'z': 18.538929107236804, 'tercio_bark_hz': 287.4842022662742, 'ATH': 0.48169471688889454}, {'f': 10000.0, 'z': 22.424020132065472, 'tercio_bark_hz': 713.391856905744, 'ATH': 10.576901122042795}, {'f': 20000.0, 'z': 24.575125911921678, 'tercio_bark_hz': 3669.3273964520386, 'ATH': 160.33134268495076}]

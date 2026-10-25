@@ -1,0 +1,21 @@
+REVISION DOCUMENTAL - 21 DE OCTUBRE DE 2026
+
+Contrato: coincidencia byte a byte con el original recibido.
+Marco teorico: fuente sin cambios respecto del avance del martes.
+Marco teorico: paginas numeradas 2-6; cinco paginas.
+Cuerpo del informe, hasta referencias: 17 paginas numeradas.
+Parte I actual: paginas numeradas 7-12; seis paginas, incluidas estructuras P4-P6.
+Portada e indice: tres paginas fisicas.
+Apendices: 18 paginas; A-F en estructura y G con demostraciones.
+Informe completo: 38 paginas fisicas.
+Cuaderno independiente: 19 paginas fisicas, incluida portada y referencias.
+
+Ambos documentos compilados con pdfLaTeX y BibTeX mediante latexmk.
+Sin referencias indefinidas, avisos LaTeX ni desbordes horizontales.
+Todas las paginas renderizadas e inspeccionadas visualmente.
+Figuras vectoriales con ejes y unidades; secuencias cortas con stem.
+Fuentes y figuras contenidas en el paquete; compilacion sin shell-escape.
+
+Verificacion matematica: 57 controles satisfactorios en Python.
+MATLAB no ejecutado en este entorno. No hay validacion experimental del codec.
+Datos oficiales y codigo de Manuel pendientes segun la matriz de requisitos.

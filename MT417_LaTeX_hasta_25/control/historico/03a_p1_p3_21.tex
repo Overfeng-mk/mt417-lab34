@@ -1,0 +1,109 @@
+\subsection{Problema 1: Banco polifásico de análisis y síntesis}\label{sec:p1}
+\subsubsection{P1(a): equivalencia y costo aritmético}
+Con la FIFO causal $X_r[i]=x[32r-i]$, escribimos $i=k+64j$. La modulación satisface
+\[
+ \cos\frac{(2m+1)(k+64j-16)\pi}{64}=(-1)^jM[m,k].
+\]
+Por ello, el prototipo relacionado con la ventana normativa es
+\begin{equation}
+ h[i]=(-1)^{\lfloor i/64\rfloor}C[i].
+\end{equation}
+Los dos factores $(-1)^j$ se anulan y las sumas parciales de la ecuación (1) se reorganizan como
+\[
+ S_r[m]=\sum_{i=0}^{511}
+ h[i]\cos\frac{(2m+1)(i-16)\pi}{64}\,x[32r-i].
+\]
+Es exactamente filtrar y diezmar por 32; el desarrollo de índices está en el Apéndice~\ref{ap:dem21}.
+
+Con cosenos precalculados, el directo que calcula solo salidas retenidas requiere $32(512)$ productos por 32 entradas, es decir, 512 por entrada. La forma de la guía necesita $512+32(64)=2560$ por actualización: 80 por entrada. El factor es $6.4$ y el ahorro, $84.375\,\%$. Las sumas bajan de 511 a 77 por entrada. No se cuentan movimientos de memoria ni optimizaciones de simetría. Frente al directo que también calcula las salidas luego descartadas, el factor sería 204.8; es una referencia distinta.
+
+\subsubsection{P1(c): reconstrucción casi perfecta}
+Para filtros $H_m(z)$ de análisis y $G_m(z)$ de síntesis, se define
+\[
+ T_\ell(z)=\sum_{m=0}^{31}G_m(z)H_m(zW_{32}^{\ell}),
+ \qquad W_{32}=e^{-j2\pi/32}.
+\]
+La reconstrucción perfecta requiere $T_0=32gz^{-d}$ y $T_\ell=0$ para $\ell\neq0$. El banco pseudo-QMF aproxima estas condiciones: las relaciones de fase cancelan los alias dominantes, pero el prototipo deja residuo de alias y desviación de la transferencia ideal \cite{guia,rothweilerpqmf}. La longitud finita y el solapamiento, por sí solos, no impiden reconstrucción perfecta. Tampoco el error de diseño se explica únicamente por redondeo.
+
+\todo{Manuel: completar P1(b,d,e), y las curvas y medidas de P1(c) con la tabla normativa: rechazo, transición, solapamiento, fuga y reconstrucción compensada en retardo. La prueba de equivalencia con C artificial no valida dicha tabla.}
+\evidencia{Demostración en el Apéndice~\ref{ap:dem21}; comprobación interna en control/verificacion\_21. Resultados del banco real: datos/resultados/P1.txt y figuras figP1\_<tema>.pdf.}
+
+\subsection{Problema 2: Modelo psicoacústico II}\label{sec:p2}
+\subsubsection{P2(a): resolución perceptual y particiones}
+Las curvas de Bark y del umbral absoluto se calculan mediante \eqref{eq:bark} y \eqref{eq:ath}. El ancho local de un tercio de banda crítica es
+\[
+ \Delta f_{1/3}(f)\simeq[3z'(f)]^{-1}.
+\]
+Vale aproximadamente 33.89 Hz a 100 Hz, 52.19 Hz a 1 kHz y 287.48 Hz a 5 kHz. Una subbanda uniforme del banco mide 689.0625 Hz: no sigue la selectividad auditiva. Las particiones de aproximadamente un tercio Bark permiten estimar umbrales con mayor detalle antes de dispersar energía y trasladarlos a las bandas de factores de escala. El agrupamiento también respeta la rejilla de la FFT.
+
+Las curvas teóricas completas se incluyen en el Apéndice~\ref{ap:dem21}; el eje de ATH está en dB SPL y exige calibración antes de compararlo con una FFT.
+
+\subsubsection{P2(b): impredictibilidad de una componente}
+La medida de la guía puede escribirse como
+\[
+ c_t=\frac{|r_te^{j\phi_t}-\widehat r_te^{j\widehat\phi_t}|}
+ {r_t+|\widehat r_t|}.
+\]
+Para $r_t=R>0$ y $\phi_t=\phi_0+t\Omega$, las predicciones $2r_{t-1}-r_{t-2}$ y $2\phi_{t-1}-\phi_{t-2}$ coinciden con el presente; de ahí $c_t=0$. Ruido, fuga e interferencias explican valores pequeños no nulos en una FFT real.
+
+Con magnitud constante y fase independiente uniforme, $c=|\sin(\delta/2)|$, por lo que $\mathbb E[c]=2/\pi\simeq0.63662$ y $\Pr(c\geq0.5)=2/3$. El valor alto es estadístico; no se cumple necesariamente en cada bloque aleatorio. El caso de denominador cero se trata como silencio.
+
+\subsubsection{P2(c): promedio energético y margen de enmascaramiento}
+Si $p_\ell=|U[\ell]|^2$ y $F_{bq}$ son pesos no negativos de dispersión,
+\[
+ \frac{ct_b}{ec_b}=
+ \frac{\sum_q\sum_{\ell\in q}F_{bq}p_\ell c_\ell}
+ {\sum_q\sum_{\ell\in q}F_{bq}p_\ell}.
+\]
+Para $ec_b>0$, los pesos normalizados suman uno: es una impredictibilidad media ponderada por energía. El índice $t_b=\operatorname{clip}[-0.299-0.43\ln(ct_b/ec_b),0,1]$ tiende a uno para una componente predecible y se anula cuando el cociente supera aproximadamente 0.4989.
+
+La exigencia $\mathrm{SNR}_b=\max\{\mathrm{minval}_b,6+23t_b\}$ es al menos 29 dB para un enmascarador tonal y 6 dB para uno ruidoso. Antes de los otros controles del modelo, las fracciones de ruido son $10^{-2.9}=0.001258925$ y $10^{-0.6}=0.251188643$. Un tono permite menos ruido relativo. La asimetría es coherente con Hellman \cite{hellman1972}; 29 y 6 son parámetros de este modelo, no constantes universales ni niveles absolutos en dB SPL.
+
+\todo{Manuel: integrar FFT, identificar el rango normativo donde se evalúa c y donde se fija en 0.4, y validar dispersión, minval y normalización. Permanecen P2(d,e,f) y los resultados sobre los audios reales.}
+
+\subsection{Problema 3: MDCT, ventanas y reducción de alias}\label{sec:p3}
+\subsubsection{P3(a,b): TDAC y condiciones de transición}
+Para la matriz coseno $C_N$ de \eqref{eq:mdct}, la síntesis coherente es $(2/N)C_N^T$. La suma finita de cosenos da
+\[
+ \frac2N C_N^TC_N=
+ \begin{bmatrix}I-J&0\\0&I+J\end{bmatrix},
+\]
+donde $J$ invierte $N$ muestras. Si $q=wz$, la primera mitad de la IMDCT contiene $q[n]-q[N-1-n]$ y la segunda $q[N+n]+q[2N-1-n]$: son alias de signos opuestos.
+
+En el solapamiento, la muestra reconstruida es $g[n]x[n]+a[n]x[N-1-n]$, con
+\begin{align}
+ g[n]&=w_a[N+n]^2+w_b[n]^2,\nonumber\\
+ a[n]&=w_a[N+n]w_a[2N-1-n]
+       -w_b[n]w_b[N-1-n].
+\end{align}
+Exigir $g=1$ y $a=0$ deriva la condición (8). Para la misma ventana simétrica, el alias se cancela y queda Princen-Bradley: $w[n]^2+w[n+N]^2=1$. La ventana seno cumple esta identidad porque sus mitades son seno y coseno del mismo ángulo.
+
+El Apéndice~\ref{ap:dem21} escribe las cuatro ventanas y verifica las 16 parejas, usando tres MDCT de seis coeficientes para el estado corto. Las fronteras de larga-inicio-corta-parada-larga, incluidas larga-larga y corta-corta, reconstruyen con $e_K<4\times10^{-15}$. El cambio directo larga-corta deja errores de ganancia y alias de aproximadamente 0.272 y 0.410: se necesita inicio. La compatibilidad algebraica no reemplaza las reglas de la máquina de estados.
+
+\subsubsection{P3(c,d): orientación espectral y mariposas}
+Una frecuencia $\omega=m\pi/32+\delta$ de la banda $m$ se convierte tras diezmar en $\Omega=m\pi+32\delta$ módulo $2\pi$. Para $m$ impar, la representación real queda invertida. Multiplicar por $(-1)^r$ traslada el espectro en $\pi$; la corrección es $S[r,m]\leftarrow(-1)^{rm}S[r,m]$. En MATLAB, con tiempo por filas, se cambia el signo en \texttt{S(2:2:end,2:2:end)}.
+
+Cada mariposa tiene matriz
+\[
+ R_i=\begin{bmatrix}c_{s,i}&c_{a,i}\\-c_{a,i}&c_{s,i}\end{bmatrix},
+ \quad c_{s,i}^2+c_{a,i}^2=1.
+\]
+Así, $R_i^TR_i=I$, $\det R_i=1$ y $R_i^{-1}=R_i^T$: se invierten los signos cruzados. La rotación conserva energía y redistribuye el alias en la representación. Se aplican ocho mariposas en cada frontera larga, respetando las restricciones de bloque corto y mixto.
+
+\subsubsection{P3(e): resoluciones a 44.1 kHz}
+La tasa de subbanda es $f_{\rm sb}=44100/32=1378.125$ muestras/s. Para $N$ coeficientes, el soporte es $2N/f_{\rm sb}$, el salto elemental $N/f_{\rm sb}$ y el espaciado $f_{\rm sb}/(2N)$:
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Magnitud & Larga, $N=18$ & Corta, $N=6$\\
+\midrule
+Soporte & 26.12245 ms & 8.70748 ms\\
+Salto elemental & 13.06122 ms & 4.35374 ms\\
+Espaciado entre líneas & 38.28125 Hz & 114.84375 Hz\\
+\bottomrule
+\end{tabular}
+\end{center}
+Tres cortas mantienen 18 coeficientes por subbanda y el salto de gránulo de 576 muestras PCM. Los bins de las FFT 1024/256 de P2 están separados 43.06641/172.26563 Hz. Las particiones críticas varían en Hz: a 1 kHz, 52.19 Hz es comparable al espaciado largo y menor que el corto. Espaciado de centros, separación de tonos, soporte, salto y latencia son magnitudes distintas.
+
+\todo{Manuel: integrar MDCT, ventanas e inversión de signo con sus estados; aportar barrido con y sin mariposas y P3(f) sobre transitorios a 64 kbit/s. Verificar el MATLAB de apoyo y las tablas normativas.}
+\evidencia{57 comprobaciones matemáticas ejecutadas en Python; no validan el códec completo. Véanse derivaciones y tablas de error en el Apéndice~\ref{ap:dem21}.}

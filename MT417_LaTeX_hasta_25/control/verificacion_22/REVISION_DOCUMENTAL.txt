@@ -1,0 +1,20 @@
+REVISION DOCUMENTAL — avance para el 22 de octubre de 2026
+
+Informe: 61 paginas fisicas = 3 preliminares + 18 cuerpo con referencias + 40 apendices.
+Marco teorico: paginas numeradas 2-6, cinco paginas (limite 5).
+Parte I: paginas numeradas 7-13, siete paginas (limite 8).
+Parte II requisitos/hardware/P7: paginas 14-15, dos paginas; P11(e) aun pendiente.
+Parte II firmware: pagina 16, pendientes visibles.
+Wavelets/discusion/conclusiones: pagina 17, pendientes visibles.
+Referencias: pagina 18. Cuerpo <=30.
+Apendices A-F: pagina 19; G: 20-36; H: 37-58.
+Cuaderno del jueves: 25 paginas = portada + indice + 22 desarrollo + referencias.
+
+pdfLaTeX/BibTeX: ambos documentos completos; sin referencias indefinidas, errores ni Overfull.
+Revision visual: contactos de todas las paginas de ambos documentos; formulas, tablas, indices y figuras revisados.
+Tres figuras nuevas: PDF vectorial; titulos, unidades y leyendas; frecuencia en eje logaritmico.
+Contrato: identidad binaria con upload/CONTRATO.md.
+Demostracion extensa y scripts del miercoles: identidad binaria con la version anterior.
+Numeros: tablas incluidas directamente desde los resultados del script Python.
+38 controles del jueves satisfactorios; MATLAB no ejecutado.
+Sin resultados experimentales inventados ni modificaciones en la cuenta Prism.

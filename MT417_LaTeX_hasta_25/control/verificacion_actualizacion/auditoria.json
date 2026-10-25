@@ -1,0 +1,693 @@
+{
+  "alcance": "Auditoria de los archivos recibidos. No es una nueva ejecucion MATLAB.",
+  "ffmpeg_version": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+  "senales": [
+    {
+      "archivo": "musica.wav",
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16,
+      "muestras": 220500
+    },
+    {
+      "archivo": "tono.wav",
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16,
+      "muestras": 220500
+    },
+    {
+      "archivo": "transitorio.wav",
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16,
+      "muestras": 220500
+    }
+  ],
+  "mp3": [
+    {
+      "archivo": "tono_64.mp3",
+      "bytes": 40125,
+      "tramas": 192,
+      "rellenos": 189,
+      "max_main_data_begin": 17,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "tono_96.mp3",
+      "bytes": 60187,
+      "tramas": 192,
+      "rellenos": 91,
+      "max_main_data_begin": 17,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "tono_128.mp3",
+      "bytes": 80249,
+      "tramas": 192,
+      "rellenos": 185,
+      "max_main_data_begin": 29,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "tono_192.mp3",
+      "bytes": 120373,
+      "tramas": 192,
+      "rellenos": 181,
+      "max_main_data_begin": 36,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "musica_64.mp3",
+      "bytes": 40125,
+      "tramas": 192,
+      "rellenos": 189,
+      "max_main_data_begin": 17,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "musica_96.mp3",
+      "bytes": 60187,
+      "tramas": 192,
+      "rellenos": 91,
+      "max_main_data_begin": 21,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "musica_128.mp3",
+      "bytes": 80249,
+      "tramas": 192,
+      "rellenos": 185,
+      "max_main_data_begin": 25,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "musica_192.mp3",
+      "bytes": 120373,
+      "tramas": 192,
+      "rellenos": 181,
+      "max_main_data_begin": 334,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "transitorio_64.mp3",
+      "bytes": 40125,
+      "tramas": 192,
+      "rellenos": 189,
+      "max_main_data_begin": 511,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "transitorio_96.mp3",
+      "bytes": 60187,
+      "tramas": 192,
+      "rellenos": 91,
+      "max_main_data_begin": 511,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "transitorio_128.mp3",
+      "bytes": 80249,
+      "tramas": 192,
+      "rellenos": 185,
+      "max_main_data_begin": 511,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    },
+    {
+      "archivo": "transitorio_192.mp3",
+      "bytes": 120373,
+      "tramas": 192,
+      "rellenos": 181,
+      "max_main_data_begin": 334,
+      "ffmpeg_codigo": 0,
+      "ffmpeg_mensajes": ""
+    }
+  ],
+  "p5_bits_elegibles": 609736,
+  "p5_bits_invertidos_segun_script": [
+    6,
+    61
+  ],
+  "lame_128": [
+    [
+      61.25252488048559,
+      35.0,
+      -5.909928135805438,
+      20068.9453125,
+      66.19600331107817,
+      0.9500159687283269
+    ],
+    [
+      34.9744359523781,
+      33.96135120873929,
+      -1.3479723890504975,
+      20090.478515625,
+      44.320716362759896,
+      0.9498690827257884
+    ],
+    [
+      5.64742321600095,
+      6.1440206584119,
+      16.938250092820063,
+      20090.478515625,
+      9.963945937334646,
+      0.9360869080659404
+    ]
+  ],
+  "controles": [
+    {
+      "prueba": "Formato musica.wav",
+      "cumple": true,
+      "detalle": {
+        "archivo": "musica.wav",
+        "fs": 44100,
+        "canales": 1,
+        "bits": 16,
+        "muestras": 220500
+      }
+    },
+    {
+      "prueba": "Formato tono.wav",
+      "cumple": true,
+      "detalle": {
+        "archivo": "tono.wav",
+        "fs": 44100,
+        "canales": 1,
+        "bits": 16,
+        "muestras": 220500
+      }
+    },
+    {
+      "prueba": "Formato transitorio.wav",
+      "cumple": true,
+      "detalle": {
+        "archivo": "transitorio.wav",
+        "fs": 44100,
+        "canales": 1,
+        "bits": 16,
+        "muestras": 220500
+      }
+    },
+    {
+      "prueba": "Tamaño tono_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva tono_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión tono_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas tono_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg tono_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño tono_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva tono_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión tono_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas tono_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg tono_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño tono_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva tono_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión tono_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas tono_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg tono_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño tono_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva tono_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión tono_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas tono_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg tono_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño musica_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva musica_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión musica_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas musica_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg musica_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño musica_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva musica_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión musica_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas musica_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg musica_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño musica_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva musica_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión musica_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas musica_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg musica_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño musica_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva musica_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión musica_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas musica_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg musica_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño transitorio_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva transitorio_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión transitorio_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas transitorio_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg transitorio_64.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño transitorio_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva transitorio_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión transitorio_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas transitorio_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg transitorio_96.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño transitorio_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva transitorio_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión transitorio_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas transitorio_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg transitorio_128.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tamaño transitorio_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tasa efectiva transitorio_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Compresión transitorio_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Tramas completas transitorio_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Interoperabilidad FFmpeg transitorio_192.mp3",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "P5 relleno recibido",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "P5 cabecera",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/64/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/64/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/64/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/96/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/96/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/96/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/128/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/128/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/128/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/192/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/192/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV tono/192/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/64/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/64/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/64/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/96/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/96/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/96/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/128/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/128/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/128/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/192/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/192/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV musica/192/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/64/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/64/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/64/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/96/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/96/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/96/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/128/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/128/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/128/nmr",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/192/snrG",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/192/snrS",
+      "cumple": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "MAT/CSV transitorio/192/nmr",
+      "cumple": true,
+      "detalle": ""
+    }
+  ]
+}

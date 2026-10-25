@@ -1,0 +1,438 @@
+{
+  "alcance": "Matematica y ejemplos sinteticos; no resultados del codec",
+  "semilla": 41722,
+  "muestras_monte_carlo": 1000000,
+  "versiones": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8"
+  },
+  "cuantificacion": {
+    "alpha_primer_umbral": 0.09460355750136051,
+    "integrales": [
+      {
+        "beta": 0.05,
+        "D_sin": 0.005037978125770597,
+        "D_con": 0.00499546000703838,
+        "cambio_porcentaje": -0.8439520313660354,
+        "cota_probabilidad_cola": 2.948524407478492e-65
+      },
+      {
+        "beta": 0.1,
+        "D_sin": 0.020119064798166265,
+        "D_con": 0.018652405592998668,
+        "cambio_porcentaje": -7.289897517012189,
+        "cota_probabilidad_cola": 2.0759052676802994e-53
+      },
+      {
+        "beta": 0.2,
+        "D_sin": 0.05328010372453415,
+        "D_con": 0.04708299988492089,
+        "cambio_porcentaje": -11.631178256808939,
+        "cota_probabilidad_cola": 2.1448349821673852e-38
+      },
+      {
+        "beta": 0.3,
+        "D_sin": 0.07255991846525761,
+        "D_con": 0.06420172205335498,
+        "cambio_porcentaje": -11.519026741884531,
+        "cota_probabilidad_cola": 5.187792210781169e-34
+      },
+      {
+        "beta": 0.5,
+        "D_sin": 0.09433047838042363,
+        "D_con": 0.08605873222143653,
+        "cambio_porcentaje": -8.768900890789643,
+        "cota_probabilidad_cola": 1.2003821916424853e-28
+      },
+      {
+        "beta": 1.0,
+        "D_sin": 0.1312709194974475,
+        "D_con": 0.12776618713320695,
+        "cambio_porcentaje": -2.6698467395962044,
+        "cota_probabilidad_cola": 4.302364082143499e-25
+      },
+      {
+        "beta": 2.0,
+        "D_sin": 0.18513231785353768,
+        "D_con": 0.18972959492066574,
+        "cambio_porcentaje": 2.4832385401046375,
+        "cota_probabilidad_cola": 3.009005756157525e-23
+      },
+      {
+        "beta": 4.0,
+        "D_sin": 0.2620747822536095,
+        "D_con": 0.2773343884635986,
+        "cambio_porcentaje": 5.822615239348905,
+        "cota_probabilidad_cola": 4.531925954893644e-22
+      },
+      {
+        "beta": 10.0,
+        "D_sin": 0.41486941830474167,
+        "D_con": 0.44924474022299893,
+        "cambio_porcentaje": 8.285817272028218,
+        "cota_probabilidad_cola": 5.097253070758904e-21
+      }
+    ],
+    "monte_carlo": [
+      {
+        "beta": 0.2,
+        "D_sin": 0.05321716509865398,
+        "D_con": 0.047033389130718396,
+        "diferencia": -0.006183775967935582,
+        "diferencia_integral": -0.006197103839613263,
+        "error_estandar_diferencia": 2.9152851073937312e-05
+      },
+      {
+        "beta": 1.0,
+        "D_sin": 0.13136060441056727,
+        "D_con": 0.12788612343524103,
+        "diferencia": -0.0034744809753262523,
+        "diferencia_integral": -0.0035047323642405648,
+        "error_estandar_diferencia": 4.517495533656526e-05
+      },
+      {
+        "beta": 2.0,
+        "D_sin": 0.18514335177530422,
+        "D_con": 0.18973296819814184,
+        "diferencia": 0.004589616422837619,
+        "diferencia_integral": 0.004597277067128064,
+        "error_estandar_diferencia": 6.347153453960765e-05
+      },
+      {
+        "beta": 10.0,
+        "D_sin": 0.4147160312225819,
+        "D_con": 0.44919750750654064,
+        "diferencia": 0.03448147628395875,
+        "diferencia_integral": 0.03437532191825726,
+        "error_estandar_diferencia": 0.0001668420466735468
+      }
+    ]
+  },
+  "huffman": {
+    "probabilidades": [
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "codigos": {
+      "A": "0",
+      "B": "10",
+      "C": "110",
+      "D": "111"
+    },
+    "H_bits_simbolo": 1.8464393446710154,
+    "L_bits_simbolo": 1.9000000000000001,
+    "redundancia": 0.053560655328984685
+  },
+  "padding": [
+    {
+      "R_kbit_s": 64,
+      "L_base": 208,
+      "L_rellena": 209,
+      "rellenas_de_49": 48,
+      "bytes_49": 10240
+    },
+    {
+      "R_kbit_s": 96,
+      "L_base": 313,
+      "L_rellena": 314,
+      "rellenas_de_49": 23,
+      "bytes_49": 15360
+    },
+    {
+      "R_kbit_s": 128,
+      "L_base": 417,
+      "L_rellena": 418,
+      "rellenas_de_49": 47,
+      "bytes_49": 20480
+    },
+    {
+      "R_kbit_s": 192,
+      "L_base": 626,
+      "L_rellena": 627,
+      "rellenas_de_49": 46,
+      "bytes_49": 30720
+    }
+  ],
+  "reserva_ejemplo_sintetico": [
+    {
+      "trama": 1,
+      "L": 417,
+      "C": 396,
+      "D": 280,
+      "R_antes": 0,
+      "R_despues": 116
+    },
+    {
+      "trama": 2,
+      "L": 418,
+      "C": 397,
+      "D": 320,
+      "R_antes": 116,
+      "R_despues": 193
+    },
+    {
+      "trama": 3,
+      "L": 418,
+      "C": 397,
+      "D": 520,
+      "R_antes": 193,
+      "R_despues": 70
+    },
+    {
+      "trama": 4,
+      "L": 418,
+      "C": 397,
+      "D": 450,
+      "R_antes": 70,
+      "R_despues": 17
+    },
+    {
+      "trama": 5,
+      "L": 418,
+      "C": 397,
+      "D": 300,
+      "R_antes": 17,
+      "R_despues": 114
+    }
+  ],
+  "errores": {
+    "original": "0101101110",
+    "corrupto": "0001101110",
+    "mensaje": "ABCDA",
+    "decodificado": "AAACDA",
+    "ber_ejemplo": [
+      {
+        "p": 1e-05,
+        "N": 3176,
+        "media_errores": 0.031760000000000004,
+        "prob_al_menos_uno": 0.03126110228265703
+      },
+      {
+        "p": 0.0001,
+        "N": 3176,
+        "media_errores": 0.3176,
+        "prob_al_menos_uno": 0.2721176718878561
+      }
+    ]
+  },
+  "snr_ejemplo": {
+    "energia": [
+      1.0,
+      0.01
+    ],
+    "umbrales_ilustrativos": [
+      0.01,
+      1e-05
+    ],
+    "error_A": [
+      0.001,
+      0.0
+    ],
+    "error_B": [
+      0.0,
+      0.001
+    ],
+    "SNR_ambas_dB": 30.043213737826427,
+    "NMR_max_A_dB": -10.0,
+    "NMR_max_B_dB": 20.0
+  },
+  "INMP441_calculos": {
+    "filas": [
+      {
+        "fs_Hz": 16000,
+        "Nyquist_Hz": 8000.0,
+        "banda_digital_Hz": 6768.0,
+        "SCK_Hz": 1024000,
+        "T_bloque_ms": 16.0,
+        "PCM16_mono_bytes_s": 32000
+      },
+      {
+        "fs_Hz": 32000,
+        "Nyquist_Hz": 16000.0,
+        "banda_digital_Hz": 13536.0,
+        "SCK_Hz": 2048000,
+        "T_bloque_ms": 8.0,
+        "PCM16_mono_bytes_s": 64000
+      },
+      {
+        "fs_Hz": 44100,
+        "Nyquist_Hz": 22050.0,
+        "banda_digital_Hz": 18654.3,
+        "SCK_Hz": 2822400,
+        "T_bloque_ms": 5.804988662131519,
+        "PCM16_mono_bytes_s": 88200
+      },
+      {
+        "fs_Hz": 48000,
+        "Nyquist_Hz": 24000.0,
+        "banda_digital_Hz": 20304.0,
+        "SCK_Hz": 3072000,
+        "T_bloque_ms": 5.333333333333333,
+        "PCM16_mono_bytes_s": 96000
+      }
+    ],
+    "fs_min_para_15k_en_banda_digital": 35460.99290780142,
+    "reduccion_pcm32_frente441_porcentaje": 27.43764172335601,
+    "amplitud_pico_a_94dBSPL": 0.05011872336272722,
+    "rms_a_94dBSPL": 0.035439289154197064,
+    "retardo_filtro_32k_ms": 0.5375
+  },
+  "controles": [
+    {
+      "control": "Umbral inicial optimo en amplitud = Delta/2",
+      "ok": true
+    },
+    {
+      "control": "La constante de guia aproxima el primer umbral optimo",
+      "ok": true
+    },
+    {
+      "control": "Mejora laplaciana para b/Delta=0.2",
+      "ok": true
+    },
+    {
+      "control": "Contraejemplo laplaciano para b/Delta=2",
+      "ok": true
+    },
+    {
+      "control": "Integracion independiente, beta=0.2",
+      "ok": true
+    },
+    {
+      "control": "Integracion independiente, beta=1.0",
+      "ok": true
+    },
+    {
+      "control": "Integracion independiente, beta=2.0",
+      "ok": true
+    },
+    {
+      "control": "Integracion independiente, beta=10.0",
+      "ok": true
+    },
+    {
+      "control": "Diferencia Monte Carlo a menos de 6 errores estandar, beta=0.2",
+      "ok": true
+    },
+    {
+      "control": "Umbrales punto medio minimizan cada error, beta=0.2",
+      "ok": true
+    },
+    {
+      "control": "Diferencia Monte Carlo a menos de 6 errores estandar, beta=1.0",
+      "ok": true
+    },
+    {
+      "control": "Umbrales punto medio minimizan cada error, beta=1.0",
+      "ok": true
+    },
+    {
+      "control": "Diferencia Monte Carlo a menos de 6 errores estandar, beta=2.0",
+      "ok": true
+    },
+    {
+      "control": "Umbrales punto medio minimizan cada error, beta=2.0",
+      "ok": true
+    },
+    {
+      "control": "Diferencia Monte Carlo a menos de 6 errores estandar, beta=10.0",
+      "ok": true
+    },
+    {
+      "control": "Umbrales punto medio minimizan cada error, beta=10.0",
+      "ok": true
+    },
+    {
+      "control": "Huffman: costo por fusiones = longitud media",
+      "ok": true
+    },
+    {
+      "control": "Huffman: minimo entre longitudes admisibles para cuatro simbolos",
+      "ok": true
+    },
+    {
+      "control": "Huffman: cota H <= L < H+1 del ejemplo",
+      "ok": true
+    },
+    {
+      "control": "Huffman: ninguna palabra es prefijo de otra",
+      "ok": true
+    },
+    {
+      "control": "Padding 64000: presupuesto acumulado a menos de un byte",
+      "ok": true
+    },
+    {
+      "control": "Padding 64000: tasa exacta al cerrar periodo de 49 tramas",
+      "ok": true
+    },
+    {
+      "control": "Padding 96000: presupuesto acumulado a menos de un byte",
+      "ok": true
+    },
+    {
+      "control": "Padding 96000: tasa exacta al cerrar periodo de 49 tramas",
+      "ok": true
+    },
+    {
+      "control": "Padding 128000: presupuesto acumulado a menos de un byte",
+      "ok": true
+    },
+    {
+      "control": "Padding 128000: tasa exacta al cerrar periodo de 49 tramas",
+      "ok": true
+    },
+    {
+      "control": "Padding 192000: presupuesto acumulado a menos de un byte",
+      "ok": true
+    },
+    {
+      "control": "Padding 192000: tasa exacta al cerrar periodo de 49 tramas",
+      "ok": true
+    },
+    {
+      "control": "Reserva: nunca negativa ni mayor que 511 bytes",
+      "ok": true
+    },
+    {
+      "control": "Reserva: main_data_begin coincide con distancia en flujo principal",
+      "ok": true
+    },
+    {
+      "control": "Reserva: conservacion del presupuesto",
+      "ok": true
+    },
+    {
+      "control": "Reserva: transitorio ilustrativo usa mas de su capacidad fisica",
+      "ok": true
+    },
+    {
+      "control": "Error Huffman: ejemplo con cambio de numero de simbolos",
+      "ok": true
+    },
+    {
+      "control": "SNR: igual energia de error produce igual SNR global",
+      "ok": true
+    },
+    {
+      "control": "SNR: mismo SNR, distinto cumplimiento de mascara",
+      "ok": true
+    },
+    {
+      "control": "INMP441: reloj a 32 kHz dentro de limites publicados",
+      "ok": true
+    },
+    {
+      "control": "INMP441: limite de banda digital a 32 kHz",
+      "ok": true
+    },
+    {
+      "control": "Contrato: duracion de 256 muestras a 32 kHz = 8 ms",
+      "ok": true
+    }
+  ]
+}

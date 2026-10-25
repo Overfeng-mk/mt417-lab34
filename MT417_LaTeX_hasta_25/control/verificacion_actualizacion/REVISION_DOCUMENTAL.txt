@@ -1,0 +1,10 @@
+Informe compilado: 141 páginas físicas.
+Cuerpo, incluyendo referencias: 19 páginas.
+Parte I: páginas 7 a 14 (8 páginas).
+Sin referencias indefinidas ni cajas desbordadas en main.tex.
+Cuadernos 21 y 22 compilados sin referencias indefinidas ni cajas desbordadas.
+Revisión visual de páginas renderizadas: tablas, figuras, encabezados, pies, código y demostraciones.
+Se conservaron sin cambios los 353 archivos del proyecto suministrado.
+Contrato, marco teórico previo y figuras P1–P6 conservados.
+MATLAB y hardware no ejecutados.
+El ZIP se extrajo en una carpeta limpia y compiló desde cero con pdfLaTeX/BibTeX: 141 páginas, sin referencias indefinidas ni desbordamientos.

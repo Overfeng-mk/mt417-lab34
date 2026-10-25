@@ -1,0 +1,13 @@
+{
+  "paginas_fisicas": 233,
+  "paginas_preliminares": 4,
+  "paginas_cuerpo_con_referencias": 30,
+  "paginas_apendices": 199,
+  "palabras_resumen": 237,
+  "conclusiones_con_referencias": 7,
+  "archivos_originales_identicos": 353,
+  "figuras_originales_revisadas": 41,
+  "avisos_compilacion": [],
+  "texto_pdf_limpio_identico": true,
+  "sha256_pdf": "f500bb9d164c849497cb1af2daaa62f2fc6697a0a7286106d5bb6e3dfe2190aa"
+}

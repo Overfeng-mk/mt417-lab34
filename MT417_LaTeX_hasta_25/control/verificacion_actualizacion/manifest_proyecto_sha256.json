@@ -1,0 +1,1767 @@
+[
+  {
+    "ruta": ".gitignore",
+    "bytes": 402,
+    "sha256": "1dec6ce74574486d25314d7c1a5c73969b68e271583ed219b5ecc62c16271d4a"
+  },
+  {
+    "ruta": ".vscode/settings.json",
+    "bytes": 108,
+    "sha256": "e41bc0329076f094416b54cd8283992ab81b17127f644578e8b5739dcef0246b"
+  },
+  {
+    "ruta": "CONTRATO.md",
+    "bytes": 1500,
+    "sha256": "a5809887d38b6ec75f6bec196d444cb47b23f841fdf4b066acceafc3cee89848"
+  },
+  {
+    "ruta": "DECISIONES.md",
+    "bytes": 7121,
+    "sha256": "11eefc62c7753457cffef7b3e9e80a33124c5ca67bcd88288ae9ef334d24faa3"
+  },
+  {
+    "ruta": "README.md",
+    "bytes": 1288,
+    "sha256": "962c04f9875a9620998f9c08c57367376f6ca7f0c52748f1ab3aebdae34110b7"
+  },
+  {
+    "ruta": "datos/mediciones/P10a_latencia.txt",
+    "bytes": 798,
+    "sha256": "8d118e6970263c60e2a3b33ed01c9daef538e6e4748636642579b485b791cacf"
+  },
+  {
+    "ruta": "datos/mediciones/P8e_biquad.mat",
+    "bytes": 287339,
+    "sha256": "14d182b35edf847dcd5d9c3c32b6e23244a3e3470cfc36546195fb181265901e"
+  },
+  {
+    "ruta": "datos/mediciones/P8e_fir.mat",
+    "bytes": 287896,
+    "sha256": "05e8078b5902d61ddfb25932820c81f741ed74663b0f7b375eb9cfed36810962"
+  },
+  {
+    "ruta": "datos/mediciones/P9d_agudos.mat",
+    "bytes": 299590,
+    "sha256": "6a6c8c39c64e0a2605974101f3e414f7889e8267c0df818855bc0e4c24dd415b"
+  },
+  {
+    "ruta": "datos/mediciones/P9d_graves.mat",
+    "bytes": 298013,
+    "sha256": "1c5a13ba1ceb5fb5605254745700ef7f20cfdca11a3d3b574a2fb4f6eab43e3f"
+  },
+  {
+    "ruta": "datos/mediciones/P9d_medios.mat",
+    "bytes": 298651,
+    "sha256": "991d548dc427b33fcced40b8d2f8050e7208043f00f19aec4b1fbf5d11faa95a"
+  },
+  {
+    "ruta": "datos/mediciones/P9e_adc.csv",
+    "bytes": 100,
+    "sha256": "ce0d3e9337ed103a54a5b308c9d97fba952b14b9a45d1b595a05f539d9bc20f7"
+  },
+  {
+    "ruta": "datos/mediciones/P9e_adc.txt",
+    "bytes": 458,
+    "sha256": "61dc98134293f258f070beb21b4b7508221dd3747e84a4f98eb9c5b301e06192"
+  },
+  {
+    "ruta": "datos/mediciones/bench.txt",
+    "bytes": 4397,
+    "sha256": "15054614c501c387836714d7d7d5ff0fd994361224ac42d653b552e2891b4a19"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__ancla_3k5.wav",
+    "bytes": 441044,
+    "sha256": "f1584f061aa29d11276073ab28593c16f9ff8e9299c6d1106a095538a8899e88"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__lame_128.wav",
+    "bytes": 441044,
+    "sha256": "b9db6fd3fd72d7925cb9a8c95d0b06c3539d9d76a37de8676696a57cb294abdd"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__propio_128.wav",
+    "bytes": 441044,
+    "sha256": "14a1d67d401b30d861d5e42dcdba8dac0c55cf98d5c067e0fff997ce735b6e2e"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__propio_192.wav",
+    "bytes": 441044,
+    "sha256": "4f1ed3ee38701c8e0359ea2a9dd91a2d5114dc716be2df13426262856f599de7"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__propio_64.wav",
+    "bytes": 441044,
+    "sha256": "5e88e5b9c0885b984c2a84be18fbd2bb2738d28e376b949e2a9d3645d30558e3"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__propio_96.wav",
+    "bytes": 441044,
+    "sha256": "32bec49653497c462bad803352944fb681cfe00b8799499115cad17cb0c50b02"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__referencia.wav",
+    "bytes": 441044,
+    "sha256": "b8b4660adbf5a24312eb1c2d65be12d18d0f8d9019180905fc53178b3f28bcfe"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/musica__referencia_oculta.wav",
+    "bytes": 441044,
+    "sha256": "b8b4660adbf5a24312eb1c2d65be12d18d0f8d9019180905fc53178b3f28bcfe"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__ancla_3k5.wav",
+    "bytes": 441044,
+    "sha256": "81f8296e003c1136c3aa5155a828f414cace9a98fdd71dccbb86a2ba389ec5ca"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__lame_128.wav",
+    "bytes": 441044,
+    "sha256": "35eaa1d0dd7d917e03bb1c04d4fe2d49812fb119e0ac2f1ef1c1ef2d9eb62018"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__propio_128.wav",
+    "bytes": 441044,
+    "sha256": "8819bcc34baaccd0904ffe498ad5315f7dd4527a1131c57d50b1730ae3b6f0af"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__propio_192.wav",
+    "bytes": 441044,
+    "sha256": "34185fe971c95deef35ab799ed81473ad55df81c0765f5fc921427c4bd441f28"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__propio_64.wav",
+    "bytes": 441044,
+    "sha256": "40502dd582edecc97ef36b220b0bbd973d30b475ee89683d84abf2c43516479d"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__propio_96.wav",
+    "bytes": 441044,
+    "sha256": "ec573db99ef4b4d895103f5622543500ee6a2cba3e7498dd086b036b2cb0d710"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__referencia.wav",
+    "bytes": 441044,
+    "sha256": "66f5f9610075b4b23a28f78788cc703952847b9f1349ea91f17a84ecff4afaa5"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/tono__referencia_oculta.wav",
+    "bytes": 441044,
+    "sha256": "66f5f9610075b4b23a28f78788cc703952847b9f1349ea91f17a84ecff4afaa5"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__ancla_3k5.wav",
+    "bytes": 441044,
+    "sha256": "f5b21cfc6121456972db14136930ba0ed75e6f34abf72d776fc9be310c7989bc"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__lame_128.wav",
+    "bytes": 441044,
+    "sha256": "faddcae3d2bbb790e2de353826d7966123b40891858c8ae959cb164a50f70406"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__propio_128.wav",
+    "bytes": 441044,
+    "sha256": "60f868199d390b9e0b4dd2d4a821f20ee4434288bc6b195415c8fdf2e29ddf38"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__propio_192.wav",
+    "bytes": 441044,
+    "sha256": "8b046f70945543f460bbd5a417902f33909eff091a7252170ff4484d6c4c0c7e"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__propio_64.wav",
+    "bytes": 441044,
+    "sha256": "e809dcd8fa35af3d80aeb3284c669bb7b37a26bb6176929143a4c4ef2f71e4ae"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__propio_96.wav",
+    "bytes": 441044,
+    "sha256": "07e3e0b7a4975eedbe703ca5d30c9f208e50a041a1c7fd6d351dc620d7e888b1"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__referencia.wav",
+    "bytes": 441044,
+    "sha256": "8d61a71d23996ea2f4cb06053b990af500b5383ce813c95361012ec0e483bf1f"
+  },
+  {
+    "ruta": "datos/mediciones/mushra/transitorio__referencia_oculta.wav",
+    "bytes": 441044,
+    "sha256": "8d61a71d23996ea2f4cb06053b990af500b5383ce813c95361012ec0e483bf1f"
+  },
+  {
+    "ruta": "datos/mediciones/prueba_mic.wav",
+    "bytes": 64044,
+    "sha256": "2e3b9ebcf39b4adc0a23548b0b319a074bb277a68b27f3dd7cf37f9dbe01dd3c"
+  },
+  {
+    "ruta": "datos/mediciones/prueba_voz.wav",
+    "bytes": 64044,
+    "sha256": "1c9a48906f8fdea667309732765a45b1265f3218ee3f9b7499a96b2de347c3a3"
+  },
+  {
+    "ruta": "datos/resultados/P1.txt",
+    "bytes": 753,
+    "sha256": "b171a4caf7e9045aa2ef9e0a5a5e424d30bcef9d2abc206b9f906ed2d9eb45a0"
+  },
+  {
+    "ruta": "datos/resultados/P10.mat",
+    "bytes": 613,
+    "sha256": "34b4bf2a4317875c5ee97cc71a79f73e6eb6d84e8121d3e577ed4089536a0c4c"
+  },
+  {
+    "ruta": "datos/resultados/P10.txt",
+    "bytes": 588,
+    "sha256": "1755847b96d8a0f94e1d85eb078815d254c73257f22638a5e9a75c87897de1d9"
+  },
+  {
+    "ruta": "datos/resultados/P10b_prediccion.csv",
+    "bytes": 371,
+    "sha256": "f76d7a7acdc5d686a88fed2512853e6c38604736623ab7f2cd1f3d13e9b43974"
+  },
+  {
+    "ruta": "datos/resultados/P10d_comparacion.csv",
+    "bytes": 298,
+    "sha256": "302e35c414fee12d772c484547abbbe661c2726aecda9060609be1258b6602b4"
+  },
+  {
+    "ruta": "datos/resultados/P13.mat",
+    "bytes": 593,
+    "sha256": "1963e2016b208453247a62f9e3b7c382fd881d712c4aa73a7b0531e5429eee7b"
+  },
+  {
+    "ruta": "datos/resultados/P13.txt",
+    "bytes": 731,
+    "sha256": "560557b450340303f792ea8c511d8ed98dbb3c1582d55a93216f31c98eee15ad"
+  },
+  {
+    "ruta": "datos/resultados/P2.txt",
+    "bytes": 310,
+    "sha256": "e32f46cbdbe6590c66d9d8adf2da2c4720a1750b0ef5f700a4957a13701fea32"
+  },
+  {
+    "ruta": "datos/resultados/P3.txt",
+    "bytes": 695,
+    "sha256": "c72fec40505e948210d6f25aef2f5cf5820c10e2953c9dd8d4fddb1bd5054401"
+  },
+  {
+    "ruta": "datos/resultados/P3f.txt",
+    "bytes": 333,
+    "sha256": "68ce440be145b501738283141936fb28f349fad3c5771eb7e39e9d56da28b1f3"
+  },
+  {
+    "ruta": "datos/resultados/P4.txt",
+    "bytes": 685,
+    "sha256": "02c571dcd0334c5190d22b35b3584e84fb01ca1b0dff32bd3a0c3821d6cd5c44"
+  },
+  {
+    "ruta": "datos/resultados/P4_redundancia_huffman.csv",
+    "bytes": 1630,
+    "sha256": "5950bec1a3e0f18231bcb28ae2b9fb1f0fb87b80467c9acdae72bfbe4cdcf2a0"
+  },
+  {
+    "ruta": "datos/resultados/P5.txt",
+    "bytes": 454,
+    "sha256": "c4bdd69e972583b401419902206faac8486280f7f6204c0e1913a012cf92de57"
+  },
+  {
+    "ruta": "datos/resultados/P6.mat",
+    "bytes": 1577,
+    "sha256": "ae1c3145e2521cd3f563296d03f4cea0de14d92254ea0f1d2d02c8c03fa85fed"
+  },
+  {
+    "ruta": "datos/resultados/P6.txt",
+    "bytes": 945,
+    "sha256": "2c71d80028480b669e5b250186cd7e2f4f3b67dea28860a34f2b246ce0b12441"
+  },
+  {
+    "ruta": "datos/resultados/P6_tasa_distorsion.csv",
+    "bytes": 1820,
+    "sha256": "090ce5e1987e3401e0669359afc97f2c56430743bf8cdee4f63574156d6cae5f"
+  },
+  {
+    "ruta": "datos/resultados/P8.txt",
+    "bytes": 676,
+    "sha256": "4ec6e92e8f8954bfb36f260fb5a711e48335fab97efe0ad297cf25f8e8791c42"
+  },
+  {
+    "ruta": "datos/resultados/P8a_filtros.txt",
+    "bytes": 1813,
+    "sha256": "9e0a91807561a939ff4c1a3aba8b12714135a671ca4e32156927b095d68fb985"
+  },
+  {
+    "ruta": "datos/resultados/P8b_formas.csv",
+    "bytes": 275,
+    "sha256": "a69359b203b1445eed4f7032c046a80a1384359ac766f2a4b51f99ef487aec95"
+  },
+  {
+    "ruta": "datos/resultados/P8c_lowshelf.csv",
+    "bytes": 725,
+    "sha256": "601ff5c89f78b99e79fc1c8c8969bf77f46889140ca8eb9dff7adbce766d6621"
+  },
+  {
+    "ruta": "datos/resultados/P8e.txt",
+    "bytes": 221,
+    "sha256": "2ee3ed2ee8c80797e63f57e6ef18fdfaa2beba2067d1f25054feb2bbdbb03e01"
+  },
+  {
+    "ruta": "datos/resultados/P9.txt",
+    "bytes": 631,
+    "sha256": "f598f09d644d7952b66741af4933616970049298cef454c639c91664f351d22c"
+  },
+  {
+    "ruta": "datos/resultados/P9a_interaccion.csv",
+    "bytes": 290,
+    "sha256": "f7b44db3db8dd169e0b1623473f88eff320dcbff235d5cba0b5c9ed7f0ef4a0b"
+  },
+  {
+    "ruta": "datos/resultados/P9e.txt",
+    "bytes": 312,
+    "sha256": "db4bf5309c4402054d5f220081d61a0c1c2f170f541e15b18a0ad9c394b6a302"
+  },
+  {
+    "ruta": "datos/resultados/musica_128.mp3",
+    "bytes": 80249,
+    "sha256": "1d59868199ae0e3c12190c8bb2422efef0ee3687ba1030e47f789e8632150e26"
+  },
+  {
+    "ruta": "datos/resultados/musica_128_ber_0.0001.wav",
+    "bytes": 442412,
+    "sha256": "cf92590907c78ec0c5bb7db94b58dbe7a56cc16f4eaf56cab341ead19c95c8cf"
+  },
+  {
+    "ruta": "datos/resultados/musica_128_ber_1e-05.wav",
+    "bytes": 442412,
+    "sha256": "29d3b2cb862c98d89d005f4d769915a53eed56bf53be85df3d511cc995849437"
+  },
+  {
+    "ruta": "datos/resultados/musica_128_decodificada.wav",
+    "bytes": 442412,
+    "sha256": "5c33cd4a59551685f32f4b51421aac2f7d49ed793cae871af4455f24e3531a15"
+  },
+  {
+    "ruta": "datos/resultados/musica_128_lame.mp3",
+    "bytes": 81127,
+    "sha256": "0119d572edcc1ce9dfdf396572dfc984c3761b60212b215d9bfffd02f92c6862"
+  },
+  {
+    "ruta": "datos/resultados/musica_128_perfil.mp3",
+    "bytes": 80249,
+    "sha256": "1d59868199ae0e3c12190c8bb2422efef0ee3687ba1030e47f789e8632150e26"
+  },
+  {
+    "ruta": "datos/resultados/musica_192.mp3",
+    "bytes": 120373,
+    "sha256": "262ace863787efccd5c3c1b6cffe68b539da60fe35e1b18b1e5e4b0211413c3a"
+  },
+  {
+    "ruta": "datos/resultados/musica_192_lame.mp3",
+    "bytes": 121669,
+    "sha256": "37c8e56f701d5868f20de253a4b94842ebdb62461c356b77133c7053064abeb8"
+  },
+  {
+    "ruta": "datos/resultados/musica_32k_ima.wav",
+    "bytes": 81212,
+    "sha256": "ddf2fb26bad8f69616423e3034d3dd37ee41fdf88bb5eb979ad213d8303db2a0"
+  },
+  {
+    "ruta": "datos/resultados/musica_32k_pcm.wav",
+    "bytes": 320044,
+    "sha256": "5674ba171665b73ef8d68e2b939f4003820f4b7dc874e9813a99e61acd0a20a2"
+  },
+  {
+    "ruta": "datos/resultados/musica_64.mp3",
+    "bytes": 40125,
+    "sha256": "4751d02e0a93a6028b0cb8716a7a57a6920190f438ea46c5b30481314260cc5f"
+  },
+  {
+    "ruta": "datos/resultados/musica_64_lame.mp3",
+    "bytes": 40585,
+    "sha256": "d7b266b0428a9ceaf10bf0d8b592cbaa56c871fb2d36a342985748a6e7390a13"
+  },
+  {
+    "ruta": "datos/resultados/musica_96.mp3",
+    "bytes": 60187,
+    "sha256": "4a1c9c95ead225191a5860cdd1d48a313dfd13edd238114228e970d15984fe3e"
+  },
+  {
+    "ruta": "datos/resultados/musica_96_lame.mp3",
+    "bytes": 60857,
+    "sha256": "21414494f82c14520c7fde5bd598883a96bf4a2f7aabfd1f4daf58c39d568c43"
+  },
+  {
+    "ruta": "datos/resultados/tono_128.mp3",
+    "bytes": 80249,
+    "sha256": "3d7bd8222c10655b5d79e0d2dcde0f89437c4b7c86ab1ab1c492e862dbe11523"
+  },
+  {
+    "ruta": "datos/resultados/tono_128_lame.mp3",
+    "bytes": 81127,
+    "sha256": "f3b46243aedcdc16ed0cee3a9cd76bda8633cc7ac9cb561d83c7fadaefd3ba9a"
+  },
+  {
+    "ruta": "datos/resultados/tono_192.mp3",
+    "bytes": 120373,
+    "sha256": "a9eea497db938ef8bf290dc2733b7d4da7f34b6dc9a68975969fae39bf5b5ae4"
+  },
+  {
+    "ruta": "datos/resultados/tono_192_lame.mp3",
+    "bytes": 121669,
+    "sha256": "043d0e99a924dd971b9e59aa4753fbe45e2b3c4fb47da58678e7cdd449c9cf76"
+  },
+  {
+    "ruta": "datos/resultados/tono_64.mp3",
+    "bytes": 40125,
+    "sha256": "71cc7a63634aa2d1eaaada65a81db858f09c8939fefa87505052654baf65b831"
+  },
+  {
+    "ruta": "datos/resultados/tono_64_lame.mp3",
+    "bytes": 40585,
+    "sha256": "59bfe3d21b00b61605ff0435b6ca301fa4dd6d9439749dbd9f7f5409f25d2eb9"
+  },
+  {
+    "ruta": "datos/resultados/tono_96.mp3",
+    "bytes": 60187,
+    "sha256": "3407d69303811b34c77cae396bfa06f2bb66925aaba1496917001f286246a4d5"
+  },
+  {
+    "ruta": "datos/resultados/tono_96_lame.mp3",
+    "bytes": 60857,
+    "sha256": "da237c3a220c9dd470060f258935f6ae8feae46e5ada24bb171510e065849d05"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_128.mp3",
+    "bytes": 80249,
+    "sha256": "39c08c4d0ee4aad23e98f42501e3522025de65a698ca93bbdceb7f00981e9795"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_128_lame.mp3",
+    "bytes": 81127,
+    "sha256": "e393d319e56e1d2b67eaf18ee7d37922083fc658bb8cc96e768b48ca789fffac"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_192.mp3",
+    "bytes": 120373,
+    "sha256": "01268190da31d5683605bba1b51b6d6a6582180b3c43696d1f2b64556a1ab5f2"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_192_lame.mp3",
+    "bytes": 121669,
+    "sha256": "7f8785992b4665a107cc0777e0e8391bf869cba05e18b1550c479bdb09501b3e"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_64.mp3",
+    "bytes": 40125,
+    "sha256": "6afb50d4fa7eb1e5d1864c2b74d3323c1f288729bf0abc9b8f6f6fa825541f45"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_64_adaptativo.mp3",
+    "bytes": 40125,
+    "sha256": "6afb50d4fa7eb1e5d1864c2b74d3323c1f288729bf0abc9b8f6f6fa825541f45"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_64_lame.mp3",
+    "bytes": 40585,
+    "sha256": "0e5b998ee6d1b49664fc4e94ae8e794834ccf531500f7ea76f09f1df014eacc0"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_64_largos.mp3",
+    "bytes": 40125,
+    "sha256": "99f9490c1efa53011c399067fc958b4b85dbe6005aa51f3867ed7edb7dbf2905"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_96.mp3",
+    "bytes": 60187,
+    "sha256": "2c9229ef99161f3853ca3ec777c8d8743473a36a60c1385a9907e686fe64ad71"
+  },
+  {
+    "ruta": "datos/resultados/transitorio_96_lame.mp3",
+    "bytes": 60857,
+    "sha256": "c81621d2bf0135c1296d8f3b74254558ce08843987e2484493df7f0d879683ed"
+  },
+  {
+    "ruta": "datos/senales/musica.wav",
+    "bytes": 441044,
+    "sha256": "b8b4660adbf5a24312eb1c2d65be12d18d0f8d9019180905fc53178b3f28bcfe"
+  },
+  {
+    "ruta": "datos/senales/tono.wav",
+    "bytes": 441044,
+    "sha256": "66f5f9610075b4b23a28f78788cc703952847b9f1349ea91f17a84ecff4afaa5"
+  },
+  {
+    "ruta": "datos/senales/transitorio.wav",
+    "bytes": 446810,
+    "sha256": "b9f4bc0ffb3d17ec4d15ff720b9fabcdfc7e50f0e6e04fa41011049fc2e19443"
+  },
+  {
+    "ruta": "hardware/conexiones.csv",
+    "bytes": 2984,
+    "sha256": "1531be10b2944ff2da3ee214b6393203bccd8985e61b16d4373ce7ad315c9dd0"
+  },
+  {
+    "ruta": "hardware/ensamble3d.html",
+    "bytes": 23275,
+    "sha256": "d2dfeb743785272568b1f7535888b1c560b770159036f16ea601cf2ceb93810a"
+  },
+  {
+    "ruta": "hardware/esquematico.pdf",
+    "bytes": 86812,
+    "sha256": "5728a9ff524523a868377db229437785bb79bb57775d5074fac87784b4ae54ad"
+  },
+  {
+    "ruta": "hardware/gabinete/base.stl",
+    "bytes": 90284,
+    "sha256": "0809e52b9d38aec1b813709c04792676ea3d66f109d81cc6aaacdb3502d959da"
+  },
+  {
+    "ruta": "hardware/gabinete/tapa.stl",
+    "bytes": 937684,
+    "sha256": "9934e05ccd7c2139df4f31c1c7464bb8a034d1c5b0c086f2be591be7077b62e9"
+  },
+  {
+    "ruta": "hardware/generador/gabinete.py",
+    "bytes": 8182,
+    "sha256": "37d6345c6ac57f22c4eb2d40aa9afc9d88508f3dec3e64d9ccfba64611f339fd"
+  },
+  {
+    "ruta": "hardware/generador/gen_perfboard.py",
+    "bytes": 15197,
+    "sha256": "02225085a2b3fe18c7648d9454fc19dd6f1c84faf166613d89d7666a8baf40b4"
+  },
+  {
+    "ruta": "hardware/generador/gen_soldadura.py",
+    "bytes": 16185,
+    "sha256": "39ab14f50f82da0603a4ef23c337b3bcf89704633bc053fdda9aed7946e35c12"
+  },
+  {
+    "ruta": "hardware/generador/malla.py",
+    "bytes": 5782,
+    "sha256": "14b999ae8f5f1b17b4b5af308a983d7159be7558dd9733a6d68d83492cb43753"
+  },
+  {
+    "ruta": "hardware/generador/perfboard.py",
+    "bytes": 11692,
+    "sha256": "8bacc5e6512e7a0e172e68419b244f499ba96787ce49e5667cf4ff84b7ecfde8"
+  },
+  {
+    "ruta": "hardware/generador/plantilla_soldadura.html",
+    "bytes": 9705,
+    "sha256": "63c3e6e614957afb866d19c0517c9999befc12981beb7acb6c7ca58c3d707519"
+  },
+  {
+    "ruta": "hardware/guia_pcb.md",
+    "bytes": 4730,
+    "sha256": "ee3dc8ec819a29a5933f1259a1d8379db5452ac1d85395b2310d5b525cddefce"
+  },
+  {
+    "ruta": "hardware/guia_soldadura.html",
+    "bytes": 205932,
+    "sha256": "e00e9f46c408256215127d1703358b2bcc157d09b23f309c348f873a54fba21a"
+  },
+  {
+    "ruta": "hardware/montaje.html",
+    "bytes": 361608,
+    "sha256": "47b098a6c320871048b33390bfc7ceab91270ca3aa55f50c18518114a03f48c6"
+  },
+  {
+    "ruta": "hardware/perfboard.md",
+    "bytes": 7885,
+    "sha256": "031a02776d3cef1e3ab150d5388854533f49cdad02c6552f74e27be38f256016"
+  },
+  {
+    "ruta": "hardware/procedimiento_P7.md",
+    "bytes": 1283,
+    "sha256": "df126410a234ec9bbcf46f20772ce52a996c9fde7e40018b355c89c3b316c6e4"
+  },
+  {
+    "ruta": "informe/figuras/figComparacion_tasa_distorsion.pdf",
+    "bytes": 21451,
+    "sha256": "2bad242a8fb6aae70db97db1f0bbc9cacdcfa0f6c8c53196dfd2a9de3555bed9"
+  },
+  {
+    "ruta": "informe/figuras/figP10_prediccion.pdf",
+    "bytes": 120826,
+    "sha256": "2163aaeb2ffe179906fa7fbab625d83c4b58048845f12312115bf91d4397540f"
+  },
+  {
+    "ruta": "informe/figuras/figP13_energia_niveles.pdf",
+    "bytes": 23467,
+    "sha256": "da50d25adb348cf2d34b9c33a9055acd7ba11fb28b71a19bfcf863bf41cdca15"
+  },
+  {
+    "ruta": "informe/figuras/figP13_plano_tf.pdf",
+    "bytes": 24157,
+    "sha256": "896b9baf21464e73d5e9defbc8a7d05ef506488e1c23aa984b85029d89e39421"
+  },
+  {
+    "ruta": "informe/figuras/figP13_umbralado.pdf",
+    "bytes": 285999,
+    "sha256": "689a4929f2cd683519cb3ac474c424f7ad2424f3c31e8029efa72686e12ab63a"
+  },
+  {
+    "ruta": "informe/figuras/figP1_energia_tonos.pdf",
+    "bytes": 41100,
+    "sha256": "710934b3f62eaf772689660b3f771a9144b5c87a435051b4a7e9041f782a8455"
+  },
+  {
+    "ruta": "informe/figuras/figP1_prototipo.pdf",
+    "bytes": 80906,
+    "sha256": "6810f9b7af2e4ac2e11a1d05ebe56204a1b2f1c5f8f723ee02737c19a03de4aa"
+  },
+  {
+    "ruta": "informe/figuras/figP1_reconstruccion.pdf",
+    "bytes": 180421,
+    "sha256": "32a6779eba295da494c86a91cb29742d94887dd1e64379a1c1657f79db41abff"
+  },
+  {
+    "ruta": "informe/figuras/figP1_subbandas.pdf",
+    "bytes": 2184622,
+    "sha256": "ebcb1327f9ff6f694437976080974414f73dbc8446bd7e14244157e54b7c8a94"
+  },
+  {
+    "ruta": "informe/figuras/figP2_bark_umbral.pdf",
+    "bytes": 86678,
+    "sha256": "3a9bc42274548e8abcc3a1ffb96ddd130bc6fb72c61be9dcc25d8bec0f0d526d"
+  },
+  {
+    "ruta": "informe/figuras/figP2_entropia.pdf",
+    "bytes": 46228,
+    "sha256": "4528d32413c0f03f753088bfee2740bf6bdd8fa405baab1defcc05f001086257"
+  },
+  {
+    "ruta": "informe/figuras/figP2_espectro_umbral.pdf",
+    "bytes": 86994,
+    "sha256": "64762a13e624b4851b53aff15f95df29d447091350e3739a5144d1235cd9a153"
+  },
+  {
+    "ruta": "informe/figuras/figP2_impredictibilidad.pdf",
+    "bytes": 67214,
+    "sha256": "70eaeab361185920e1581694155065b58a0addbad37958c9f85e316dd5c1299f"
+  },
+  {
+    "ruta": "informe/figuras/figP2_smr.pdf",
+    "bytes": 32221,
+    "sha256": "161535807e1f32f3b809686f008fb56f33affda752e084426d9736f42265203a"
+  },
+  {
+    "ruta": "informe/figuras/figP2_tonalidad.pdf",
+    "bytes": 44437,
+    "sha256": "20a795752cb7540c5972694d7995faf5e8115e0fdc0ea5716e0e8e075fcd2641"
+  },
+  {
+    "ruta": "informe/figuras/figP2_xmin.pdf",
+    "bytes": 251839,
+    "sha256": "90e8302b9a83391d6ab49ea0a57e9c1e44278b5dfaee2d8ccf9dbd95e2325bd8"
+  },
+  {
+    "ruta": "informe/figuras/figP3_inversion.pdf",
+    "bytes": 24517,
+    "sha256": "0b7c238fcf8a05346ccfe8ef737a90056a664e37425372382c7eff9edc8eeeab"
+  },
+  {
+    "ruta": "informe/figuras/figP3_mariposas.pdf",
+    "bytes": 26315,
+    "sha256": "4e04d82735e18761b63a5cfb574ac987bc73afd4f692002d97e50d22bbf2e0d0"
+  },
+  {
+    "ruta": "informe/figuras/figP3_preeco.pdf",
+    "bytes": 47606,
+    "sha256": "557e8373186e3b4621ec8b9103f4401f4083ee8a5ff756ac7222758235b6cb37"
+  },
+  {
+    "ruta": "informe/figuras/figP3_tdac.pdf",
+    "bytes": 28504,
+    "sha256": "848926998a5e7dc15a269b32b677fc6423d4a293c76713ed7a371fcb48afede1"
+  },
+  {
+    "ruta": "informe/figuras/figP3_ventanas.pdf",
+    "bytes": 38585,
+    "sha256": "f43d70f3f8e7aa81cde88a71048e0a862afa03c3fc01fa42bdd4760bf83ba6c7"
+  },
+  {
+    "ruta": "informe/figuras/figP4_cuantificador.pdf",
+    "bytes": 101206,
+    "sha256": "c0596acd284a7742f64ab96fd9a79826b7c63f3f0357ad26a50877c38af9e2fc"
+  },
+  {
+    "ruta": "informe/figuras/figP4_nmr.pdf",
+    "bytes": 26134,
+    "sha256": "0e544f2b5e84a5963f3b56c94936f07200f5236aa0110a52cac024e5f8adf5b2"
+  },
+  {
+    "ruta": "informe/figuras/figP4_regiones.pdf",
+    "bytes": 100609,
+    "sha256": "ca7f22dc66295dd0d49cc10d6682433510dfb4899d5e1902454735b02b900cd3"
+  },
+  {
+    "ruta": "informe/figuras/figP4_reserva.pdf",
+    "bytes": 29881,
+    "sha256": "784fc0d06e5eb32c07b9d3f580545e20b31fdc8abeb282d2a1aeb164a1c1dad2"
+  },
+  {
+    "ruta": "informe/figuras/figP5_errores.pdf",
+    "bytes": 101441,
+    "sha256": "0f07f207c5fbe6097e3154d7764de3cc296f453a6a3911956e8a9d312a17a939"
+  },
+  {
+    "ruta": "informe/figuras/figP6_espectrogramas.pdf",
+    "bytes": 173630,
+    "sha256": "0264d9bebeba1765d3fe970317c6b08710e62525e975e7dc2cf8672834f87e90"
+  },
+  {
+    "ruta": "informe/figuras/figP6_lame.pdf",
+    "bytes": 21879,
+    "sha256": "7a05fd34b560c6df45a1a6ba4ff49c09140e5ddc9f8beef9526cb6f4f57a09d4"
+  },
+  {
+    "ruta": "informe/figuras/figP6_metricas.pdf",
+    "bytes": 22970,
+    "sha256": "7f34041b8972e42e40f3d70cb21f04b7d9f8731dc549412d54a6d659dc00556f"
+  },
+  {
+    "ruta": "informe/figuras/figP6_perfil.pdf",
+    "bytes": 21687,
+    "sha256": "dd25fe2dfa6b9be9bbe006752dad382c9f5c5f705a3cd8da65811aed5d41c9f6"
+  },
+  {
+    "ruta": "informe/figuras/figP6_preeco.pdf",
+    "bytes": 111404,
+    "sha256": "abb4a29f3fff34bfa2cec8c4947bafb4df9b05ee5b9a1f5d9cc56fdff473c4a8"
+  },
+  {
+    "ruta": "informe/figuras/figP8_ciclos.pdf",
+    "bytes": 18609,
+    "sha256": "83eff84bdf2a6f94e19ec662a934a8ad707e1128b20327a68e20ca880cef8237"
+  },
+  {
+    "ruta": "informe/figuras/figP8_esp32_respuesta.pdf",
+    "bytes": 81914,
+    "sha256": "cc32090609dcb55dcd36c42be3651b860e5bd6bf5482f9ad127bfb52501e39ae"
+  },
+  {
+    "ruta": "informe/figuras/figP8_filtros.pdf",
+    "bytes": 234215,
+    "sha256": "edfca8dedc250e082fea95b6a6735d26ed0822a56324e1c43d0e39c83cc19045"
+  },
+  {
+    "ruta": "informe/figuras/figP8_fir_iir.pdf",
+    "bytes": 133372,
+    "sha256": "ab8f863a983c9cd88161c746ced99aba2e9fd7ac35131773003316a33319f4e0"
+  },
+  {
+    "ruta": "informe/figuras/figP8_lowshelf_precision.pdf",
+    "bytes": 233017,
+    "sha256": "42383ff91251c7899918b1f2d2af3d6640759d4805516074a411d29a6446e2df"
+  },
+  {
+    "ruta": "informe/figuras/figP8_predistorsion.pdf",
+    "bytes": 89292,
+    "sha256": "48f91b731a6d1d3bd3f2d549cae366e7efc6fe124d4a6a788d35b18c234387e7"
+  },
+  {
+    "ruta": "informe/figuras/figP9_adc.pdf",
+    "bytes": 20637,
+    "sha256": "32cb6cfb8009bd5109b6481e9412df661a0d8097d71a803615a0e506f1a67179"
+  },
+  {
+    "ruta": "informe/figuras/figP9_cascada.pdf",
+    "bytes": 180473,
+    "sha256": "a2c66ca9fbabc6faeac0fad7894257bea3df56d191c8563e00458b167dc57174"
+  },
+  {
+    "ruta": "informe/figuras/figP9_fs.pdf",
+    "bytes": 138842,
+    "sha256": "7885026da3d6c64539c6224e21d712c6b4b7120d45b9f2af518a94e607f1f5fe"
+  },
+  {
+    "ruta": "informe/figuras/figP9_respuesta.pdf",
+    "bytes": 211180,
+    "sha256": "a54ecceb375a09ac7996c1c267b5996145699b9db24b3f539643bc25542c795e"
+  },
+  {
+    "ruta": "informe/notas/notas_P1_P3.md",
+    "bytes": 4773,
+    "sha256": "7b5c57fec5e87c262661a19cc0a00e6440719b2b5ff060361669fb25cb2cd7ab"
+  },
+  {
+    "ruta": "informe/notas/notas_P3f_P5.md",
+    "bytes": 7840,
+    "sha256": "088d444f44ca6d932c1d2d66e0a767a736c297802ccde8e3840657ce4b31390e"
+  },
+  {
+    "ruta": "informe/notas/notas_P6_P10_P13.md",
+    "bytes": 12941,
+    "sha256": "7ba983dbb30b23658e1dbb0e5c6ec691909779c7dce43569d073b39e7a05c3ca"
+  },
+  {
+    "ruta": "informe/notas/notas_P8_P9.md",
+    "bytes": 8598,
+    "sha256": "e98f0cc75cb8a3f07e2e59faa3017e177fc01e69e7a0a94292d46e8e371d776c"
+  },
+  {
+    "ruta": "informe/notas/notas_firmware_P10_P13.md",
+    "bytes": 8918,
+    "sha256": "c154b4da434ed6800a125dcfff854fd74f016f8949b94bb41026462751e3ba09"
+  },
+  {
+    "ruta": "informe/notas/resultados_hardware.md",
+    "bytes": 2086,
+    "sha256": "dcefc032d66cb3bd5bc33c40c28a06afc84211ed77384616b601564422ea012b"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/generar_senales.m",
+    "bytes": 2170,
+    "sha256": "fcb9df54e468435bec6583cecbcdd10ee907814cb7e92fef595ad1b708bb9541"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p1_banco_polifasico.m",
+    "bytes": 6200,
+    "sha256": "0455245878b6fe7e7c6ae9addf0ff7c2680224157c3d9b684b5fc0d737e75c7c"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p2_psicoacustico.m",
+    "bytes": 6693,
+    "sha256": "b2688b61fd06c2e6f2d1a5c95080b6ab6dc2029e4e47f005458f079e1e0eaf27"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p3_mdct.m",
+    "bytes": 8682,
+    "sha256": "a9838c8b7d3cd71610a7b0ead6f9e74fb4cdff26fd57211b47caf47f22f3d75b"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p3f_preeco.m",
+    "bytes": 3259,
+    "sha256": "c74754c69bd66e95bef32ec350bb9ff00aa0c8071afd5a9094da7d40774e4976"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p4_cuantificacion.m",
+    "bytes": 9588,
+    "sha256": "998487784f8719438fbca6accedddf75ccb68f94642a017f17629ac013099440"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p5_flujo_bits.m",
+    "bytes": 4829,
+    "sha256": "39414f8570ae0eb7742a41c003aef31c3d20d8743bf514a6ae96eb648101705e"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p6_evaluacion.m",
+    "bytes": 10668,
+    "sha256": "ec181b7b22ad522a0ad5e63b0855cd90508fa3e207748b703ed41c00abddd7de"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p6d_mushra.m",
+    "bytes": 3229,
+    "sha256": "c78fd35367ab2325ffab382e67ff5d4af2157bd51e0787cbd4e17c61e0f9b5df"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p6d_mushra_preparar.m",
+    "bytes": 1737,
+    "sha256": "8330347d6d8d36594244d585934bf6284b71adf54519da9ebbddbdf987f13221"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/p6d_mushra_resultados.m",
+    "bytes": 1893,
+    "sha256": "7061fcc80dcaaebe3c25a2c49000ed8c1cba740bc1bdaa1434ef0d3385b2030a"
+  },
+  {
+    "ruta": "parte1_mp3/analisis/validar_tablas.m",
+    "bytes": 1957,
+    "sha256": "c710d9f511f9351c05cf3fffa8412c02a8d5c1a32dc049959b2047ccba9113e4"
+  },
+  {
+    "ruta": "parte1_mp3/codec/alias_reconstruction.m",
+    "bytes": 390,
+    "sha256": "360d8f327da468b127bb1f8c9e76a7570b85b669cde82343044a0b44dbfc283c"
+  },
+  {
+    "ruta": "parte1_mp3/codec/alias_reduction.m",
+    "bytes": 505,
+    "sha256": "801921a145bb61feaeb193ac085896177940ea62dbac0f50166dd51d2664853e"
+  },
+  {
+    "ruta": "parte1_mp3/codec/amplificacion.m",
+    "bytes": 602,
+    "sha256": "8505a1741894b4cc8520a312a31a521f1f8c5361d529f90c8676aab81291bbe2"
+  },
+  {
+    "ruta": "parte1_mp3/codec/bits_parte2.m",
+    "bytes": 888,
+    "sha256": "d22385f899955e092e33f13302f77a67138c27642b16a7e3c8579ed856159909"
+  },
+  {
+    "ruta": "parte1_mp3/codec/calc_xmin.m",
+    "bytes": 788,
+    "sha256": "822ba13b3f20b956487a6b8ce5bbe1fbce9cc47dc6517d45e9a4cf451a47c156"
+  },
+  {
+    "ruta": "parte1_mp3/codec/cargar_huffman.m",
+    "bytes": 1720,
+    "sha256": "66c78d78be75d703bdc96e5e4d3a0260933cf5d835681aad26301c662e22f024"
+  },
+  {
+    "ruta": "parte1_mp3/codec/contar_bits.m",
+    "bytes": 1028,
+    "sha256": "34164b94fe22d777c57b94c455643e5237f9fcaa350ac16419b276f6b931059f"
+  },
+  {
+    "ruta": "parte1_mp3/codec/cuantificar.m",
+    "bytes": 272,
+    "sha256": "25e784afb0300b4eb34a8bc6e4e52497f2bcd5198df6a8796114b2bec1893690"
+  },
+  {
+    "ruta": "parte1_mp3/codec/elegir_tabla.m",
+    "bytes": 1217,
+    "sha256": "cf8ab4b6ab10cf9621e2a3c29e566aaefeba66abb0c1a33dfe5d35140e49acfb"
+  },
+  {
+    "ruta": "parte1_mp3/codec/escribir_factores.m",
+    "bytes": 791,
+    "sha256": "9c596526b49a71611f0eceeabfd43c52efc8bfe2207aa8698691e8a18ccf11e0"
+  },
+  {
+    "ruta": "parte1_mp3/codec/escribir_huffman.m",
+    "bytes": 1491,
+    "sha256": "9303db59dce973900d481ab185e8c6799bf9c23cc7fdc42adc9e6a457410276e"
+  },
+  {
+    "ruta": "parte1_mp3/codec/format_frame.m",
+    "bytes": 1209,
+    "sha256": "6cf0f14947ad1a8f018d69fc0b0ff9c0440a93a9d8be538ec51f883e14b0d24f"
+  },
+  {
+    "ruta": "parte1_mp3/codec/hybrid_mdct.m",
+    "bytes": 1029,
+    "sha256": "3538bb9350ada9dab058e32ef3a9d8b9f499af465e93493d636ccf3582449d7b"
+  },
+  {
+    "ruta": "parte1_mp3/codec/imdct_hibrida.m",
+    "bytes": 685,
+    "sha256": "db5978d6e79c5a3946e9794a1b252a9a7d6f46a57d48d8c0d0dafddd2983a3b6"
+  },
+  {
+    "ruta": "parte1_mp3/codec/inner_loop.m",
+    "bytes": 1213,
+    "sha256": "b67d64f3fcbea270c3ff32aa11b57071e3aaf141f88217ce8944fe09137548b2"
+  },
+  {
+    "ruta": "parte1_mp3/codec/mp3_config.m",
+    "bytes": 4514,
+    "sha256": "29a16339643c0c2daaf54c4fca0176f60eb246b13ca3942fb4c07501ce8390dd"
+  },
+  {
+    "ruta": "parte1_mp3/codec/mp3_decode.m",
+    "bytes": 7387,
+    "sha256": "d6a94f7b1f7ed50d641368169e399f025064da916733ab386a7d21c24908cf96"
+  },
+  {
+    "ruta": "parte1_mp3/codec/mp3_encode.m",
+    "bytes": 6530,
+    "sha256": "c2d2b05abe640138a69223634ef9be87f3aa200209caec34581a835f5e7d5cda"
+  },
+  {
+    "ruta": "parte1_mp3/codec/mp3_state_init.m",
+    "bytes": 1150,
+    "sha256": "6bb1a09fd25c89dc3b6cbe0e061fac618cf722d093abecb575dbe89875813ac2"
+  },
+  {
+    "ruta": "parte1_mp3/codec/outer_loop.m",
+    "bytes": 3032,
+    "sha256": "7aedf5f583a6f25fe9e315201e892ab6e2dd51225ffbd2a4eab8c86480a30836"
+  },
+  {
+    "ruta": "parte1_mp3/codec/polyphase_analysis.m",
+    "bytes": 468,
+    "sha256": "4152330a660219aca50b63c7d76dd79fbc1ea45e32e0eab1ec97810010ec6a36"
+  },
+  {
+    "ruta": "parte1_mp3/codec/polyphase_synthesis.m",
+    "bytes": 532,
+    "sha256": "f50a9534b62d24f2f344e3a05d2f5b7a07a3beddca7c7ab386bd665cc63eda73"
+  },
+  {
+    "ruta": "parte1_mp3/codec/psymodel2.m",
+    "bytes": 4210,
+    "sha256": "0c8af5fac3cf760ac4cec24a361ea2c196de425e92c67af6f6572a11bc06cabe"
+  },
+  {
+    "ruta": "parte1_mp3/codec/recuantificar.m",
+    "bytes": 209,
+    "sha256": "0d562e09f8b9d915dd7f36408e9714e8b539539655c1305af6ae1bd03baa4518"
+  },
+  {
+    "ruta": "parte1_mp3/codec/regiones_huffman.m",
+    "bytes": 1059,
+    "sha256": "c775d828fb8b26b6fdc94a1fe180fdc3bc0d05a8e47d290ba300c1357b3b8501"
+  },
+  {
+    "ruta": "parte1_mp3/main_parte1.m",
+    "bytes": 1162,
+    "sha256": "ca3d1b9c3bf117a9f649a09302fe9d23132eb38d3fa364cae0399f605f9dbc9e"
+  },
+  {
+    "ruta": "parte1_mp3/prueba.mp3",
+    "bytes": 16301,
+    "sha256": "073923d2104a6fbb863161ad990d11bae0fcd2ef4420055e5dd49f4decf4cdc6"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/alias_ci.txt",
+    "bytes": 55,
+    "sha256": "c6661e223e0ce34abbdc7506b7bd21c969c20c2e28983fa1e3f525fc51a553b8"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/fuente/transcribir_tablas.py",
+    "bytes": 5515,
+    "sha256": "057197d489ef74417305dc072b130d6c2bfe506a143dba6a594a2e17043a8a5c"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/indice.txt",
+    "bytes": 482,
+    "sha256": "2f29489a5f5323c488f4060e6570e248e96e908aaa37228226bc2f8a65966048"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_01.txt",
+    "bytes": 51,
+    "sha256": "8ae9947ec25b60d9f6b9bcc3393f7e4fb563aa3459e02f5d00f190002f140db2"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_02.txt",
+    "bytes": 114,
+    "sha256": "649426cb3601dd81ea708e6641b921e70d1678fe15dbdb3cac99e0651456a97a"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_03.txt",
+    "bytes": 113,
+    "sha256": "61b7e6ab31e5904bbe159940cac19b765ecac3f89b0a80c0a81d5c8c6ca1b1b0"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_05.txt",
+    "bytes": 217,
+    "sha256": "1db8398ee6d78b5c8675417f83299e0beeb8ed73dd20e679a0317dc822f5e45a"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_06.txt",
+    "bytes": 201,
+    "sha256": "cf0f63c7f16b2a4a800ef0c0b056ee71f789abccaf52d0e02899faec3049f064"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_07.txt",
+    "bytes": 537,
+    "sha256": "56ef6eb8ddcb24dec6d5fdde6d4565f76d125c3d1fc7a46ea7f40f818ebb8804"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_08.txt",
+    "bytes": 542,
+    "sha256": "5967c2353b32899c6d5ffa9e01b2bcc49fcd6267260c4625f195a8a4bcc39ce8"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_09.txt",
+    "bytes": 495,
+    "sha256": "300049ec752c1645f7c66482dab104d055c8b5bf45bee5222c33e41d7eda824d"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_10.txt",
+    "bytes": 1042,
+    "sha256": "43e3b2565894379539d6a7fbd5437ec4c5ccbbb6c717562bcb4ff4b2268d5c02"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_11.txt",
+    "bytes": 984,
+    "sha256": "549732e8658bef54e6feabee2cec22632e73d400fb3ec5c03f2c3295b46a5179"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_12.txt",
+    "bytes": 929,
+    "sha256": "59d2cc1f7cf267adec21a5268fa8392b66187715bc461879cac3750a2e04e261"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_13.txt",
+    "bytes": 5235,
+    "sha256": "cd20b0f3bce8f113fac446481fe0926a530325e22ce04bb4de4ab7013aa2bd58"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_15.txt",
+    "bytes": 4682,
+    "sha256": "80b24c0b216d5e750177ac59f2a1ea7514506c3d200cc3544eaf92c25ca8f547"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_16.txt",
+    "bytes": 5129,
+    "sha256": "887c10b8f5b13053cd9a2792eb4eac92ce5943433f7d4b814060f707ef90ffbc"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_24.txt",
+    "bytes": 4475,
+    "sha256": "53e518e4dee60a93ec420d62f12b7061795dd6ba874206008657c1ce500de48a"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_32.txt",
+    "bytes": 179,
+    "sha256": "b341c49f626004516b86aee2384520ae945a90e93f314ba8a7f055e0b377581d"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/huffman/tabla_33.txt",
+    "bytes": 165,
+    "sha256": "c95417a49f090be7d80568a3802bfc562f676fb69b0f57c85678f4eae5484d96"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/pretab.txt",
+    "bytes": 42,
+    "sha256": "93b0fce180cad0b0301332e3cbaa898932046890f17d32961b9b43b23b985249"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_cortos_32000.txt",
+    "bytes": 273,
+    "sha256": "49921aa8c53d1360233c009159fb46c5482b1341c695efda4762194332e71557"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_cortos_44100.txt",
+    "bytes": 271,
+    "sha256": "4f4ac702579bf63d9100446341b3ea71747a05a8a64244ad70a02d9c3acb977a"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_cortos_48000.txt",
+    "bytes": 279,
+    "sha256": "94f119d540e2e8bfd7b09fd5c1528a15fb40c9e25a3417d5b55c3380a71c3a4a"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_largos_32000.txt",
+    "bytes": 479,
+    "sha256": "9cd67c9b47263d0e46753fdae2e5c554155e74c286f3b0161f97dfeda4d89646"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_largos_44100.txt",
+    "bytes": 482,
+    "sha256": "5d183f51b207ed101a837fa49cea49cc06f203655673eac686e83ac36347c07b"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_a_sfb_largos_48000.txt",
+    "bytes": 488,
+    "sha256": "10b6af5f785beb9b39217fed51d54770aba18d581f4a552295ddb1fac53a5123"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_cortos_32000.txt",
+    "bytes": 1273,
+    "sha256": "20343582561bcd04ca735daade0ae2070ab75c715219eef6283f20c13c9dd055"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_cortos_44100.txt",
+    "bytes": 1186,
+    "sha256": "9ad3dfc317590a748f5e5e7903f6f96b8ef989a12cead08f3d89d34df30730e0"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_cortos_48000.txt",
+    "bytes": 1164,
+    "sha256": "d739fc7903a7e14483621c9d497996184e923477e8d5edb7a536c2c19265e523"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_largos_32000.txt",
+    "bytes": 1679,
+    "sha256": "b4f3bc1a23dc58fdcac75ef7208eedbc284ca86b190b45679e2f356d61ceaa22"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_largos_44100.txt",
+    "bytes": 1780,
+    "sha256": "dbbc8f037de2c330a44abd98e23b22ec44859f949c4f7b39c6b2da7a0867d4f1"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/psico_largos_48000.txt",
+    "bytes": 1756,
+    "sha256": "0797c6e150fd88d1a14a136c409eff9216aa69ab2d82c03ec9d0fd19eb92a6cd"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_cortos_32000.txt",
+    "bytes": 43,
+    "sha256": "c3bf54be2f89ca6968c626cc82a919a41391c53f1ae1420c87c4a2bb35c28c3e"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_cortos_44100.txt",
+    "bytes": 42,
+    "sha256": "b08432f0c1ef8430241be8bc43991fbe6342f2561984cd404d6bdd41656514af"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_cortos_48000.txt",
+    "bytes": 42,
+    "sha256": "d16f06c400e5654ad59d5a804cc705f3fc8b36477088b80a2e4cc5940f26148d"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_largos_32000.txt",
+    "bytes": 76,
+    "sha256": "c0b5c1d638557d58faff2d8efe9cda3c1e23caa194bdba92a3d6e31d51299dc5"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_largos_44100.txt",
+    "bytes": 75,
+    "sha256": "24bcac6964381ee88f8102e26b828a6d44a760574b96d3c00c303b4ba44d6314"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/sfb_largos_48000.txt",
+    "bytes": 75,
+    "sha256": "1d202d1420158a9eca96bd120918e38a4263b1c9c3860a320fcfbb43c5354a7c"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/ventana_C.txt",
+    "bytes": 6396,
+    "sha256": "208d8b0e3e1aefa5bca79fbe93d4bc83818848c7e500ad810faac23e9092c2cd"
+  },
+  {
+    "ruta": "parte1_mp3/tablas/ventana_D.txt",
+    "bytes": 6396,
+    "sha256": "1a3be85350b7fa985e3255578b6a660ac008db48b7757d3b0849e5cca55f74c4"
+  },
+  {
+    "ruta": "parte1_mp3/util/alinear.m",
+    "bytes": 751,
+    "sha256": "1a38e6841a52786020b242351560898c4cc658ac49ac494d8b96bd9fc4c2c29b"
+  },
+  {
+    "ruta": "parte1_mp3/util/guardar_fig.m",
+    "bytes": 488,
+    "sha256": "daf779f56885f3551ccbc573cc5e81973996fc6fcf1011182f69279f696fcb53"
+  },
+  {
+    "ruta": "parte1_mp3/util/guardar_resultados.m",
+    "bytes": 923,
+    "sha256": "38b817a0c06339b9a18ce1c5044cdd5872ab1988f1031acf5c21effe0d2c1337"
+  },
+  {
+    "ruta": "parte1_mp3/util/leer_wav.m",
+    "bytes": 178,
+    "sha256": "0bcc49552608a74237d33420bceb90a4f4796f3e22f418882dbe211225d677cf"
+  },
+  {
+    "ruta": "parte1_mp3/util/metricas_audio.m",
+    "bytes": 596,
+    "sha256": "a148daed22966b59f67dd87551f8195475da0301fa161b99a7b2a3fec66b2792"
+  },
+  {
+    "ruta": "parte1_mp3/util/nmr_medida.m",
+    "bytes": 3744,
+    "sha256": "a82613fefa6d46e7b769d45f1a2f9dc4e9e67abaf1b0902843184f0510732417"
+  },
+  {
+    "ruta": "parte1_mp3/util/rutas.m",
+    "bytes": 452,
+    "sha256": "600608e93871fbdf6e3d6c09a9ef3bd36e4ddb4465291b1975ccca64aff134b5"
+  },
+  {
+    "ruta": "parte1_mp3/util/snr_banda.m",
+    "bytes": 386,
+    "sha256": "ca92b9710efc8dd491c18173bc70e85f06a869de980f672240ba7b38e15c2ec7"
+  },
+  {
+    "ruta": "parte2_firmware/.clangd",
+    "bytes": 37,
+    "sha256": "779cb0f49f3ef80e7574d8de600fd797fcb563e2a478e336d53f89a4d017d02c"
+  },
+  {
+    "ruta": "parte2_firmware/CMakeLists.txt",
+    "bytes": 108,
+    "sha256": "946170729a61504f6a3840d48c4cf41604cf5c98cefd581d93b2089f2e7e7d7f"
+  },
+  {
+    "ruta": "parte2_firmware/README.md",
+    "bytes": 8709,
+    "sha256": "38ee27e6fc41d737f81510630969df90edceb6abd1196045c2392ebd75c2a87f"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/CMakeLists.txt",
+    "bytes": 297,
+    "sha256": "9681530e9532c521636e4dfb03514c5e4573797feb6773cc7b8879dda4ff1a30"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/LICENSE",
+    "bytes": 11357,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/ORIGEN.txt",
+    "bytes": 297,
+    "sha256": "70181a7aaea706e652bdca9fcbbec3724cc6934ac0e25ecf0b21b53e7369354c"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/README.md",
+    "bytes": 1091,
+    "sha256": "60ffca361547426d40d75f249fdaeba513cd5d082c993ddfa4ad02b44c1c577e"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/idf_component.yml",
+    "bytes": 171,
+    "sha256": "74dbdf860051651b3edf65204b9bb9934e1aec564fa6896a185ccc1767a31cc8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/LICENSE.txt",
+    "bytes": 1551,
+    "sha256": "86cd65f6dd725044f6cd23e8ddab1dd447722d58b74bc6b9a3a13088fa8b44fa"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/RCSL.txt",
+    "bytes": 44006,
+    "sha256": "b1b22032413a5918f4157f3a182bd4c72f3642ee4eaa421f7da0f968499755e8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/RPSL.txt",
+    "bytes": 30146,
+    "sha256": "6dd3ee442f128b1c4dbbd84f855d662d5127c22d96c3631c0ef89d26407e628a"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/mp3dec.c",
+    "bytes": 17383,
+    "sha256": "12e5812e82e9c2115835860a4629e9438894e83f11ed2301da8abab1080ce700"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/mp3tabs.c",
+    "bytes": 6890,
+    "sha256": "4a3a7cc12063cdfb65fcc91465bff1e20fb9a65c3c51bec6549c4516f68f1cfc"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/LICENSE.txt",
+    "bytes": 1551,
+    "sha256": "86cd65f6dd725044f6cd23e8ddab1dd447722d58b74bc6b9a3a13088fa8b44fa"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/RCSL.txt",
+    "bytes": 44006,
+    "sha256": "b1b22032413a5918f4157f3a182bd4c72f3642ee4eaa421f7da0f968499755e8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/RPSL.txt",
+    "bytes": 30146,
+    "sha256": "6dd3ee442f128b1c4dbbd84f855d662d5127c22d96c3631c0ef89d26407e628a"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/mp3common.h",
+    "bytes": 4369,
+    "sha256": "496e0f2eb520d6a34152530a5ab7c475bdc2c29cc45ca1f60e0e502cdca7574f"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/mp3dec.h",
+    "bytes": 4323,
+    "sha256": "2119a75476d2a98c3447de28a7771aeb549cc42d5527de029bdea434d7339cec"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/mpadecobjfixpt.h",
+    "bytes": 4724,
+    "sha256": "88f4d6c38642f045990197c6c63e75a8f5996a53dfcfcad1b04865b4faf72aca"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/pub/statname.h",
+    "bytes": 3574,
+    "sha256": "542c7f935f06fa3049c2973a6046404f67a81d4e267662a62492165a692c3021"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/readme.txt",
+    "bytes": 6395,
+    "sha256": "8ec9fec7c8e08fb8a3aef9bf419b504a668db3469ee2db5320efa5dff7ccb35e"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/LICENSE.txt",
+    "bytes": 1551,
+    "sha256": "86cd65f6dd725044f6cd23e8ddab1dd447722d58b74bc6b9a3a13088fa8b44fa"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/RCSL.txt",
+    "bytes": 44006,
+    "sha256": "b1b22032413a5918f4157f3a182bd4c72f3642ee4eaa421f7da0f968499755e8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/RPSL.txt",
+    "bytes": 30146,
+    "sha256": "6dd3ee442f128b1c4dbbd84f855d662d5127c22d96c3631c0ef89d26407e628a"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/assembly.h",
+    "bytes": 10588,
+    "sha256": "6b77482bed1651d427fd1ab487fb5a6ced89eba71b8911fb3cd2e042a9d7ee34"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/bitstream.c",
+    "bytes": 14852,
+    "sha256": "32d214fe0827be15a600f9b5c1561e1b8c268eca24155e086bcfce2bb661c6d8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/buffers.c",
+    "bytes": 6182,
+    "sha256": "c65d4eda21e2134f814e86c46a0f51e9b10cb819f7a394d5191706b03f84fd51"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/coder.h",
+    "bytes": 11506,
+    "sha256": "b783839d1bcb5b099a8a56de8aec1ff156fe5dcb77410487631f13d02f2350dc"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/dct32.c",
+    "bytes": 10442,
+    "sha256": "26553106859ecb0081897d8c3754246090d6824bd95ccc227dbb5fc58e07afad"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/dequant.c",
+    "bytes": 6622,
+    "sha256": "9c143abfa37e7e4cc09947066f0ed1391b2a1bf7aae88975bca9125f891976a0"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/dqchan.c",
+    "bytes": 11952,
+    "sha256": "36076fe55b2cb39303906e7d67e69d2e1384d4525a9664a1bfe822ba35174e3f"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/huffman.c",
+    "bytes": 16640,
+    "sha256": "3d1d191eb4fe943d649c7cc0902020ad1f354998aac282d7a9083390c873a40a"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/hufftabs.c",
+    "bytes": 41605,
+    "sha256": "e30301d7b5a82735d347c8544371aa64efa6bef47bb159e518be01805e26da9d"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/imdct.c",
+    "bytes": 27763,
+    "sha256": "96379a2d2bebd07963d137cf871a90087ef05283747b3e84d5732914edb77778"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/polyphase.c",
+    "bytes": 9155,
+    "sha256": "30630c48ed81f40b1c93f644742b68f4ee7c2af40203973a5e315109646fc25e"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/scalfact.c",
+    "bytes": 13659,
+    "sha256": "a2c69b5d0b6cdb92409d61e7f86e7b29f0bde856f6480b923fab28cbfd641c8a"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/stproc.c",
+    "bytes": 10485,
+    "sha256": "96d93d8abf85368047e205740b7acbd07c4a7f2ea7d30ea7a642b5bd684fb0fd"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/subband.c",
+    "bytes": 3865,
+    "sha256": "6c69ffeb35d9b529b4835d18d34016d442b1d7ef7c58dd2bb17141d81070c1d8"
+  },
+  {
+    "ruta": "parte2_firmware/components/libhelix-mp3/libhelix-mp3/real/trigtabs.c",
+    "bytes": 14758,
+    "sha256": "f23ef3a16bcae0570978bbd5f2113442d986ca4ee2d1c22e01778a6b92acfbc5"
+  },
+  {
+    "ruta": "parte2_firmware/dependencies.lock",
+    "bytes": 515,
+    "sha256": "fda9b7bb6949a30f782166ca045591b2728bd71c3ba5c12b4fe333959711bb73"
+  },
+  {
+    "ruta": "parte2_firmware/herramientas/esp32_captura.m",
+    "bytes": 1743,
+    "sha256": "8d782259b359f8883a047d485d52e13fab0d6fe44fb41e7401aaf3447b437e56"
+  },
+  {
+    "ruta": "parte2_firmware/herramientas/esp32_capturas.m",
+    "bytes": 1498,
+    "sha256": "4837f6900c1dfb6ddbad1a4ece501127377996fcbca66985814bbfa8398d5350"
+  },
+  {
+    "ruta": "parte2_firmware/herramientas/esp32_comando.m",
+    "bytes": 434,
+    "sha256": "6e3d7b812d38f60c26da27d96e8ebb678b6445b6fd771056f75dcc552faa8b59"
+  },
+  {
+    "ruta": "parte2_firmware/herramientas/esp32_prueba.m",
+    "bytes": 1302,
+    "sha256": "82526c9612b8f7ecb577357d2f5ed88b9640977cbd9e3058427dfeab864961c7"
+  },
+  {
+    "ruta": "parte2_firmware/main/CMakeLists.txt",
+    "bytes": 416,
+    "sha256": "646d62becf7f627734d1d081fb7f953bc3756430c1e6c4144dbbff3a7c78036d"
+  },
+  {
+    "ruta": "parte2_firmware/main/audio_io.c",
+    "bytes": 5264,
+    "sha256": "e6c93a7208d144207662cc1aa6bd43fdd71322cfe5af9cc925f53123c6fea73b"
+  },
+  {
+    "ruta": "parte2_firmware/main/audio_io.h",
+    "bytes": 823,
+    "sha256": "eeddc0e0c484998e74fd6a39b96a7246432d64de8b799570fecac34aac0bc3ab"
+  },
+  {
+    "ruta": "parte2_firmware/main/coef_p8.h",
+    "bytes": 1635,
+    "sha256": "19820b4c7974526480778e9256f97e58f073d26dc17e83967dcdda0f2c9a71dc"
+  },
+  {
+    "ruta": "parte2_firmware/main/comandos.c",
+    "bytes": 26037,
+    "sha256": "11ca784e7d8802d1cca47b6cede0d1118625dbe8f22f8ad8d2195118a6a2d7fb"
+  },
+  {
+    "ruta": "parte2_firmware/main/comandos.h",
+    "bytes": 103,
+    "sha256": "8ece6e60f92bd0692fb6cb462793d136ce0d9078f6a83ba0278fec5a0159a4b2"
+  },
+  {
+    "ruta": "parte2_firmware/main/config.h",
+    "bytes": 1907,
+    "sha256": "de74bc0a77726bc24ea2a3ed9c647c1829225c5dcf33b369cb3271d535ade3ab"
+  },
+  {
+    "ruta": "parte2_firmware/main/dac_tono.c",
+    "bytes": 1064,
+    "sha256": "94fd1710a85f26b341746c8922af8bbf4b89595c77848ed2138e703700a7555c"
+  },
+  {
+    "ruta": "parte2_firmware/main/dac_tono.h",
+    "bytes": 461,
+    "sha256": "24ab8ca538a0644dcb38bb3b5dbf9852d8b77544f542c862368fae0ecfebee09"
+  },
+  {
+    "ruta": "parte2_firmware/main/dsp_cadena.c",
+    "bytes": 8951,
+    "sha256": "3efcbec4de0f5b79c7f183daa552303cd34ec8412ce998c1aef7ad883ac876f4"
+  },
+  {
+    "ruta": "parte2_firmware/main/dsp_cadena.h",
+    "bytes": 3838,
+    "sha256": "3d29ad7c09fe4f07a5b8f9d7444dc854a47c83473419b6d4667ec1df8e222b4d"
+  },
+  {
+    "ruta": "parte2_firmware/main/dwt.c",
+    "bytes": 3016,
+    "sha256": "e12838689c5fc01944299ed455e7858b387c7e06b10eb116f5dec236db10b65d"
+  },
+  {
+    "ruta": "parte2_firmware/main/dwt.h",
+    "bytes": 525,
+    "sha256": "fa760356d933047e3a68adcd625f88f9885ea4395baeef989967a03da5dfc241"
+  },
+  {
+    "ruta": "parte2_firmware/main/estado.h",
+    "bytes": 3956,
+    "sha256": "28744ed43f4c77c5416dee885cb699e56850d5d5becfa0e2c47bc67aaf8dd08b"
+  },
+  {
+    "ruta": "parte2_firmware/main/fuente5x7.h",
+    "bytes": 5929,
+    "sha256": "f8f6db178fa5d955bcca66887a99f9e26007bbc361565bb205b464f2383e71c9"
+  },
+  {
+    "ruta": "parte2_firmware/main/grabador.c",
+    "bytes": 2990,
+    "sha256": "03b94e5b396da365d72bddf7819bbbf21d8ba678e4664fba828e3e915a16147e"
+  },
+  {
+    "ruta": "parte2_firmware/main/grabador.h",
+    "bytes": 1585,
+    "sha256": "248691c14f6cbdc68160fea8af47b4605b229579447fe9c28fd07088b55e4b02"
+  },
+  {
+    "ruta": "parte2_firmware/main/idf_component.yml",
+    "bytes": 136,
+    "sha256": "08648641f6ecec01bf1c2bb1ca6f221bc9db73c8af45435223fca8bc739a1d54"
+  },
+  {
+    "ruta": "parte2_firmware/main/ima_adpcm.c",
+    "bytes": 4206,
+    "sha256": "e579e84010ba90a02495b2f42d6a002931719ca76293e703e9ed32f9bbc29311"
+  },
+  {
+    "ruta": "parte2_firmware/main/ima_adpcm.h",
+    "bytes": 1321,
+    "sha256": "502aa5c090605db065a910096c0ff1c2938471cde301a50a6fa253f2a2fa5cc3"
+  },
+  {
+    "ruta": "parte2_firmware/main/interfaz.c",
+    "bytes": 14192,
+    "sha256": "1171868c50a0e200e13b100460ad5882ad188ca65ab0fbf3d303182ea8080c79"
+  },
+  {
+    "ruta": "parte2_firmware/main/interfaz.h",
+    "bytes": 1571,
+    "sha256": "af441d277ddba550ce6e4b06ab64dd81f8fd018f3f97ff5d757d888a6cedc9e0"
+  },
+  {
+    "ruta": "parte2_firmware/main/lector_audio.c",
+    "bytes": 8304,
+    "sha256": "32560fa55a13aa26dcd7a97d002c4c428ba1f353570f24f449a960910c517578"
+  },
+  {
+    "ruta": "parte2_firmware/main/lector_audio.h",
+    "bytes": 2075,
+    "sha256": "c23afea615cccd13a7c09d98f9c58940c5210230b4bc3bef417c7b1bc39e8e6d"
+  },
+  {
+    "ruta": "parte2_firmware/main/main.c",
+    "bytes": 3514,
+    "sha256": "3d6f888b0b55908828adce883827f6cfef32405f6c9bd5681d05d007e3f54474"
+  },
+  {
+    "ruta": "parte2_firmware/main/pantalla.c",
+    "bytes": 6887,
+    "sha256": "abdf9eb031f23050ee507822cfb952471f55e85ffa6a9d7f456d0f4d9f405c18"
+  },
+  {
+    "ruta": "parte2_firmware/main/pantalla.h",
+    "bytes": 457,
+    "sha256": "9216cf5f7181c5ce3f8bbcb1b7f5d8085aeb50793f45ecc5d9f3d84ae23c5d2b"
+  },
+  {
+    "ruta": "parte2_firmware/main/potenciometros.c",
+    "bytes": 3824,
+    "sha256": "c3c5a2c7ba6bbe4171d533cf1baec0b0124828b05aabd9164c150e0640f7431f"
+  },
+  {
+    "ruta": "parte2_firmware/main/potenciometros.h",
+    "bytes": 373,
+    "sha256": "b8442cdeb596eca7e42616226b00777a87801a9b4a359415ce74720f03b5decb"
+  },
+  {
+    "ruta": "parte2_firmware/main/sd_io.c",
+    "bytes": 11870,
+    "sha256": "5311215688e6d353d76d64e16dbd46c93725917f99bf12ee3f4d9b004c5d7eb4"
+  },
+  {
+    "ruta": "parte2_firmware/main/sd_io.h",
+    "bytes": 1713,
+    "sha256": "7b28dd221b4bb74623e6f7b3099565ee5a8f6abc3a46ab730e290479bfcf636f"
+  },
+  {
+    "ruta": "parte2_firmware/main/tarea_dsp.c",
+    "bytes": 20680,
+    "sha256": "1cf23f82b692899231a9871b47106b0f0566cb847907fb2b457f7990841813d0"
+  },
+  {
+    "ruta": "parte2_firmware/main/tarea_dsp.h",
+    "bytes": 778,
+    "sha256": "09a24246cd401df2ae5d2b2c037fee2025c2481375b30c0be41d5b4a09581d6f"
+  },
+  {
+    "ruta": "parte2_firmware/main/wavelet_rt.c",
+    "bytes": 3937,
+    "sha256": "d791d5cc27bfec1d6e0fbe05c14bb6660e950d4c6780f2eaab02c8106555ea50"
+  },
+  {
+    "ruta": "parte2_firmware/main/wavelet_rt.h",
+    "bytes": 1764,
+    "sha256": "c1174b3d3a596ad0d7c01bfba0c80a268ce359b0afcdffeeb3f66b0e67567a59"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/comparacion_tasa_distorsion.m",
+    "bytes": 1624,
+    "sha256": "69c70a9f17132942111f148874f19d5bae587fc6ede38b7f3728794a018753cc"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/dwt_convolucion.m",
+    "bytes": 959,
+    "sha256": "a1d267e77ccf821d68f976b5cc0a81bf8a88e7fcc90184573fe2dd777ce127c4"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/dwt_lifting.m",
+    "bytes": 977,
+    "sha256": "62b8eae5f983990189f0a3a91f6ba7d6ab2ba9febbb9cf83f51734a48d2e8eb6"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/exportar_cabecera_c.m",
+    "bytes": 1229,
+    "sha256": "ec14d8c29024764f09d04d188c5122cf558e7bd61f76d061e70f555a02e81156"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/idwt_lifting.m",
+    "bytes": 733,
+    "sha256": "e88c3c3948a639a9cb391759325cabeb0f2e196c8624e5f57743db575e2e58b1"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/ima_adpcm_cod.m",
+    "bytes": 1669,
+    "sha256": "6e4c318cc255c438a6cd5922fd78d78098f272074924ca3373729e5b63d75b26"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/ima_adpcm_dec.m",
+    "bytes": 885,
+    "sha256": "7ee3212d094da80c32d3e5221328c1238756f542f9362ae75816e138f824cf82"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/ima_tablas.m",
+    "bytes": 628,
+    "sha256": "5f8042ae946d1354bf174166f9d490b982782a9dea71a0516090098ea5fadd65"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/main_parte2.m",
+    "bytes": 684,
+    "sha256": "20e96795fbc53e3d2d62c96833e30410b48061bf08ca3d9181363834c4d22406"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p10_adpcm.m",
+    "bytes": 5942,
+    "sha256": "ae2ae93ab3691b027912e58890c327bc7fa6e4a1e38809276d40167832ad6b11"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p13_wavelet.m",
+    "bytes": 9282,
+    "sha256": "a8f26a07b31d21b43c3e111b48d478ca55404ad6d5a1512c2c15ae0087b62ec8"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p7d_ruido.m",
+    "bytes": 2953,
+    "sha256": "7d77a6a1e71ad201111606c25bc4b32b4aac20d157bf64d88ace6bef3d1ee6e1"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p8_filtros.m",
+    "bytes": 11161,
+    "sha256": "1c816caebf268368ff6e6832f3bc8112a16c6c1ac357ab374e453768471f5675"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p8e_esp32.m",
+    "bytes": 3242,
+    "sha256": "b331742af384726e46439d7387dc44533ec1bd46324c4f6ccbd5509abad78f48"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p9_ecualizador.m",
+    "bytes": 7526,
+    "sha256": "9f50eaa91affbf20b74850f4e0215c386a241772a4ce030fec6d0a52656af384"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/p9e_adc.m",
+    "bytes": 1793,
+    "sha256": "c8a1d59abfcbe1ed6ddf966328763d85885c1883f5e2d2a151eb0a6b064cf09e"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/rbj_biquad.m",
+    "bytes": 1364,
+    "sha256": "d6975cbcb1bcc09e05272fc87087589bece6b1e9e6040cc3da0c68abbb38c285"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/wav_ima_escribir.m",
+    "bytes": 1244,
+    "sha256": "355d76c6e0294b6ff3a66224d0dadbb7b9ddbef9f34ff6fa2b4230a3656382cf"
+  },
+  {
+    "ruta": "parte2_firmware/matlab/wav_ima_leer.m",
+    "bytes": 1021,
+    "sha256": "7b147fca1a18fc8566f4d3d4c33b3860d57cf09f70d9b4c84bbab5c5160a861a"
+  },
+  {
+    "ruta": "parte2_firmware/prueba_modulos/CMakeLists.txt",
+    "bytes": 111,
+    "sha256": "9de24d5caf739661b261cb9c8148a957adac35ca76d349662c55751e1c02fd63"
+  },
+  {
+    "ruta": "parte2_firmware/prueba_modulos/main/CMakeLists.txt",
+    "bytes": 174,
+    "sha256": "e3c74294e6946623a3dbe61a5c2d8e482ea9d536030a46228fbc21ead06b536d"
+  },
+  {
+    "ruta": "parte2_firmware/prueba_modulos/main/prueba.c",
+    "bytes": 11668,
+    "sha256": "8b7b5445d8d8fedb8edae861d9b44661be34acdcac22383ba33420f9a6089419"
+  },
+  {
+    "ruta": "parte2_firmware/prueba_modulos/sdkconfig.defaults",
+    "bytes": 64,
+    "sha256": "614780abfc09357a6759a8b2ca378cd7e9e70b9bc4038ac30ab12d5a435e9753"
+  },
+  {
+    "ruta": "parte2_firmware/sdkconfig.defaults",
+    "bytes": 1083,
+    "sha256": "1cedf3030a6aefd7a227204f8e53f711a9ec53997db5e50bcbc2a6558b6379d6"
+  }
+]

@@ -1,0 +1,43 @@
+CONTROLES MATEMATICOS INTERNOS: 38 / 38 satisfactorios.
+Semilla 41722; N Monte Carlo = 1000000; Delta = 1.
+No es una ejecucion del codec, una medicion ni una prueba de escucha.
+La version MATLAB se proporciona como apoyo y no se ha ejecutado aqui.
+
+OK  Umbral inicial optimo en amplitud = Delta/2
+OK  La constante de guia aproxima el primer umbral optimo
+OK  Mejora laplaciana para b/Delta=0.2
+OK  Contraejemplo laplaciano para b/Delta=2
+OK  Integracion independiente, beta=0.2
+OK  Integracion independiente, beta=1.0
+OK  Integracion independiente, beta=2.0
+OK  Integracion independiente, beta=10.0
+OK  Diferencia Monte Carlo a menos de 6 errores estandar, beta=0.2
+OK  Umbrales punto medio minimizan cada error, beta=0.2
+OK  Diferencia Monte Carlo a menos de 6 errores estandar, beta=1.0
+OK  Umbrales punto medio minimizan cada error, beta=1.0
+OK  Diferencia Monte Carlo a menos de 6 errores estandar, beta=2.0
+OK  Umbrales punto medio minimizan cada error, beta=2.0
+OK  Diferencia Monte Carlo a menos de 6 errores estandar, beta=10.0
+OK  Umbrales punto medio minimizan cada error, beta=10.0
+OK  Huffman: costo por fusiones = longitud media
+OK  Huffman: minimo entre longitudes admisibles para cuatro simbolos
+OK  Huffman: cota H <= L < H+1 del ejemplo
+OK  Huffman: ninguna palabra es prefijo de otra
+OK  Padding 64000: presupuesto acumulado a menos de un byte
+OK  Padding 64000: tasa exacta al cerrar periodo de 49 tramas
+OK  Padding 96000: presupuesto acumulado a menos de un byte
+OK  Padding 96000: tasa exacta al cerrar periodo de 49 tramas
+OK  Padding 128000: presupuesto acumulado a menos de un byte
+OK  Padding 128000: tasa exacta al cerrar periodo de 49 tramas
+OK  Padding 192000: presupuesto acumulado a menos de un byte
+OK  Padding 192000: tasa exacta al cerrar periodo de 49 tramas
+OK  Reserva: nunca negativa ni mayor que 511 bytes
+OK  Reserva: main_data_begin coincide con distancia en flujo principal
+OK  Reserva: conservacion del presupuesto
+OK  Reserva: transitorio ilustrativo usa mas de su capacidad fisica
+OK  Error Huffman: ejemplo con cambio de numero de simbolos
+OK  SNR: igual energia de error produce igual SNR global
+OK  SNR: mismo SNR, distinto cumplimiento de mascara
+OK  INMP441: reloj a 32 kHz dentro de limites publicados
+OK  INMP441: limite de banda digital a 32 kHz
+OK  Contrato: duracion de 256 muestras a 32 kHz = 8 ms

@@ -1,0 +1,459 @@
+{
+  "semilla": 41721,
+  "checks": [
+    {
+      "prueba": "P1a: directo y polifasico, C artificial",
+      "error": 1.4175327578413999e-12,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P2b: c tono Hann N=1024",
+      "error": 2.0725815178084773e-15,
+      "tolerancia": 1e-12
+    },
+    {
+      "prueba": "P2b: c tono Hann N=256",
+      "error": 1.563208211799862e-15,
+      "tolerancia": 1e-12
+    },
+    {
+      "prueba": "P2c: promedio ponderado de ejemplo",
+      "error": 0.0,
+      "tolerancia": 1e-15
+    },
+    {
+      "prueba": "P3a: identidad 2/N C^T C",
+      "error": 8.071111788499584e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: operador corto real y envolvente equivalente",
+      "error": 1.887379141862766e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador L-L",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador L-I",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador L-C",
+      "error": 3.0495149786269336e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador L-P",
+      "error": 3.820229610739144e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador I-L",
+      "error": 3.636576723625468e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador I-I",
+      "error": 3.636576723625468e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador I-C",
+      "error": 3.147608257733205e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador I-P",
+      "error": 3.7182548654962e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador C-L",
+      "error": 3.636576723625468e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador C-I",
+      "error": 3.636576723625468e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador C-C",
+      "error": 1.5543122344752192e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador C-P",
+      "error": 3.7182548654962e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador P-L",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador P-I",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador P-C",
+      "error": 3.0495149786269336e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: ecuacion (8) frente a operador P-P",
+      "error": 3.820229610739144e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera L-L",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera L-I",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera I-C",
+      "error": 3.147608257733205e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera I-P",
+      "error": 3.7182548654962e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera C-C",
+      "error": 1.4337886037384558e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera C-P",
+      "error": 3.7182548654962e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera P-L",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3b: reconstruccion en frontera P-I",
+      "error": 3.735397855208904e-15,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3a-b: reconstruccion de secuencia completa sin bordes",
+      "error": 2.042810365310288e-14,
+      "tolerancia": 1e-11
+    },
+    {
+      "prueba": "P3c: aplicar dos veces la inversion",
+      "error": 0.0,
+      "tolerancia": 0
+    },
+    {
+      "prueba": "P3c: orientacion impar tras modulacion",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 0",
+      "error": 1.7783578355284743e-17,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 0",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 0",
+      "error": 5.551115123125783e-17,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 1",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 1",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 1",
+      "error": 1.1102230246251565e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 2",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 2",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 2",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 3",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 3",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 3",
+      "error": 1.1102230246251565e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 4",
+      "error": 1.4236467521970383e-18,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 4",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 4",
+      "error": 4.440892098500626e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 5",
+      "error": 4.7830313638185744e-18,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 5",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 5",
+      "error": 0.0,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 6",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 6",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 6",
+      "error": 4.440892098500626e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: ortogonalidad ci de ensayo 7",
+      "error": 3.3306690738754696e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: determinante ci de ensayo 7",
+      "error": 2.220446049250313e-16,
+      "tolerancia": 1e-14
+    },
+    {
+      "prueba": "P3d: inversa transpuesta ci de ensayo 7",
+      "error": 5.551115123125783e-17,
+      "tolerancia": 1e-14
+    }
+  ],
+  "costos": {
+    "directo_todas_salidas": 16384,
+    "directo_diezmado": 512,
+    "polifasico": 80,
+    "factor_frente_directo_diezmado": 6.4,
+    "reduccion_porcentual": 84.375,
+    "sumas_polifasico": 77
+  },
+  "c_tono": {
+    "1024": 2.0725815178084773e-15,
+    "256": 1.563208211799862e-15
+  },
+  "fase_aleatoria": {
+    "media_muestral": 0.6356685811068624,
+    "media_teorica": 0.6366197723675814,
+    "fraccion_c_ge_05": 0.665905,
+    "probabilidad_teorica": 0.6666666666666666
+  },
+  "promedio_ponderado": 0.11891891891891893,
+  "bark": [
+    {
+      "f": 100.0,
+      "z": 0.9867265581717046,
+      "tercio_bark_hz": 33.890130247424715,
+      "ATH": 22.95289635166741
+    },
+    {
+      "f": 1000.0,
+      "z": 8.510531510721993,
+      "tercio_bark_hz": 52.1886679147854,
+      "ATH": 3.369066525895342
+    },
+    {
+      "f": 5000.0,
+      "z": 18.538929107236804,
+      "tercio_bark_hz": 287.4842022662742,
+      "ATH": 0.48169471688889454
+    },
+    {
+      "f": 10000.0,
+      "z": 22.424020132065472,
+      "tercio_bark_hz": 713.391856905744,
+      "ATH": 10.576901122042795
+    },
+    {
+      "f": 20000.0,
+      "z": 24.575125911921678,
+      "tercio_bark_hz": 3669.3273964520386,
+      "ATH": 160.33134268495076
+    }
+  ],
+  "fronteras": [
+    {
+      "par": "L-L",
+      "ganancia": 4.440892098500626e-16,
+      "alias": 2.7755575615628914e-16,
+      "matriz": 3.735397855208904e-15
+    },
+    {
+      "par": "L-I",
+      "ganancia": 4.440892098500626e-16,
+      "alias": 2.7755575615628914e-16,
+      "matriz": 3.735397855208904e-15
+    },
+    {
+      "par": "L-C",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449595,
+      "matriz": 0.4095760221444954
+    },
+    {
+      "par": "L-P",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449595,
+      "matriz": 0.4095760221444954
+    },
+    {
+      "par": "I-L",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449584,
+      "matriz": 0.40957602214449595
+    },
+    {
+      "par": "I-I",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449584,
+      "matriz": 0.40957602214449595
+    },
+    {
+      "par": "I-C",
+      "ganancia": 2.220446049250313e-16,
+      "alias": 4.440892098500626e-16,
+      "matriz": 3.147608257733205e-15
+    },
+    {
+      "par": "I-P",
+      "ganancia": 2.220446049250313e-16,
+      "alias": 4.440892098500626e-16,
+      "matriz": 3.7182548654962e-15
+    },
+    {
+      "par": "C-L",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449584,
+      "matriz": 0.40957602214449595
+    },
+    {
+      "par": "C-I",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449584,
+      "matriz": 0.40957602214449595
+    },
+    {
+      "par": "C-C",
+      "ganancia": 2.220446049250313e-16,
+      "alias": 4.440892098500626e-16,
+      "matriz": 1.4337886037384558e-15
+    },
+    {
+      "par": "C-P",
+      "ganancia": 2.220446049250313e-16,
+      "alias": 4.440892098500626e-16,
+      "matriz": 3.7182548654962e-15
+    },
+    {
+      "par": "P-L",
+      "ganancia": 4.440892098500626e-16,
+      "alias": 2.7755575615628914e-16,
+      "matriz": 3.735397855208904e-15
+    },
+    {
+      "par": "P-I",
+      "ganancia": 4.440892098500626e-16,
+      "alias": 2.7755575615628914e-16,
+      "matriz": 3.735397855208904e-15
+    },
+    {
+      "par": "P-C",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449595,
+      "matriz": 0.4095760221444954
+    },
+    {
+      "par": "P-P",
+      "ganancia": 0.2716537822741847,
+      "alias": 0.40957602214449595,
+      "matriz": 0.4095760221444954
+    }
+  ],
+  "resoluciones": {
+    "18": {
+      "N": 18,
+      "fs_subbanda": 1378.125,
+      "soporte_ms": 26.122448979591837,
+      "salto_ms": 13.061224489795919,
+      "separacion_hz": 38.28125
+    },
+    "6": {
+      "N": 6,
+      "fs_subbanda": 1378.125,
+      "soporte_ms": 8.70748299319728,
+      "salto_ms": 4.35374149659864,
+      "separacion_hz": 114.84375
+    }
+  },
+  "gamma_t0": 0.49890038260947184,
+  "gamma_t1": 0.04875584298791298,
+  "fraccion_ruido_tonal": 0.0012589254117941675,
+  "fraccion_ruido_ruidoso": 0.251188643150958
+}

@@ -1,0 +1,4 @@
+101 controles satisfactorios.
+12 MP3 propios decodificados por FFmpeg sin mensajes de error.
+P5: 609736 bits elegibles; 185 de 192 tramas con relleno.
+MATLAB/Octave no ejecutados.

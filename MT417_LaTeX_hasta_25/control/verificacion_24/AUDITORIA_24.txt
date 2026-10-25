@@ -1,0 +1,6 @@
+56 controles satisfactorios de la ampliación.
+353 archivos de proyecto idénticos al material recibido.
+24 estímulos MUSHRA abiertos; tres pares de referencia idénticos.
+Cinco MAT de barridos y tablas P10/P13 legibles.
+Cero CSV de oyentes: no se generaron resultados de escucha.
+No se ejecutaron MATLAB, ESP-IDF ni ensayos físicos.

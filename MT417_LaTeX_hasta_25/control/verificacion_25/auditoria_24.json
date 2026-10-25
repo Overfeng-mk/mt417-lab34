@@ -1,0 +1,464 @@
+{
+  "tipo": "Integridad documental; no nuevos ensayos",
+  "comprobaciones": [
+    {
+      "prueba": "Instantánea recibida idéntica al manifiesto del jueves",
+      "cumple": true,
+      "detalle": {
+        "archivos": 353
+      }
+    },
+    {
+      "prueba": "Contrato idéntico al recibido",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP10_prediccion.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP13_energia_niveles.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP13_plano_tf.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP13_umbralado.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_ciclos.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_esp32_respuesta.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_filtros.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_fir_iir.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_lowshelf_precision.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP8_predistorsion.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP9_adc.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP9_cascada.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP9_fs.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Figura sin cambios: figP9_respuesta.pdf",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__ancla_3k5.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__lame_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__propio_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__propio_192.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__propio_64.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__propio_96.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__referencia.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: musica__referencia_oculta.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__ancla_3k5.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__lame_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__propio_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__propio_192.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__propio_64.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__propio_96.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__referencia.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: tono__referencia_oculta.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__ancla_3k5.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__lame_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__propio_128.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__propio_192.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__propio_64.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__propio_96.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__referencia.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Estímulo MUSHRA: transitorio__referencia_oculta.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "24 estímulos recibidos",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Referencia oculta idéntica: tono",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Referencia oculta idéntica: musica",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Referencia oculta idéntica: transitorio",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "MAT legible entrada/salida: P8e_biquad",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "MAT legible entrada/salida: P8e_fir",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "MAT legible entrada/salida: P9d_graves",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "MAT legible entrada/salida: P9d_medios",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "MAT legible entrada/salida: P9d_agudos",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Tabla P13 de siete puntos legible",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Umbral suave solapado no supera SNR de entrada",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Memoria recibida P10 coincide con dimensionamiento",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Tamaño P10: musica_32k_pcm.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Tamaño P10: musica_32k_ima.wav",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "Tamaño P10: musica_128.mp3",
+      "cumple": true,
+      "detalle": null
+    },
+    {
+      "prueba": "No se inventan resultados de oyentes",
+      "cumple": true,
+      "detalle": null
+    }
+  ],
+  "estimulos": [
+    {
+      "archivo": "musica__ancla_3k5.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__lame_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__propio_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__propio_192.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__propio_64.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__propio_96.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__referencia.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "musica__referencia_oculta.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__ancla_3k5.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__lame_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__propio_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__propio_192.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__propio_64.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__propio_96.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__referencia.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "tono__referencia_oculta.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__ancla_3k5.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__lame_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__propio_128.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__propio_192.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__propio_64.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__propio_96.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__referencia.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    },
+    {
+      "archivo": "transitorio__referencia_oculta.wav",
+      "muestras": 220500,
+      "fs": 44100,
+      "canales": 1,
+      "bits": 16
+    }
+  ],
+  "mushra": {
+    "archivos_encontrados": 0,
+    "sesiones_validas": 0,
+    "listo_para_analisis_previsto": false,
+    "nota": "La integridad de un CSV no demuestra que la persona haya escuchado. No se generan puntuaciones.",
+    "archivos": []
+  }
+}
