@@ -1,0 +1,3 @@
+Helix MP3 (RealNetworks, licencia RPSL/RCSL) empaquetado como componente de ESP-IDF por chmorgan:
+https://github.com/chmorgan/esp-libhelix-mp3 (commit 585d7a6, oct. 2024) y su submodulo libhelix-mp3.
+Se copia aqui (sin documentacion ni versiones ARM) para no depender del registro de componentes.
