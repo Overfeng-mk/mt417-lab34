@@ -1,9 +1,0 @@
-% P13
-% Generado por p13_wavelet.m el 2026-10-25 19:13 con MATLAB 25.2.0.2998904 (R2025b)
-Bandas d1..d5 a 16 kHz, limite inferior (Hz): 4000         2000         1000          500          250
-Multiplicaciones por muestra Haar lifting / convolucion: 2.90625        3.875
-Multiplicaciones por muestra db2 lifting / convolucion: 4.84375         7.75
-Voz usada en P13d (con ruido blanco sumado a 10 dB de SNR): mtlb de MATLAB
-Voz+ruido SNR: entrada, suave bloques, suave solapado, duro solapado, pasa-bajo (dB): 10      7.17217      9.36333       11.728      12.6609
-Compresor: kbit/s para cada paso: 120.481       96.003      73.4425      54.1176      38.2055       24.895       16.263
-Compresor: SNR para cada paso (dB): 47.7569      41.7888      35.8127      30.3349      25.1318      20.5354      15.8763
