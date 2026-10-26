@@ -1,0 +1,9 @@
+% P9
+% Generado por p9_ecualizador.m el 2026-10-22 22:06 con MATLAB 25.2.0.2998904 (R2025b)
+Error de la suma en dB de la cascada: 5.32907e-15
+Total en 200, 1000 y 8000 Hz con las tres en +12 (dB): 7.1886      12.0271      6.30772
+Low-shelf +12 solo en 200, 1000, 8000 Hz (dB): 6    0.0255239  2.50491e-06
+Peaking +12 solo en 200, 1000, 8000 Hz (dB): 1.1886           12     0.307717
+High-shelf +12 solo en 200, 1000, 8000 Hz (dB): 2.50491e-06   0.00152642            6
+Preatenuacion para graves+12, agudos+12, todo+12 (dB): -11.9984          -12     -12.0256
+Recorte sin margen, mismos casos (%): 1.90522    0.0331066      11.0939
