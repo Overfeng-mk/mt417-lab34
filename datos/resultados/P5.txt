@@ -1,0 +1,10 @@
+% P5
+% Generado por p5_flujo_bits.m el 2026-10-25 19:10 con MATLAB 25.2.0.2998904 (R2025b)
+Bytes por trama a 128 kbit/s: 417.959
+Tramas con relleno a 128 kbit/s (%): 96.3542
+Cabecera primera trama (hex): FFFB92C4
+Diferencia decodificador vs reconstruccion local: 0
+SNR con audioread (dB): 37.408
+SNR con decodificador propio (dB): 37.4104
+SNR con BER 1e-5 y 1e-4 (dB): 31.8468      18.2121
+Granulos con Huffman invalido (BER 1e-5 y 1e-4): 0            0

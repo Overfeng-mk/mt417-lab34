@@ -1,0 +1,16 @@
+% P3
+% Generado por p3_mdct.m el 2026-10-25 19:10 con MATLAB 25.2.0.2998904 (R2025b)
+Error TDAC tras solapamiento y suma: 7.10543e-15
+Error maximo condicion (8), termino 1: 4.44089e-16
+Error maximo condicion (8), termino 2: 4.44089e-16
+Linea del tono con inversion: 4
+Linea del tono sin inversion: 12
+Alias en subbanda vecina sin mariposas (dB): -6.27809
+Alias en subbanda vecina con mariposas (dB): -29.4401
+Ortogonalidad cs^2+ca^2-1: 4.44089e-16
+Resolucion bloque largo (Hz): 38.2812
+Avance bloque largo (ms): 13.0612
+Resolucion bloque corto (Hz): 114.844
+Avance bloque corto (ms): 4.35374
+Retardo de la cadena completa (muestras): 1633
+SNR de la cadena completa sin cuantificar (dB): 84.3697

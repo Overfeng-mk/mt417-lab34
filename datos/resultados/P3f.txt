@@ -1,0 +1,7 @@
+% P3f
+% Generado por p3f_preeco.m el 2026-10-25 19:10 con MATLAB 25.2.0.2998904 (R2025b)
+Error previo al ataque, solo largos (energia): 0.0664508
+Error previo al ataque, adaptativo (energia): 0.0605445
+Reduccion con conmutacion (dB): 0.404254
+Reduccion entre 10 y 3 ms antes del ataque (dB): 4.78965
+Granulos cortos (adaptativo): 21
