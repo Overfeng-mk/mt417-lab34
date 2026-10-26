@@ -1,0 +1,40 @@
+red,desde,hacia,ancho_pista_mm,nota
++5V,jack DC-022B (+),bornera de entrada +5V de la PCB,1.5,fuente 5 V 3 A; con USB-C conectado la placa ESP32 aisla con su diodo
++5V,bornera +5V,ESP32 DevKit pin VIN,1.0,
++5V,bornera +5V,MAX98357A Vin,1.5,pista directa desde la bornera (no pasar por la ESP32): picos de ~1 A
++5V,bornera +5V,microSD VCC,0.8,modulo con regulador AMS1117 y 74HC125: VCC a 5 V
++5V,bornera +5V,PAM8403 5V (+),1.0,solo para la prueba del DAC (P11e)
+C_BULK,+5V,GND,-,electrolitico 470 uF 16 V (C1) junto a MAX98357A Vin + 100 nF (C2)
++3V3,ESP32 DevKit pin 3V3,INMP441 VDD,0.6,100 nF junto al conector del microfono
++3V3,ESP32 DevKit pin 3V3,potenciometros (extremo alto),0.6,los tres en paralelo; 100 nF entre +3V3 y GND junto a ellos
+GND,ESP32 DevKit GND (2 pines),todos los GND,plano,plano de tierra continuo en la cara inferior
+MIC_SCK,ESP32 GPIO32 (D32),INMP441 SCK,0.4,microfono por cable corto de 6 hilos hasta su agujero en el gabinete
+MIC_WS,ESP32 GPIO33 (D33),INMP441 WS,0.4,
+MIC_SD,ESP32 GPIO35 (D35),INMP441 SD,0.4,GPIO35 es solo entrada
+MIC_LR,GND,INMP441 L/R,0.4,a GND = canal izquierdo
+AMP_BCLK,ESP32 GPIO27 (D27),MAX98357A BCLK,0.4,
+AMP_LRC,ESP32 GPIO26 (D26),MAX98357A LRC,0.4,
+AMP_DIN,ESP32 GPIO13 (D13),MAX98357A DIN,0.4,
+AMP_GAIN,sin conectar,MAX98357A GAIN,-,flotante = 9 dB
+AMP_SD,sin conectar,MAX98357A SD,-,flotante = mezcla (L+R)/2
+SPK_MAX+,MAX98357A +,selector de parlante (pos. MAX),1.0,salida en puente: ninguna salida a GND
+SPK_MAX-,MAX98357A -,selector de parlante (pos. MAX),1.0,
+SPK_PAM+,PAM8403 Lout+,selector de parlante (pos. PAM),1.0,salida en puente: ninguna salida a GND; nunca unir con la del MAX
+SPK_PAM-,PAM8403 Lout-,selector de parlante (pos. PAM),1.0,
+SPK,selector de parlante,parlante 4 ohm 3 W,1.0,bornera de 2 vias y dos de entrada o un puente de 2x2 pines; el parlante va a uno solo
+DAC_OUT,ESP32 GPIO25 (D25),PAM8403 L (entrada),0.4,en serie 1 kohm; bajar el volumen con la perilla del PAM8403
+DAC_GND,GND,PAM8403 G (entrada),0.4,
+SD_SCK,ESP32 GPIO18 (D18),microSD SCK,0.4,
+SD_MISO,ESP32 GPIO19 (D19),microSD MISO,0.4,
+SD_MOSI,ESP32 GPIO23 (D23),microSD MOSI,0.4,
+SD_CS,ESP32 GPIO5 (D5),microSD CS,0.4,GPIO5 es pin de arranque: no forzarlo a GND
+POT_GRAVES,ESP32 GPIO34 (D34),potenciometro graves (cursor),0.4,ADC1; 100 nF del cursor a GND
+POT_MEDIOS,ESP32 GPIO36 (VP),potenciometro medios (cursor),0.4,ADC1; 100 nF del cursor a GND
+POT_AGUDOS,ESP32 GPIO39 (VN),potenciometro agudos (cursor),0.4,ADC1; 100 nF del cursor a GND
+BTN_MODO,ESP32 GPIO4 (D4),pulsador de panel a GND,0.4,pull-up interno
+BTN_ACCION,ESP32 GPIO14 (D14),pulsador de panel a GND,0.4,pull-up interno
+BTN_SEL,ESP32 GPIO16 (RX2),pulsador de panel a GND,0.4,tercer pulsador; la DevKit de 30 pines no saca el GPIO0 (BOOT)
+OLED_VCC,ESP32 3V3,OLED VCC,0.4,100 nF (C5)
+OLED_GND,GND,OLED GND,0.4,revisar el orden de pines impreso en la OLED
+OLED_SDA,ESP32 GPIO21 (D21),OLED SDA,0.4,OLED de 0.96 pulgadas SSD1306 en 0x3C
+OLED_SCL,ESP32 GPIO22 (D22),OLED SCL,0.4,
