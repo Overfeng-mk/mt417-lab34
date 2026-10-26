@@ -1,0 +1,7 @@
+% P2
+% Generado por p2_psicoacustico.m el 2026-10-20 17:36 con MATLAB 25.2.0.2998904 (R2025b)
+Ancho medio de particion larga (Bark): 0.394226
+c en el tono de 1 kHz: 7.60003e-05
+c medio del ruido blanco, lineas 0-205: 0.732788
+Lineas evaluadas con FFT corta: 6-205
+Frecuencia desde la que c = 0.4 (Hz): 8871.68

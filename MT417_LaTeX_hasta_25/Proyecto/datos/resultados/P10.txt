@@ -1,0 +1,10 @@
+% P10
+% Generado por p10_adpcm.m el 2026-10-22 22:06 con MATLAB 25.2.0.2998904 (R2025b)
+Muestras por bloque (nBlockAlign 256): 505
+Razon de compresion, solo datos: 3.94531
+Razon de compresion con cabeceras, 5 s a 32 kHz: 3.94085
+Tasa ADPCM a 32 kHz (kbit/s): 129.774
+rho1 de cada senal: 0.992546     0.807924     0.755402
+ADPCM musica 32 kHz: SNR, SNRseg, SNR 20 Hz-7 kHz (dB): 36.69      34.4145      39.7382
+MP3 128 kbit/s musica: SNR, SNRseg, SNR 20 Hz-7 kHz (dB): 37.4104      34.1715      40.3806
+Memoria 5 s a 32 kHz: int16, float32, ADPCM (bytes): 320000       640000        81152
