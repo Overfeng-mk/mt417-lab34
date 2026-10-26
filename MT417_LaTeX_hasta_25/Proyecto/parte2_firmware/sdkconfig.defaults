@@ -1,0 +1,29 @@
+# CPU a 240 MHz y tick de 1 ms
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_FREERTOS_HZ=1000
+
+# Consola a 921600 baudios (las capturas del microfono se envian por aqui). La velocidad solo se
+# puede cambiar con la consola UART "personalizada" (UART0, mismos pines GPIO1/GPIO3); el monitor
+# de VS Code toma la misma velocidad (ESPTOOLPY_MONITOR_BAUD la sigue).
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+# La DevKit trae flash de 4 MB
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# ESP32-WROOM-32 sin PSRAM (la PSRAM usaria los GPIO16 y 17; el GPIO16 es el pulsador SEL)
+# CONFIG_SPIRAM is not set
+
+# Menos mensajes de arranque
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# microSD: nombres largos de archivo (las canciones copiadas desde la PC) con la memoria dinamica
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_FATFS_MAX_LFN=255
+
+# Estadisticas de FreeRTOS para el comando 'carga' (P12c)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
