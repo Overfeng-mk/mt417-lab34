@@ -85,7 +85,8 @@ for k = 1:3
     xik = int16(round(xk*32768)); xqk = double(xik)/32768;
     yk = double(ima_adpcm_dec(ima_adpcm_cod(xik), numel(xik)))/32768;
     mk = metricas_audio(xqk, yk, fsL(k));
-    rdA(k,:) = [fsL(k), fsL(k)*256*8/mpb/1000, mk.snr, snr_banda(xqk, yk, fsL(k), 20, min(7000, 0.45*fsL(k)))];
+    bytesK = 60 + 256*ceil(numel(xik)/mpb);                   % WAV IMA completo: cabecera de 60 B + bloques
+    rdA(k,:) = [fsL(k), 8*bytesK/(numel(xik)/fsL(k))/1000, mk.snr, snr_banda(xqk, yk, fsL(k), 20, min(7000, 0.45*fsL(k)))];
 end
 disp('ADPCM de la musica segun fs: [fs, kbit/s, SNR, SNR en banda]'); disp(rdA);
 

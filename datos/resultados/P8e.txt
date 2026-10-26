@@ -1,5 +1,8 @@
 % P8e
-% Generado por p8e_esp32.m el 2026-10-22 22:06 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p8e_esp32.m el 2026-10-25 19:13 con MATLAB 25.2.0.2998904 (R2025b)
 Ciclos biquad ae32 / ansi: 17           44
 Ciclos FIR ae32 / ansi: 290.4       1421.5
 Aceleracion biquad y FIR: 2.58824      4.89497
+Diferencia maxima medido - MATLAB donde |H| > -40 dB, biquad y FIR (dB): 0.0137143     0.326041
+Error en el tiempo ESP32 - MATLAB respecto a la salida, biquad y FIR (dB): -109.677     -140.244
+Condiciones: barrido log 20 Hz-0.45 fs a 0.5 de amplitud, fs = 16 kHz, limitador apagado, sin ecualizador

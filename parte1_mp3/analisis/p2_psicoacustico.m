@@ -135,10 +135,12 @@ guardar_fig(figP, 'figP2_entropia');
 
 fig = figure('Name', 'P2d xmin');
 hold on;
+desp = [-0.2 0 0.2];                                             % desplazamiento para que no se tapen los stem
+todos = cell2mat(resumen(:,2)); base = min(todos(todos > 0)) / 10;
 for k = 1:3
-    semilogy(0:numel(resumen{k,2})-1, resumen{k,2} + eps, '-o', 'MarkerSize', 3);
+    stem((0:numel(resumen{k,2})-1) + desp(k), max(resumen{k,2}, base), 'filled', 'MarkerSize', 3, 'BaseValue', base);
 end
-hold off; grid on; set(gca, 'YScale', 'log');
+hold off; grid on; set(gca, 'YScale', 'log'); ylim([base, 10*max(todos)]); xlim([-1 max(cellfun(@numel, resumen(:,2)))]);
 legend(resumen{:,1}); title('Distorsion admisible x_{min} por banda (granulo elegido, primera ventana)');
 xlabel('Banda de factores de escala'); ylabel('x_{min} (energia por coeficiente)');
 guardar_fig(fig, 'figP2_xmin');

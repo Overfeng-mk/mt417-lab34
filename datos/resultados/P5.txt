@@ -1,5 +1,5 @@
 % P5
-% Generado por p5_flujo_bits.m el 2026-10-23 22:51 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p5_flujo_bits.m el 2026-10-25 19:10 con MATLAB 25.2.0.2998904 (R2025b)
 Bytes por trama a 128 kbit/s: 417.959
 Tramas con relleno a 128 kbit/s (%): 96.3542
 Cabecera primera trama (hex): FFFB92C4

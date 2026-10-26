@@ -18,31 +18,32 @@ hFir = fir1(64, 4000/(fs/2), hamming(65));
 [bB, aB] = butter(2, 4000/(fs/2));
 casos = {'P8e_biquad', bB, aB, 'Biquad Butterworth'; 'P8e_fir', hFir, 1, 'FIR N = 64'};
 fig = figure('Name', 'P8e medido');
-hayDatos = false;
+hayDatos = false; difF = nan(1, 2); errT = nan(1, 2);
 for k = 1:2
     subplot(2, 1, k);
     archivo = fullfile(dirMed, [casos{k,1} '.mat']);
     f = linspace(20, fs/2*0.95, 2000);
-    plot(f, 20*log10(abs(freqz(casos{k,2}, casos{k,3}, f, fs))), 'k', 'LineWidth', 1); hold on;
+    semilogx(f, 20*log10(abs(freqz(casos{k,2}, casos{k,3}, f, fs))), 'k', 'LineWidth', 1); hold on;
     if isfile(archivo)
         m = load(archivo); hayDatos = true;
         [H, fe] = tfestimate(m.x, m.y, hann(2048), 1024, 2048, m.fs);
-        plot(fe, 20*log10(abs(H)), '--', 'LineWidth', 1);
+        semilogx(fe(2:end), 20*log10(abs(H(2:end))), '--', 'LineWidth', 1);
         % Comparacion en frecuencia solo donde |H| > -40 dB: en los ceros del FIR (-85 dB) la estimacion con
         % tfestimate queda limitada por la fuga espectral y la diferencia en dB no significa nada.
         Ht = reshape(freqz(casos{k,2}, casos{k,3}, fe, fs), [], 1);
         idx = fe > 50 & fe < 0.4*fs & 20*log10(abs(Ht)) > -40;
+        difF(k) = max(abs(20*log10(abs(H(idx))) - 20*log10(abs(Ht(idx)))));
         fprintf('%s: diferencia maxima medido - MATLAB donde |H| > -40 dB (hasta %.0f Hz): %.3f dB\n', ...
-            casos{k,4}, 0.4*fs, max(abs(20*log10(abs(H(idx))) - 20*log10(abs(Ht(idx))))));
+            casos{k,4}, 0.4*fs, difF(k));
         % Comparacion exacta en el tiempo: la misma entrada filtrada en MATLAB
         yM = filter(casos{k,2}, casos{k,3}, m.x);
-        fprintf('%s: error en el tiempo ESP32 - MATLAB: %.1f dB respecto a la salida\n', casos{k,4}, ...
-            20*log10(rms(m.y - yM) / rms(yM)));
+        errT(k) = 20*log10(rms(m.y - yM) / rms(yM));
+        fprintf('%s: error en el tiempo ESP32 - MATLAB: %.1f dB respecto a la salida\n', casos{k,4}, errT(k));
         legend('MATLAB', 'ESP32 (barrido)', 'Location', 'southwest');
     else
         legend('MATLAB (falta la medicion del ESP32)', 'Location', 'southwest');
     end
-    hold off; grid on; ylim([-80 5]);
+    hold off; grid on; ylim([-80 5]); xlim([20 fs/2]);
     title(sprintf('%s, f_c = 4 kHz, f_s = 16 kHz', casos{k,4})); xlabel('Frecuencia (Hz)'); ylabel('|H| (dB)');
 end
 if hayDatos, guardar_fig(fig, 'figP8_esp32_respuesta'); end
@@ -54,7 +55,10 @@ if all(~isnan(ciclos(:)))
     title('Ciclos por muestra en el ESP32 a 240 MHz'); ylabel('Ciclos por muestra');
     guardar_fig(fig, 'figP8_ciclos');
     guardar_resultados('P8e', {'Ciclos biquad ae32 / ansi', ciclos(1,:); 'Ciclos FIR ae32 / ansi', ciclos(2,:); ...
-        'Aceleracion biquad y FIR', ciclos(:,2).' ./ ciclos(:,1).'});
+        'Aceleracion biquad y FIR', ciclos(:,2).' ./ ciclos(:,1).'; ...
+        'Diferencia maxima medido - MATLAB donde |H| > -40 dB, biquad y FIR (dB)', difF; ...
+        'Error en el tiempo ESP32 - MATLAB respecto a la salida, biquad y FIR (dB)', errT; ...
+        'Condiciones', 'barrido log 20 Hz-0.45 fs a 0.5 de amplitud, fs = 16 kHz, limitador apagado, sin ecualizador'});
 else
     disp('Copiar en "ciclos" los valores del comando bench para la figura de barras.');
 end

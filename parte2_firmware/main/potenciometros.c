@@ -1,4 +1,5 @@
-// Lectura de los potenciometros por ADC1 con calibracion de fabrica, filtrado y control de cambios (P9e)
+// Lectura de los potenciometros por ADC1 con calibracion propia (polinomio de grado 3), filtrado y control de
+// cambios (P9e). La calibracion de fabrica (eFuse) se conserva solo para comparar con el comando "adc".
 #include "potenciometros.h"
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -20,13 +21,19 @@
 
 // GPIO34 = ADC1_CH6, GPIO36 = ADC1_CH0, GPIO39 = ADC1_CH3 (tabla 1 de la guia)
 static const adc_channel_t CANALES[3] = {ADC_CHANNEL_6, ADC_CHANNEL_0, ADC_CHANNEL_3};
-// Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 es poco lineal cerca de
-// 0 V y de 3.3 V, asi que los extremos del potenciometro se saturan a -12 y +12 dB
+// Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 no distingue cerca de 0 V ni
+// sobre ~3.1 V, asi que los extremos del potenciometro se saturan a -12 y +12 dB. Simetrico alrededor de
+// 1650 mV (3.3 V / 2): el centro de la perilla da 0 dB.
 #define MV_MIN     150.0f
-#define MV_MAX     3000.0f
+#define MV_MAX     3150.0f
 #define ZONA_MUERTA_DB  0.75f     // alrededor del centro se fuerza 0 dB
 #define HISTERESIS_DB   0.25f     // no se recalcula por cambios menores
 #define PASO_MAX_DB     1.0f      // cambio maximo por actualizacion (cada 20 ms): evita saltos audibles
+
+// Calibracion propia (P9e): polinomio de grado 3 de codigo crudo a mV, ajustado en MATLAB (p9e_adc.m) con el
+// multimetro: error maximo de 19 mV en los puntos del ajuste, frente a 169 mV de la calibracion de fabrica.
+// Coeficientes de datos/resultados/P9e.txt, de mayor a menor grado.
+static const float POLI[4] = {5.03813e-09f, -5.99031e-05f, 0.965768f, 4.22414f};
 
 static const char *TAG = "pots";
 static adc_oneshot_unit_handle_t adc;
@@ -47,6 +54,22 @@ void pots_init(void)
     if (!cali_ok) ESP_LOGW(TAG, "Sin calibracion de fabrica (eFuse): se usa la conversion lineal nominal");
 }
 
+static int mv_polinomio(int crudo)
+{
+    float c = (float)crudo;
+    float v = ((POLI[0] * c + POLI[1]) * c + POLI[2]) * c + POLI[3];     // Horner
+    if (v < 0.0f) v = 0.0f;
+    if (v > 3300.0f) v = 3300.0f;
+    return (int)lrintf(v);
+}
+
+int pots_mv_fabrica(int crudo)
+{
+    int mv = crudo * 3100 / 4095;
+    if (cali_ok) adc_cali_raw_to_voltage(cali, crudo, &mv);
+    return mv;
+}
+
 void pots_leer(int canal, int *crudo, int *mv)
 {
     // 16 lecturas promediadas: baja el ruido del ADC unos 12 dB
@@ -56,8 +79,7 @@ void pots_leer(int canal, int *crudo, int *mv)
         suma += r;
     }
     *crudo = suma / 16;
-    if (cali_ok) adc_cali_raw_to_voltage(cali, *crudo, mv);
-    else *mv = *crudo * 3100 / 4095;
+    *mv = mv_polinomio(*crudo);
 }
 
 static float mv_a_db(float mv)

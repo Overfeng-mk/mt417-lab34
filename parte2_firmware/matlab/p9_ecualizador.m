@@ -96,6 +96,7 @@ config = struct('nombre', {'Refuerzo de graves', 'Recorte de medios', 'Realce de
 fs = 32000;
 rng(9); xr = single(0.25*(2*rand(2^16, 1) - 1));
 fig = figure('Name', 'P9d respuesta', 'Position', [100 100 800 700]);
+difP9d = nan(1, numel(config)); preP9d = zeros(1, numel(config));
 for c = 1:numel(config)
     C = eq_coef(config(c).g, fs);
     ff = logspace(log10(20), log10(fs/2*0.999), 1000);
@@ -112,8 +113,22 @@ for c = 1:numel(config)
     if isfile(med)
         m = load(med);
         [Hm, fm] = tfestimate(m.x, m.y, hann(4096), 2048, 4096, m.fs);
-        semilogx(fm(2:end), 20*log10(abs(Hm(2:end))), ':', 'LineWidth', 1.2);
-        leyenda{end+1} = 'Medida en el ESP32'; %#ok<SAGROW>
+        % El comando "prueba eq" pasa por la cadena completa, que preatenua el maximo de |H| (P9c, igual que
+        % calcular_eq en dsp_cadena.c: 64 frecuencias logaritmicas de 20 Hz a 0.49 fs). Se suma de vuelta para
+        % comparar la forma de la respuesta con la teorica.
+        f64 = 20*(0.49*fs/20).^((0:63)/63);
+        H64 = ones(size(f64));
+        for k = 1:3, H64 = H64 .* reshape(freqz(C{k}{1}, C{k}{2}, f64, fs), 1, []); end
+        preP9d(c) = max(0, max(20*log10(abs(H64))));
+        HmdB = 20*log10(abs(Hm)) + preP9d(c);
+        semilogx(fm(2:end), HmdB(2:end), ':', 'LineWidth', 1.2);
+        leyenda{end+1} = sprintf('Medida en el ESP32 (+%.1f dB de preatenuacion)', preP9d(c)); %#ok<SAGROW>
+        Htm = 20*log10(abs(reshape(freqz(C{1}{1}, C{1}{2}, fm, fs) .* freqz(C{2}{1}, C{2}{2}, fm, fs) .* ...
+            freqz(C{3}{1}, C{3}{2}, fm, fs), [], 1)));
+        idx = fm > 50 & fm < 0.4*fs;
+        difP9d(c) = max(abs(HmdB(idx) - Htm(idx)));
+        fprintf('%s: preatenuacion %.2f dB; diferencia maxima medida - teorica (50 Hz a %.0f Hz): %.3f dB\n', ...
+            config(c).nombre, preP9d(c), 0.4*fs, difP9d(c));
     end
     hold off; grid on; xlim([20 fs/2]); ylim([-16 16]);
     legend(leyenda, 'Location', 'best');
@@ -129,7 +144,9 @@ guardar_resultados('P9', { ...
     'Peaking +12 solo en 200, 1000, 8000 Hz (dB)', aporte(2,:); ...
     'High-shelf +12 solo en 200, 1000, 8000 Hz (dB)', aporte(3,:); ...
     'Preatenuacion para graves+12, agudos+12, todo+12 (dB)', preDb.'; ...
-    'Recorte sin margen, mismos casos (%)', recorte(:,1).'});
+    'Recorte sin margen, mismos casos (%)', recorte(:,1).'; ...
+    'P9d ESP32: preatenuacion aplicada por la cadena en graves, medios, agudos (dB)', preP9d; ...
+    'P9d ESP32: diferencia maxima medida - teorica, 50 Hz a 0.4 fs (dB)', difP9d});
 
 function C = eq_coef(g, fs)
 % Coeficientes de las tres secciones: C{k} = {b, a}

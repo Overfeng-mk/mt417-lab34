@@ -63,7 +63,8 @@ tit = {'Original (musica)', 'Codificada a 64 kbit/s', 'Error (codificada - origi
 for k = 1:3
     subplot(3, 1, k);
     [s, f, t] = spectrogram(senales{k}, hann(1024), 768, 1024, fs);
-    imagesc(t, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-60 40]); colorbar;
+    imagesc(t, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-60 40]);
+    cb = colorbar; cb.Label.String = '|STFT| (dB, referencia 1, sin normalizar)';
     title(tit{k}); xlabel('Tiempo (s)'); ylabel('Frecuencia (kHz)');
 end
 colormap(fig, parula);
@@ -75,7 +76,8 @@ y = mp3_decode(fullfile(r.resultados, 'transitorio_64.mp3'));
 k0 = round(1.3*fs); idx = k0 - round(0.05*fs) : k0 + round(0.05*fs);
 fig = figure('Name', 'P6c pre-eco');
 [s, f, t] = spectrogram(ya(idx) - xa(idx), hann(128), 112, 256, fs);
-imagesc((t - 0.05)*1000, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; colorbar; clim([-80 0]);
+imagesc((t - 0.05)*1000, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-80 0]);
+cb = colorbar; cb.Label.String = '|STFT| del error (dB, referencia 1, sin normalizar)';
 xline(0, 'w--', 'ataque');
 title('Error alrededor de un ataque a 64 kbit/s (pre-eco antes de t = 0)');
 xlabel('Tiempo respecto del ataque (ms)'); ylabel('Frecuencia (kHz)');
@@ -84,7 +86,7 @@ guardar_fig(fig, 'figP6_preeco');
 %% (e) Codificador maduro (LAME por ffmpeg) a las mismas tasas, solo como referencia de comparacion
 [estado, txt] = system('ffmpeg -hide_banner -encoders');
 hayLame = estado == 0 && contains(txt, 'libmp3lame');
-lame = nan(nS, nR, 6);                                          % SNR, SNRseg, NMR, ancho de banda, SNR 20 Hz-7 kHz, ganancia
+lame = nan(nS, nR, 6); lameTasa = nan(nS, nR);                 % lameTasa: archivo completo / duracion (kbit/s)                                          % SNR, SNRseg, NMR, ancho de banda, SNR 20 Hz-7 kHz, ganancia
 if hayLame
     for i = 1:nS
         entrada = fullfile(r.senales, [nombres{i} '.wav']);
@@ -92,6 +94,7 @@ if hayLame
         for j = 1:nR
             salida = fullfile(r.resultados, sprintf('%s_%d_lame.mp3', nombres{i}, tasas(j)));
             system(sprintf('ffmpeg -v error -y -i "%s" -ac 1 -c:a libmp3lame -b:a %dk "%s"', entrada, tasas(j), salida));
+            lameTasa(i,j) = 8*dir(salida).bytes / (numel(x)/fs) / 1000;
             y = audioread(salida); y = y(:,1);
             [xa, ya] = alinear(x, y);
             g = ganancia_banda(xa, ya, fs); ya = ya / g;   % LAME (por ffmpeg) sale con ganancia 0.95: se compensa
@@ -148,7 +151,7 @@ title(sprintf('Decodificador: ms por granulo (total %.1f s, factor de tiempo rea
 xlabel('ms por granulo');
 guardar_fig(fig, 'figP6_perfil');
 
-save(fullfile(r.resultados, 'P6.mat'), 'tasas', 'nombres', 'bytes', 'tasaEf', 'snrG', 'snrS', 'snrB', 'nmr', 'lame');
+save(fullfile(r.resultados, 'P6.mat'), 'tasas', 'nombres', 'bytes', 'tasaEf', 'snrG', 'snrS', 'snrB', 'nmr', 'lame', 'lameTasa');
 guardar_resultados('P6', { ...
     'Tasas (kbit/s)', tasas; ...
     'Musica: compresion respecto de PCM 16 bits', pcm ./ bytes(2,:); ...

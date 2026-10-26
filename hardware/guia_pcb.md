@@ -1,9 +1,13 @@
 # Esquemático en EasyEDA y montaje
 
-El montaje final es en **perfboard de 12 × 18 cm** (46 × 64 agujeros, doble cara) con los módulos enchufados y
+El montaje final es en **perfboard de 12 × 18 cm** (46 × 65 agujeros) con los módulos enchufados y
 cableado punto a punto por debajo, dentro del gabinete que diseña Erick. La distribución y la lista de cables están en
 `perfboard.md` y `montaje.html` (sección «Datos para el gabinete» con las medidas). Los STL de `gabinete/` eran para una
-placa de 9 × 15 cm y quedaron obsoletos. Esta guía queda para el esquemático, que el informe pide igual.
+placa de 9 × 15 cm y quedaron obsoletos (el gabinete nuevo de Erick está en la rama `erick/gabinete-v2`).
+
+**El esquemático vigente es `esquematico.html` / `esquematico.pdf` (revisión B, 23/10)**, con las referencias
+de `perfboard.md`. Donde esta guía (escrita para la PCB que no se fabricó) difiera de esos dos archivos, mandan
+ellos: por ejemplo, en la perfboard no hay 10 µF junto a la ESP32 y C1 es de 470 µF 16 V.
 
 Las redes están en `conexiones.csv`. Todos los módulos van enchufados en tiras de espadines hembra
 de 2.54 mm; la PCB lleva solo conectores, potenciómetros, condensadores y borneras. Los pulsadores son
@@ -39,8 +43,8 @@ separación entre patas de los potenciómetros (suele ser 5 mm).
 3. Componentes que agrega la PCB:
    - 100 nF cerámico junto a cada conector: INMP441, MAX98357A, microSD y la entrada de los potenciómetros.
    - 100 nF del cursor de cada potenciómetro a GND (filtra la lectura del ADC).
-   - 10 µF electrolítico en +3V3 junto a la ESP32 y 10 µF en +5V junto a la microSD.
-   - 470 µF 10 V electrolítico en +5V junto al Vin del MAX98357A (el clase D toma picos de ~1 A).
+   - 10 µF electrolítico en +5V junto a la microSD (C11) y junto al PAM8403 (C10).
+   - 470 µF 16 V electrolítico (C1) y 100 nF (C2) en +5V junto al Vin del MAX98357A (el clase D toma picos de ~1 A).
    - 1 kΩ en serie entre GPIO25 y la entrada L del PAM8403.
 4. Selector de parlante para la prueba P11(e): el parlante va a una bornera; al lado, dos conectores
    de 2 pines, uno con la salida del MAX98357A y otro con la Lout del PAM8403. Se mueve el cable del

@@ -14,7 +14,7 @@
 //   limitador <0|1>                limitador suave a la salida
 //   volumen <dB>                   ganancia de salida antes del limitador (-40 a +30 dB; 0 por defecto)
 //   fuerza <0..3>                  corriente de las salidas BCLK, LRC y DIN (prueba de clics por rebote en los cables)
-//   adc                            lectura cruda y calibrada de los tres potenciometros (P9e)
+//   adc                            lectura cruda y en mV (fabrica y polinomio propio) de los tres potenciometros (P9e)
 //   bench                          ciclos de esp-dsp optimizado contra C generico, ADPCM y DWT (P8e, P10d, P13b)
 //   prueba <obj> [fs] [g m a]      obj = biquad | fir | eq: pasa un barrido (o ruido para eq) y envia entrada y salida
 // Formato de la captura: "DATOS <n> <fs>\n", n muestras int16 little-endian, "\nFIN\n"
@@ -397,7 +397,7 @@ static void procesar(char *linea)
         for (int k = 0; k < 3; k++) {
             int crudo, mv;
             pots_leer(k, &crudo, &mv);
-            printf("%s: crudo %d, %d mV\n", nom[k], crudo, mv);
+            printf("%s: crudo %d, fabrica %d mV, polinomio %d mV\n", nom[k], crudo, pots_mv_fabrica(crudo), mv);
         }
     } else if (strcmp(cmd, "bench") == 0) {
         bench();

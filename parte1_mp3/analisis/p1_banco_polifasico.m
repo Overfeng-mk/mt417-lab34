@@ -60,8 +60,11 @@ fprintf('Subbandas 0 y 1 se cruzan en %.1f Hz con %.1f dB; ancho con ambas sobre
 
 fig = figure('Name', 'P1c subbandas');
 semilogx(f(2:4:end), HmdB(2:4:end,:), 'LineWidth', 0.6); grid on;   % 1 de cada 4 puntos: PDF liviano
-xlim([20 fs/2]); ylim([-120 5]);
-title('Respuesta en magnitud de las 32 subbandas h_m[n]');
+xlim([20 fs/2]); ylim([-120 12]);
+for m = [0:3, 4:2:30, 31]                                          % indice m de cada subbanda sobre su maximo
+    text((2*m + 1)*fs/128, 6, sprintf('%d', m), 'HorizontalAlignment', 'center', 'FontSize', 6);
+end
+title('Respuesta en magnitud de las 32 subbandas h_m[n] (numero = indice m, centro en (2m+1) f_s/128)');
 xlabel('Frecuencia (Hz)'); ylabel('|H_m(f)| (dB)');
 guardar_fig(fig, 'figP1_subbandas');
 

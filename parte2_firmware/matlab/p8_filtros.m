@@ -69,7 +69,7 @@ fSin = f3dB(hSin); fCon = f3dB(hCon);
 fTeo = fs16/pi*atan(pi*4000/fs16);
 fprintf('Corte a -3 dB: con predistorsion %.0f Hz, sin predistorsion %.0f Hz (teorico %.0f Hz)\n', fCon, fSin, fTeo);
 fig = figure('Name', 'P8a predistorsion');
-plot(f2, 20*log10(abs(hCon)), f2, 20*log10(abs(hSin)), 'LineWidth', 1); grid on; ylim([-40 3]);
+semilogx(f2, 20*log10(abs(hCon)), f2, 20*log10(abs(hSin)), 'LineWidth', 1); grid on; ylim([-40 3]); xlim([10 fs16/2]);
 xline(4000, ':', '4 kHz'); yline(-3, ':');
 legend('Con predistorsion \Omega_c = 2 f_s tan(\pi f_c/f_s)', 'Sin predistorsion \Omega_c = 2\pi f_c', 'Location', 'southwest');
 title('Butterworth N = 4, f_c = 4 kHz, f_s = 16 kHz: efecto de la predistorsion');
@@ -138,20 +138,23 @@ guardar_fig(fig, 'figP8_lowshelf_precision');
 %% (d) FIR de orden 64 (Hamming) contra biquad Butterworth, fc = 4 kHz, fs = 16 kHz
 hFir = fir1(64, 4000/(fs16/2), hamming(65));
 [bB, aB] = butter(2, 4000/(fs16/2));
-f4 = linspace(0, fs16/2, 2048);
+f4 = logspace(log10(20), log10(fs16/2*0.999), 2048);      % eje logaritmico (la guia lo pide si abarca mas de una decada)
 HF = freqz(hFir, 1, f4, fs16); HB = freqz(bB, aB, f4, fs16);
 gF = grpdelay(hFir, 1, f4, fs16); gB = grpdelay(bB, aB, f4, fs16);
 fig = figure('Name', 'P8d FIR contra IIR', 'Position', [100 100 800 750]);
-subplot(3,1,1); plot(f4, 20*log10(abs(HF)), f4, 20*log10(abs(HB)), 'LineWidth', 1); grid on; ylim([-100 5]);
-legend('FIR N = 64, Hamming', 'Biquad Butterworth', 'Location', 'southwest');
-title('Magnitud'); xlabel('Frecuencia (Hz)'); ylabel('|H| (dB)');
-subplot(3,1,2); plot(f4, unwrap(angle(HF)), f4, unwrap(angle(HB)), 'LineWidth', 1); grid on;
+leyFI = {'FIR N = 64, Hamming', 'Biquad Butterworth'};
+subplot(3,1,1); semilogx(f4, 20*log10(abs(HF)), f4, 20*log10(abs(HB)), 'LineWidth', 1); grid on; ylim([-100 5]);
+xlim([20 fs16/2]); legend(leyFI, 'Location', 'southwest');
+title('Magnitud, f_c = 4 kHz, f_s = 16 kHz'); xlabel('Frecuencia (Hz)'); ylabel('|H| (dB)');
+subplot(3,1,2); semilogx(f4, unwrap(angle(HF)), f4, unwrap(angle(HB)), 'LineWidth', 1); grid on;
+xlim([20 fs16/2]); legend(leyFI, 'Location', 'southwest');
 title('Fase'); xlabel('Frecuencia (Hz)'); ylabel('Fase (rad)');
-subplot(3,1,3); plot(f4, gF, f4, gB, 'LineWidth', 1); grid on; ylim([0 40]);
-title('Retardo de grupo'); xlabel('Frecuencia (Hz)'); ylabel('Muestras');
+subplot(3,1,3); semilogx(f4, gF, f4, gB, 'LineWidth', 1); grid on; ylim([0 40]);
+xlim([20 fs16/2]); legend(leyFI, 'Location', 'northwest');
+title('Retardo de grupo'); xlabel('Frecuencia (Hz)'); ylabel('Retardo (muestras)');
 guardar_fig(fig, 'figP8_fir_iir');
-fprintf('Retardo de grupo: FIR %.1f muestras (%.2f ms) constante; biquad %.2f muestras en continua\n', ...
-    gF(2), gF(2)/fs16*1000, gB(2));
+fprintf('Retardo de grupo: FIR %.1f muestras (%.2f ms) constante; biquad %.2f muestras a 20 Hz\n', ...
+    gF(1), gF(1)/fs16*1000, gB(1));
 h6F = freqz(hFir, 1, [6000 7000], fs16); h6B = freqz(bB, aB, [6000 7000], fs16);
 fprintf('Atenuacion a 6 kHz: FIR %.1f dB, biquad %.1f dB; costo: FIR 65 mult/muestra, biquad 5\n', ...
     20*log10(abs(h6F(1))), 20*log10(abs(h6B(1))));

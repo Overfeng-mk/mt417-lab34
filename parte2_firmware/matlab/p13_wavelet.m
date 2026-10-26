@@ -78,8 +78,17 @@ xlabel('Tiempo (s)'); ylabel('Energia (dB)');
 guardar_fig(fig, 'figP13_energia_niveles');
 
 %% (d) Umbralado suave de Donoho-Johnstone contra un filtro lineal
-load mtlb;
-voz = resample(mtlb(:), fs, Fs); voz = 0.5*voz/max(abs(voz));
+% Voz: la grabacion propia del microfono si existe (datos/grabaciones/voz*.wav, P10), si no la 'mtlb' de MATLAB.
+% Se le suma ruido blanco conocido para poder medir la SNR contra la voz grabada (referencia).
+grabVoz = dir(fullfile(repo, 'datos', 'grabaciones', 'voz*.wav'));
+if ~isempty(grabVoz)
+    [v0, fv] = audioread(fullfile(grabVoz(1).folder, grabVoz(1).name));
+    voz = resample(v0(:,1), fs, fv); origenVoz = sprintf('grabacion propia %s', grabVoz(1).name);
+else
+    load mtlb; voz = resample(mtlb(:), fs, Fs); origenVoz = 'mtlb de MATLAB';
+end
+voz = voz - mean(voz); voz = 0.5*voz/max(abs(voz));
+fprintf('P13d con la voz: %s\n', origenVoz);
 rng(7);
 ruido = randn(size(voz)); ruido = ruido * sqrt(sum(voz.^2)/sum(ruido.^2)) / 10^(10/20);   % SNR de entrada 10 dB
 xn = voz + ruido;
@@ -94,11 +103,17 @@ resD = [snrdB(xn), snrdB(yBloques), snrdB(yWola), snrdB(yDura), ...
     10*log10(sum(voz(1:numel(yLinA)).^2)/sum((yLinA - voz(1:numel(yLinA))).^2))];
 fprintf(['Voz con ruido blanco: entrada %.1f dB; umbral suave por bloques %.1f dB; suave con solapamiento %.1f dB; ' ...
     'duro con solapamiento %.1f dB; pasa-bajo 4 kHz %.1f dB\n'], resD);
+% Audios para la comparacion por escucha (P13d): entrada con ruido, umbral suave y pasa-bajo lineal
+dirEsc = fullfile(repo, 'datos', 'resultados', 'P13d_escucha'); if ~exist(dirEsc, 'dir'), mkdir(dirEsc); end
+audiowrite(fullfile(dirEsc, 'voz_con_ruido.wav'), 0.9*xn/max(abs(xn)), fs);
+audiowrite(fullfile(dirEsc, 'umbral_suave.wav'), 0.9*yWola/max(abs(xn)), fs);
+audiowrite(fullfile(dirEsc, 'pasa_bajo_4k.wav'), 0.9*yLin/max(abs(xn)), fs);
 fig = figure('Name', 'P13d umbralado');
 t = (0:numel(voz)-1)/fs;
 plot(t, xn, t, yWola, t, voz, 'LineWidth', 0.8); grid on;
 legend('Con ruido (10 dB)', 'Umbralado suave, solapamiento 50 %', 'Original', 'Location', 'southwest');
 title('Umbral universal \lambda = \sigma (2 ln N)^{1/2}, \sigma = MAD(d_1)/0.6745'); xlabel('Tiempo (s)');
+ylabel('Amplitud normalizada (adimensional)');
 guardar_fig(fig, 'figP13_umbralado');
 
 %% (e) Compresor: umbralado, cuantificacion uniforme y codigo de Golomb exponencial con corridas de ceros
@@ -117,6 +132,7 @@ guardar_resultados('P13', { ...
     'Bandas d1..d5 a 16 kHz, limite inferior (Hz)', bandas(:,1)'; ...
     'Multiplicaciones por muestra Haar lifting / convolucion', costo(1,:); ...
     'Multiplicaciones por muestra db2 lifting / convolucion', costo(2,:); ...
+    'Voz usada en P13d (con ruido blanco sumado a 10 dB de SNR)', origenVoz; ...
     'Voz+ruido SNR: entrada, suave bloques, suave solapado, duro solapado, pasa-bajo (dB)', resD; ...
     'Compresor: kbit/s para cada paso', rd(:,2)'; ...
     'Compresor: SNR para cada paso (dB)', rd(:,3)'});

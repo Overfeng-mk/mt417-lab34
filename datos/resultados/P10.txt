@@ -1,5 +1,5 @@
 % P10
-% Generado por p10_adpcm.m el 2026-10-22 22:06 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p10_adpcm.m el 2026-10-25 19:13 con MATLAB 25.2.0.2998904 (R2025b)
 Muestras por bloque (nBlockAlign 256): 505
 Razon de compresion, solo datos: 3.94531
 Razon de compresion con cabeceras, 5 s a 32 kHz: 3.94085
