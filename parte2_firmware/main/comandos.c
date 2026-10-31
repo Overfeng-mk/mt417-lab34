@@ -397,7 +397,7 @@ static void procesar(char *linea)
         for (int k = 0; k < 3; k++) {
             int crudo, mv;
             pots_leer(k, &crudo, &mv);
-            printf("%s: crudo %d, fabrica %d mV, polinomio %d mV\n", nom[k], crudo, pots_mv_fabrica(crudo), mv);
+            printf("%s: crudo %d, fabrica %d mV, polinomio %d mV\n", nom[k], crudo, mv, pots_mv_polinomio(crudo));
         }
     } else if (strcmp(cmd, "bench") == 0) {
         bench();

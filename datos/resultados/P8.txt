@@ -1,5 +1,5 @@
 % P8
-% Generado por p8_filtros.m el 2026-10-25 19:13 con MATLAB 25.2.0.2998904 (R2025b)
+% Generado por p8_filtros.m el 2026-10-31 13:48 con MATLAB 25.2.0.2998904 (R2025b)
 Corte -3 dB con predistorsion (Hz): 4000
 Corte -3 dB sin predistorsion (Hz): 3391.22
 SNR float32 DF-I, DF-II, DF-IT, DF-IIT (dB): 92.8661      87.2498      87.3599      93.0668

@@ -1,23 +1,27 @@
 % Problema 11(e): tono de 1 kHz por el MAX98357A (I2S, 16 bits) y por el DAC interno de 8 bits (GPIO25 ->
 % PAM8403), captado con el INMP441 a distancia fija. SNR teorica de cada uno, THD y SNR medidas.
 % Datos (Erick, GUIA_USO.md seccion 8):
-%   datos/mediciones/P11e_max.wav   esp32_captura("COM4", 1, "P11e_max", "tono 1000 -6")
-%   datos/mediciones/P11e_dac.wav   esp32_captura("COM4", 1, "P11e_dac", ["tono 0", "dac 1000"])
+%   datos/mediciones/P11e_max.wav           esp32_captura(..., "P11e_max", "tono 1000 -6")
+%   datos/mediciones/P11e_dac.wav           esp32_captura(..., "P11e_dac", ["tono 0", "dac 1000"]) (sale a ~925 Hz)
+%   datos/mediciones/P11e_max_igualado.wav  MAX con "tono 925 -18.269": misma frecuencia y nivel que la del DAC
+% La comparacion justa es el par MAX igualado / DAC (mismo nivel captado, -0.34 dB de diferencia).
 aqui = fileparts(mfilename('fullpath'));
 repo = fileparts(fileparts(aqui));
 addpath(aqui, fullfile(repo, 'parte1_mp3', 'util'));
 r = rutas();
 dirMed = fullfile(repo, 'datos', 'mediciones');
-nombres = {'P11e_max', 'P11e_dac'};
-etiquetas = {'MAX98357A (I^2S, 16 bits, -6 dBFS)', 'DAC interno (8 bits) + PAM8403'};
+nombres = {'P11e_max', 'P11e_max_igualado', 'P11e_dac'};
+etiquetas = {'MAX98357A, 1 kHz a -6 dBFS (referencia)', 'MAX98357A igualado (925 Hz, -18.3 dBFS)', ...
+             'DAC interno (8 bits) + PAM8403'};
 % SNR teorica de cuantificacion 6.02 N + 1.76 dB para un seno de plena escala, menos el nivel del tono
-nivel = [-6 0];                               % dBFS: 'tono 1000 -6'; el generador coseno usa los 256 codigos
-bits = [16 8];
+nivel = [-6 -18.269 0];                       % dBFS pedidos; el generador coseno del DAC usa los 256 codigos
+bits = [16 16 8];
+nF = numel(nombres);
 snrTeo = 6.02*bits + 1.76 + nivel;
 fMax = 10000;                                 % armonicos y ruido hasta 10 kHz (banda util a 32 kHz: 13.5 kHz)
-res = nan(2, 6);                              % f0, nivel, THD (%), THD (dB), SNR medida, SINAD
-esp = cell(1, 2);
-for k = 1:2
+res = nan(nF, 6);                             % f0, nivel, THD (%), THD (dB), SNR medida, SINAD
+esp = cell(1, nF);
+for k = 1:nF
     archivo = fullfile(dirMed, [nombres{k} '.wav']);
     if ~isfile(archivo), warning('Falta %s', archivo); continue; end
     [x, fs] = audioread(archivo);
@@ -26,9 +30,9 @@ for k = 1:2
 end
 if all(isnan(res(:,1))), disp('No hay capturas P11e_max.wav ni P11e_dac.wav'); return; end
 
-fig = figure('Name', 'P11e MAX vs DAC', 'Position', [100 100 700 650]);
-for k = 1:2
-    subplot(2, 1, k);
+fig = figure('Name', 'P11e MAX vs DAC', 'Position', [100 100 700 900]);
+for k = 1:nF
+    subplot(nF, 1, k);
     if isempty(esp{k}), axis off; title([etiquetas{k} ': sin captura']); continue; end
     plot(esp{k}.f/1000, esp{k}.dB, 'LineWidth', 0.8); grid on; hold on;
     plot(esp{k}.fh/1000, esp{k}.dBh, 'v', 'MarkerFaceColor', 'auto');
@@ -41,7 +45,7 @@ end
 guardar_fig(fig, 'figP11_dac');
 
 campos = {};
-for k = 1:2
+for k = 1:nF
     if isnan(res(k,1)), continue; end
     campos = [campos; { ...
         sprintf('%s: frecuencia del tono (Hz)', nombres{k}), res(k,1); ...
@@ -53,8 +57,8 @@ for k = 1:2
         sprintf('%s: SNR teorica de cuantificacion (dB)', nombres{k}), snrTeo(k)}]; %#ok<AGROW>
 end
 guardar_resultados('P11e', campos);
-fprintf(['Nota: la SNR medida queda limitada por el ruido del INMP441 (61 dBA) y del recinto, asi que solo\n' ...
-         'la del DAC de 8 bits puede acercarse a su valor teorico; la THD incluye la del parlante.\n']);
+fprintf(['Nota: es una medicion acustica de la cadena completa (amplificador, parlante, microfono y sala).\n' ...
+         'La SNR medida queda limitada por el ruido del INMP441 y del recinto; la THD incluye la del parlante.\n']);
 
 function [v, e] = analizar(x, fs, fMax)
 % v = [f0, nivel dBFS, THD %, THD dB, SNR dB, SINAD dB]; e = espectro para la figura

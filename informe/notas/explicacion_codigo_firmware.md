@@ -184,7 +184,7 @@ flowchart LR
 3. `dsp` (núcleo 1) saca el bloque y lo pasa por: [wavelet] → filtro elegido → ecualizador de 3 bandas → volumen → limitador.
 4. Lo convierte a 16 bits y lo escribe en I²S1; el DMA lo manda al MAX98357A.
 
-**Latencia medida del micrófono al parlante:** **51.4 ms**, frente a un máximo teórico de 64 ms (los bloques en cola y en los DMA).
+**Latencia medida del micrófono al parlante:** **50.9 ms** (51.5 ms con eco menos 0.6 ms de aire), frente a 48 a 64 ms teóricos (un bloque de entrada, la cola y 5 o 6 descriptores del DMA de salida).
 
 ### 3.4 Modos de operación (máquina de estados, P12a)
 
@@ -221,7 +221,9 @@ Los cambios de modo y de fs se hacen al inicio de un bloque, con una rampa de 10
 - **Tres biquads en cascada:** low-shelf de 200 Hz, peaking de 1 kHz y high-shelf de 8 kHz, de ±12 dB con Q = 0.707 (fórmulas RBJ). En dB, las respuestas de las tres secciones se suman.
 - **Sin clics:** hay dos juegos de coeficientes. La tarea de potenciómetros calcula los nuevos en el juego que no se usa, y el DSP cambia de juego al inicio de un bloque copiando el estado del filtro.
 - **Margen (P9c):** con +12 dB, una señal a plena escala satura. Se preatenúa lo que sube el EQ (hasta −12 dB) y un limitador suave (tanh desde 0.9) evita el recorte. Sin margen, con las tres bandas en +12 dB recortaría el 11 % de las muestras.
-- **Potenciómetros (P9e):** el ADC del ESP32 no es lineal cerca de 0 y 3.3 V. Ajustado con un polinomio de grado 3, el error máximo baja a **19 mV**, frente a 169 mV con la calibración de fábrica. Con 16 lecturas promediadas, un filtro de 100 ms y una zona muerta en el centro, la ganancia no tiembla.
+- **Potenciómetros (P9e):** el ADC del ESP32 no es lineal cerca de 0 y 3.3 V (satura).
+  - Se probó un polinomio de grado 3 (19 mV de error en sus 5 puntos), pero la validación con 15 puntos nuevos lo descartó: 137 mV contra **47 mV** de la calibración de fábrica. El firmware usa la de fábrica.
+  - Con 16 lecturas promediadas, un filtro de 100 ms y una zona muerta en el centro, la ganancia no tiembla.
 - **A 16 kHz** (modo wavelet), 8 kHz cae justo en Nyquist y el high-shelf degenera en H = 1. Por eso los agudos se mueven a 0.4 · fs = 6.4 kHz (`DECISIONES.md`, punto 4).
 
 **P10. Grabación, WAV e IMA ADPCM** (`sd_io.c`, `grabador.c`, `ima_adpcm.c`)
@@ -234,7 +236,7 @@ Los cambios de modo y de fs se hacen al inicio de un bloque, con una rampa de 10
 - **P10e, 5 s en RAM:** en int16 serían 320 kB y en float 640 kB; no caben sin PSRAM. En ADPCM son **81 kB**, que sí caben.
 
 **P11. Reproductor** (`lector_audio.c`, `tarea_dsp.c`)
-- **MP3:** decodificado con la biblioteca Helix (código abierto, punto fijo). Tarda **2.43 ms por trama de 26.12 ms**, cerca del 10 % de un núcleo, con 0 subdesbordes.
+- **MP3:** decodificado con la biblioteca Helix (código abierto, punto fijo). Por trama de 26.12 ms tarda **2.43 ms en mono** (≈10 % de un núcleo) y **5.4 ms en estéreo** (≈21 %), porque decodifica los dos canales antes de mezclar. En canciones completas a 128 y 320 kbit/s: 0 subdesbordes.
 - **Estéreo:** se mezcla a mono (L + R) / 2 (P11b).
 - **Al cambiar de canción** (44.1 kHz) **a grabación** (32 kHz), el reloj del I²S se reconfigura sin reiniciar y con rampa (P11d).
 - **Reloj APLL:** con el PLL normal de 160 MHz, el divisor del reloj I²S salía fraccional (19.53) y el jitter se oía como un raspado en tonos de 4 a 8 kHz. Con la APLL, el reloj es exacto y el raspado desapareció.
@@ -246,7 +248,7 @@ Los cambios de modo y de fs se hacen al inicio de un bloque, con una rampa de 10
 **P12. Integración** (`interfaz.c`, `comandos.c`)
 - **Máquina de estados:** la tarea de pulsadores y la de comandos solo escriben un *pedido* (por ejemplo, "cambia a modo grabar"). El DSP lo atiende al inicio del siguiente bloque. Así nunca se cambia nada a la mitad de un bloque.
 - **Mediciones:**
-  - latencia por eco (`eco`: emite un pulso y mide cuándo vuelve al micrófono): 51.4 ms;
+  - latencia por eco (`eco`: emite un pulso y mide cuándo vuelve al micrófono): 51.5 ms;
   - carga de CPU por tarea (`carga`);
   - prueba de 30 min que alterna modos (`resistencia`).
 - **Memoria (sin PSRAM):** 238 kB libres en Monitorear. La captura por MATLAB queda limitada a ~1.4 s.
@@ -295,7 +297,7 @@ Conviene contarlos en la sustentación: muestran que el sistema se probó de ver
 - **¿Por qué el MAX98357A va directo desde la entrada de 5 V?** Toma picos de ~1 A; si pasaran por la ESP32, el voltaje caería y se reiniciaría. Por eso tiene C1 de 470 µF y C2 de 100 nF junto a su Vin.
 - **¿Por qué el micrófono está lejos del parlante?** Para que no capte su propia salida (realimentación) ni la vibración.
 - **¿Por qué SEL está en el GPIO16?** La placa de 30 pines no saca el GPIO0, y el GPIO16 queda libre porque no hay PSRAM.
-- **¿Qué mide `eco`?** El tiempo que tarda un pulso en salir por el parlante y volver al micrófono: 51.4 ms.
+- **¿Qué mide `eco`?** El tiempo que tarda un pulso en salir por el parlante y volver al micrófono: 51.5 ms (50.9 ms sin los 22 cm de aire).
 - **¿Por qué el P7d se mide a 48 kHz?** La SNR del INMP441 se especifica de 20 Hz a 20 kHz, y a 32 kHz solo se ve hasta 13.5 kHz.
 
 **Braulio** (teoría e informe):

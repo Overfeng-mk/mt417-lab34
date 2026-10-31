@@ -1,0 +1,8 @@
+% P7c
+% Generado por p7c_respuesta.m el 2026-10-31 13:48 con MATLAB 25.2.0.2998904 (R2025b)
+Tonos fiables y excluidos: 6            2
+Tonos excluidos (Hz): [100 200]
+fs de las capturas (Hz): 32000
+Diferencia medido - esperado en 1000 Hz (dB): 13.3941
+Diferencia media, todos los tonos (dB): 22.3497
+Rango de la respuesta relativa a 1 kHz, min y max (dB): -3.85843       27.769

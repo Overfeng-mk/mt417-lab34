@@ -1,0 +1,7 @@
+% P7d
+% Generado por p7d_ruido.m el 2026-10-31 13:48 con MATLAB 25.2.0.2998904 (R2025b)
+Ruido con ponderacion A, 20 Hz a 20 kHz (dBFS): -81.0723
+Ruido sin ponderar, misma banda (dBFS): -76.887
+SNR medida con sensibilidad -26 dBFS (dBA): 55.0723
+Ruido equivalente de entrada (dBA SPL): 38.9277
+fs de la captura (Hz) y tramos: 48000            7

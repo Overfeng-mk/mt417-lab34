@@ -1,5 +1,6 @@
-// Lectura de los potenciometros por ADC1 con calibracion propia (polinomio de grado 3), filtrado y control de
-// cambios (P9e). La calibracion de fabrica (eFuse) se conserva solo para comparar con el comando "adc".
+// Lectura de los potenciometros por ADC1 con la calibracion de fabrica (eFuse), filtrado y control de cambios (P9e).
+// Se probo un polinomio propio de grado 3: en la validacion con 15 puntos nuevos (Erick, 29/10) fue peor que la
+// calibracion de fabrica (137 mV contra 47 mV de error maximo), asi que solo se conserva para comparar en "adc".
 #include "potenciometros.h"
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -22,17 +23,17 @@
 // GPIO34 = ADC1_CH6, GPIO36 = ADC1_CH0, GPIO39 = ADC1_CH3 (tabla 1 de la guia)
 static const adc_channel_t CANALES[3] = {ADC_CHANNEL_6, ADC_CHANNEL_0, ADC_CHANNEL_3};
 // Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 no distingue cerca de 0 V ni
-// sobre ~3.1 V, asi que los extremos del potenciometro se saturan a -12 y +12 dB. Simetrico alrededor de
-// 1650 mV (3.3 V / 2): el centro de la perilla da 0 dB.
+// sobre ~3.1 V (la calibracion de fabrica satura en ~3130 mV), asi que los extremos del potenciometro se
+// saturan a -12 y +12 dB. Centro en 1625 mV: con el ~+25 mV de sesgo de fabrica, el centro de la perilla cae en la
+// zona muerta de 0 dB.
 #define MV_MIN     150.0f
-#define MV_MAX     3150.0f
+#define MV_MAX     3100.0f
 #define ZONA_MUERTA_DB  0.75f     // alrededor del centro se fuerza 0 dB
 #define HISTERESIS_DB   0.25f     // no se recalcula por cambios menores
 #define PASO_MAX_DB     1.0f      // cambio maximo por actualizacion (cada 20 ms): evita saltos audibles
 
-// Calibracion propia (P9e): polinomio de grado 3 de codigo crudo a mV, ajustado en MATLAB (p9e_adc.m) con el
-// multimetro: error maximo de 19 mV en los puntos del ajuste, frente a 169 mV de la calibracion de fabrica.
-// Coeficientes de datos/resultados/P9e.txt, de mayor a menor grado.
+// Polinomio de grado 3 de codigo crudo a mV ajustado en MATLAB (p9e_adc.m) con 5 puntos, dos de ellos en las zonas
+// donde el ADC satura (0 V y 3.3 V): por eso falla en los extremos. Coeficientes de datos/resultados/P9e.txt.
 static const float POLI[4] = {5.03813e-09f, -5.99031e-05f, 0.965768f, 4.22414f};
 
 static const char *TAG = "pots";
@@ -54,7 +55,7 @@ void pots_init(void)
     if (!cali_ok) ESP_LOGW(TAG, "Sin calibracion de fabrica (eFuse): se usa la conversion lineal nominal");
 }
 
-static int mv_polinomio(int crudo)
+int pots_mv_polinomio(int crudo)
 {
     float c = (float)crudo;
     float v = ((POLI[0] * c + POLI[1]) * c + POLI[2]) * c + POLI[3];     // Horner
@@ -79,7 +80,7 @@ void pots_leer(int canal, int *crudo, int *mv)
         suma += r;
     }
     *crudo = suma / 16;
-    *mv = mv_polinomio(*crudo);
+    *mv = pots_mv_fabrica(*crudo);
 }
 
 static float mv_a_db(float mv)

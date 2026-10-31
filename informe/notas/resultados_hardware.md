@@ -74,9 +74,16 @@ El comando `prueba eq` pasa el ruido por la cadena completa, que preatenúa el m
 
 ### P9(e): calibración en el firmware
 
-Antes, el firmware usaba la calibración de fábrica (eFuse). Desde el 25/10 aplica el polinomio de grado 3 ajustado en `p9e_adc.m` (`potenciometros.c`). El comando `adc` imprime el valor crudo, el de fábrica y el del polinomio.
+El 25/10 se probó en el firmware un polinomio de grado 3 ajustado con 5 puntos (19 mV de error en esos puntos, contra 169 mV de la calibración de fábrica). La validación de Erick con **15 puntos nuevos** en los tres canales (`P9e_validacion.csv`) lo descartó:
 
-El ajuste es de 5 puntos con 4 coeficientes, así que su error (19 mV) es optimista. Falta validarlo con puntos nuevos en los tres canales (`P9e_validacion.csv`, Erick). `p9e_adc.m` ya los analiza si existe el archivo.
+| Calibración | Error máximo | Error RMS |
+| --- | --- | --- |
+| Fábrica (eFuse) | 47 mV | 27 mV |
+| Polinomio de grado 3 | 137 mV | 68 mV |
+
+- **Por qué falló el polinomio:** 5 puntos para 4 coeficientes dejan un solo grado de libertad, y dos de los puntos estaban donde el ADC satura (0 V da código 0 y 3.3 V da 4095). El ajuste se dobló para pasar por ellos y se aleja en los extremos. Los 169 mV de la fábrica venían justamente de esos puntos saturados; dentro del tramo útil, la fábrica es buena.
+- **Decisión (31/10):** el firmware vuelve a la calibración de fábrica, que es la calibración aplicada que pide P9(e). `adc` sigue mostrando las dos para comparar.
+- **Para el informe:** la caracterización (no linealidad cerca de 0 y 3.3 V), la propuesta del polinomio y su validación fuera del ajuste son un resultado en sí: muestran por qué hay que validar con puntos nuevos.
 
 ### P13(e) y figura conjunta: tasas uniformadas
 
@@ -96,3 +103,34 @@ Todas las tasas son ahora tamaño completo / duración:
 ### P4(b): búsquedas
 
 `p4_cuantificacion.m` guarda `P4b_busquedas.csv`, con las iteraciones y la diferencia de `global_gain` caso por caso, y anota en `P4.txt` los motivos de parada del lazo externo.
+
+## Mediciones de Erick (29 y 30/10): lectura técnica
+
+Las condiciones y los números de cada prueba están en `datos/mediciones/README.md` y en las notas de Erick. Aquí, lo que cambia o hay que explicar en el informe.
+
+- **P7(c):**
+  - 100 Hz y 200 Hz se excluyen: el tono es solo el 4 % y el 66 % de la energía captada (el parlante de la laptop no reproduce bien graves).
+  - En 500 Hz a 4 kHz, lo medido queda unos 10 a 17 dB por encima de lo esperado según el sonómetro del celular. Es lo esperable con una app sin calibrar, que además puede aplicar ponderación.
+  - En 6 y 8 kHz la diferencia sube a ~40 dB: el celular marca 34 a 37 dB mientras el INMP441 capta el mismo nivel que a 1 kHz, así que esas lecturas del celular no son confiables.
+  - Conclusión: la prueba confirma que el micrófono capta toda la banda; la curva absoluta queda limitada por la referencia. `p7c_respuesta.m` marca los tonos excluidos.
+- **P7(d):** 7 tramos de 0.81 s a 48 kHz (5.7 s útiles; a 48 kHz la captura máxima es 0.81 s). El tramo 01 tiene el transitorio del cambio de fs y Erick lo dejó fuera.
+  - Resultado previsto con `p7d_ruido.m`: unos −81 dBFS(A), es decir SNR ≈ 55 dBA y ruido equivalente ≈ 39 dBA SPL, frente a 61 y 33 dBA de la hoja de datos.
+  - Los ~6 dB de diferencia son coherentes con el ruido del recinto que Erick anotó (autos y una radio lejanos).
+- **P11(c): decodificación estéreo.** Las canciones L2 y M2 son estéreo: Helix decodifica los dos canales antes de mezclar a mono.
+  - Tarda **5.4 ms por trama** (máximo 6.2 ms, 24 % de los 26.12 ms) y usa el 21 % del núcleo 1.
+  - El dato de 2.43 ms (≈10 %) es de un MP3 mono (`musica_128.mp3`); Erick lo confirmó en P12d (2.415 ms).
+  - En las dos canciones completas hubo 0 subdesbordes y 0 errores de decodificación.
+- **Subdesbordes "12" en `info`:** son los del arranque y los cambios de modo, por el relleno con ceros. Durante la reproducción, el contador propio de `repr` es 0.
+- **P12(b):** 51.53 ms de promedio en 4 mediciones (σ = 0.09 ms), con el parlante a 22 cm. Sin el tramo de aire (0.64 ms), la latencia del modo Monitorear es **50.9 ms**, dentro de los 48 a 64 ms teóricos.
+- **P12(c):** la carga máxima es del 25 % en el núcleo 1 al reproducir MP3 estéreo; en los demás modos queda por debajo del 11 %. La memoria interna libre mínima fue 72 kB, en el modo RAM (que reserva 81 kB para 5 s de ADPCM).
+- **P12(d):** 24 ciclos en 30 min, con 0 fallos, 0 reinicios y 0 subdesbordes. No hay fuga de memoria: la RAM bajó 216 B una sola vez y se mantuvo.
+- **Bloques perdidos en P12d (291) y P13c (5):** ocurren solo en los cambios de modo y de fs, **nunca dentro de una grabación** (0 en las 24 de P12d).
+  - Mientras el DSP abre un archivo (precarga de hasta 500 ms), reconfigura el I²S o reproduce, no lee la cola del micrófono. Son 8 bloques de capacidad (64 ms), así que los bloques que llegan en ese momento se descartan.
+  - En esos instantes el micrófono no se usa. Son 2.3 s de entrada en 30 min (0.13 %).
+- **P11(e):** la comparación justa es MAX igualado (925 Hz, −18.3 dBFS) frente a DAC + PAM8403 (925 Hz). Los dos llegan al micrófono con el mismo nivel (−0.34 dB de diferencia).
+  - Relación armónicos/fundamental: MAX ≈ 3.6 % y DAC + PAM ≈ 0.55 %.
+  - Es una medición **acústica de toda la cadena**: con el MAX a bajo nivel domina la distorsión del parlante y de la sala. No mide la SNR eléctrica de cada DAC.
+  - SNR teórica de cuantificación: 92 dB (MAX a −6 dBFS), 80 dB (MAX a −18.3 dBFS) y 49.9 dB (DAC de 8 bits).
+- **Raspado en las canciones MP3:** Erick lo oyó por momentos, con 0 subdesbordes y 0 errores. No apareció con un tono ni con un WAV a 32 kHz.
+  - Pendiente de Manuel: probar con el adaptador de 5 V conectado (todas las pruebas de Erick fueron solo con el USB, y la música exige picos de corriente al MAX), un tono a 44.1 kHz (`fs 44100` y `tono 6000 -12`) y el MP3 en la PC.
+

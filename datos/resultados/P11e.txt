@@ -1,0 +1,23 @@
+% P11e
+% Generado por p11e_dac.m el 2026-10-31 13:48 con MATLAB 25.2.0.2998904 (R2025b)
+P11e_max: frecuencia del tono (Hz): 999.999
+P11e_max: nivel del tono en el microfono (dBFS): -28.8927
+P11e_max: THD hasta 10 kHz (%): 1.09531
+P11e_max: THD (dB): -39.2093
+P11e_max: SNR medida sin armonicos (dB): 47.5859
+P11e_max: SINAD medida (dB): 38.62
+P11e_max: SNR teorica de cuantificacion (dB): 92.08
+P11e_max_igualado: frecuencia del tono (Hz): 924.96
+P11e_max_igualado: nivel del tono en el microfono (dBFS): -47.8919
+P11e_max_igualado: THD hasta 10 kHz (%): 3.56945
+P11e_max_igualado: THD (dB): -28.948
+P11e_max_igualado: SNR medida sin armonicos (dB): 25.9261
+P11e_max_igualado: SINAD medida (dB): 24.169
+P11e_max_igualado: SNR teorica de cuantificacion (dB): 79.811
+P11e_dac: frecuencia del tono (Hz): 925.197
+P11e_dac: nivel del tono en el microfono (dBFS): -47.6097
+P11e_dac: THD hasta 10 kHz (%): 0.532143
+P11e_dac: THD (dB): -45.4794
+P11e_dac: SNR medida sin armonicos (dB): 29.2395
+P11e_dac: SINAD medida (dB): 29.1375
+P11e_dac: SNR teorica de cuantificacion (dB): 49.92
