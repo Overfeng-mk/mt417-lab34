@@ -1,0 +1,75 @@
+P13c - Energia por nivel de la DWT con una cancion a 16 kHz ("wavelet 1" + "energias 1")
+=====================================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, 11:47 (hora de Lima)
+  Responsable:         Erick
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire); sala: cuarto de Erick (casa)
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Cancion:             L2_16K.WAV, creada en MATLAB R2023b con la linea de GUIA_USO.md sec. 8:
+                         [x,f]=audioread('L2_128.MP3'); y=resample(mean(x,2),16000,f);
+                         audiowrite('L2_16K.WAV', 0.9*y(1:30*16000)/max(abs(y)), 16000)
+                       (mono, 16 kHz, 16 bits, 30 s, 960 044 bytes); copiada a la raiz de la microSD (ls n = 7)
+  Estado:              modo reproducir, salida 16 kHz, wavelet si (umbral no), eq no, filtro ninguno, volumen 0 dB
+  Metodo:              MATLAB, C:\pds_lab3\scripts\esp32_sesion.m, una sola conexion:
+                       ls -> reproducir 7 -> wavelet 1 -> energias 1 (10.5 s) -> energias 0 -> estado -> parar -> info.
+                       Salida completa en P13c_crudo.txt.
+
+Resumen de las 20 lineas ENERGIA (una cada 0.5 s, durante ~10 s; valores en dB tal como los imprime el ESP32)
+  banda            media dB  media pot.  min dB  max dB   parte de la energia
+  a5 (0-250 Hz)       -12.1      -8.0   -32.2    -1.3    37.2 %
+  d5 (250-500 Hz)      -8.1      -6.5   -16.9    -1.0    52.3 %
+  d4 (0.5-1 kHz)      -15.0     -13.9   -22.0    -8.9     9.5 %
+  d3 (1-2 kHz)        -24.8     -24.0   -29.7   -19.3     0.9 %
+  d2 (2-4 kHz)        -35.9     -34.9   -39.3   -29.4     0.1 %
+  d1 (4-8 kHz)        -48.5     -47.8   -52.0   -42.5     0.0 %
+  ("media pot." = 10*log10 del promedio de las potencias; "parte" usa esa media.)
+  Las tres bandas bajas (a5 + d5 + d4, de 0 a 1 kHz) concentran el 99.0 % de la energia.
+  La energia cae al subir de nivel: d1 (4-8 kHz) queda unos 40 dB por debajo de a5/d5.
+
+Salida del monitor serie (tal cual)
+[modo] reproducir
+Reproduciendo L2_16K.WAV: WAV PCM, 16000 Hz, 1 canal(es)
+OK wavelet 1 (retardo de 1024 muestras = 64.0 ms)
+Bandas a 16000 Hz: a5 0-250 d5 250-500 d4 500-1000 d3 1000-2000 d2 2000-4000 d1 4000-8000 Hz
+ENERGIA dB a5 -8.7 d5 -3.2 d4 -8.9 d3 -20.0 d2 -30.0 d1 -43.6
+ENERGIA dB a5 -11.5 d5 -7.7 d4 -16.9 d3 -24.1 d2 -35.3 d1 -49.3
+ENERGIA dB a5 -15.1 d5 -9.9 d4 -16.8 d3 -27.5 d2 -38.2 d1 -52.0
+ENERGIA dB a5 -1.3 d5 -6.5 d4 -14.2 d3 -23.1 d2 -33.7 d1 -46.0
+ENERGIA dB a5 -5.6 d5 -2.5 d4 -10.4 d3 -22.3 d2 -33.4 d1 -46.8
+ENERGIA dB a5 -10.1 d5 -8.0 d4 -15.3 d3 -25.7 d2 -37.5 d1 -49.9
+ENERGIA dB a5 -10.7 d5 -1.0 d4 -9.7 d3 -19.3 d2 -29.4 d1 -42.5
+ENERGIA dB a5 -1.5 d5 -6.8 d4 -15.8 d3 -25.0 d2 -35.3 d1 -48.1
+ENERGIA dB a5 -10.5 d5 -4.0 d4 -13.1 d3 -22.4 d2 -34.5 d1 -47.9
+ENERGIA dB a5 -11.5 d5 -7.7 d4 -16.9 d3 -26.5 d2 -37.7 d1 -50.2
+ENERGIA dB a5 -11.1 d5 -5.5 d4 -11.8 d3 -24.9 d2 -37.7 d1 -50.2
+ENERGIA dB a5 -3.0 d5 -9.1 d4 -17.1 d3 -27.9 d2 -38.8 d1 -50.1
+ENERGIA dB a5 -8.3 d5 -5.2 d4 -11.9 d3 -22.9 d2 -35.1 d1 -47.7
+ENERGIA dB a5 -11.2 d5 -6.7 d4 -15.5 d3 -24.4 d2 -34.6 d1 -47.0
+ENERGIA dB a5 -18.0 d5 -13.1 d4 -22.0 d3 -29.7 d2 -39.3 d1 -49.3
+ENERGIA dB a5 -13.8 d5 -10.9 d4 -16.5 d3 -24.5 d2 -35.5 d1 -48.1
+ENERGIA dB a5 -16.8 d5 -11.9 d4 -17.2 d3 -25.6 d2 -38.6 d1 -50.8
+ENERGIA dB a5 -21.8 d5 -13.1 d4 -16.2 d3 -26.0 d2 -36.8 d1 -49.2
+ENERGIA dB a5 -32.2 d5 -16.9 d4 -16.7 d3 -25.8 d2 -38.1 d1 -51.6
+ENERGIA dB a5 -19.8 d5 -12.8 d4 -17.6 d3 -27.4 d2 -37.5 d1 -50.2
+Modo reproducir | fs entrada 32000 Hz, salida 16000 Hz | eq no | filtro ninguno | pots no | wavelet si (umbral no)
+  archivo 7: L2_16K.WAV (sonando)
+Reproduccion detenida
+WAV PCM a 16000 Hz (MP3: una llamada = una trama): 14.2 s reproducidos, 198 llamadas al decodificador (hasta 1152 muestras)
+  por trama de 1152 muestras (72.00 ms): decodificar 0.178 ms (max 0.184 por llamada), procesar 2.653 ms (max 3.672)
+  carga del nucleo 1 por la cadena: 3.9 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 96.0 ms de latencia de salida
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 159916 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 5
+DSP: 134605 ciclos por bloque (7.0 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 0
+Modo reproducir, subdesbordes del I2S1 13, reinicios 0 (ultimo motivo 1)
+Wavelet: 274206 ciclos por trama de 1024 (max 303255), umbral no
+
+Observaciones
+- Retardo de la etapa wavelet: 1024 muestras = 64.0 ms (lo imprime el firmware).
+- Costo: 274 206 ciclos por trama de 1024 (max 303 255); carga del nucleo 1 por la cadena 3.9 %;
+  subdesbordamientos del I2S1 durante la reproduccion: 0.
+- "info" al final muestra bloques perdidos 5. En las reproducciones de P11c y P11d fue 0; aqui la diferencia es
+  la salida a 16 kHz con la etapa wavelet. Causa no verificada: avisar a Manuel.
+  Subdesbordes 13 = 12 del arranque + 1 al "parar". Recortes 0, reinicios 0.
+- El analisis en MATLAB (p13_wavelet.m, figura figP13_energia_niveles) calcula sus propias energias; este archivo
+  es la medicion en el ESP32 para comparar.

@@ -1,0 +1,25 @@
+P7d - Ruido del microfono en silencio (8 capturas a 48 kHz)
+===========================================================
+Condiciones
+  Fecha y hora:        2026-10-30, 18:56 (hora de Lima)
+  Responsable:         Erick
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             dentro del gabinete, con el MICROFONO AFUERA de la caja (sacado por el acople en modo monitor)
+  Sala:                cuarto de Erick (casa), en silencio; ruido de fondo: autos lejanos y una radio lejana del vecino
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Metodo:              MATLAB, C:\pds_lab3\scripts\erick_capturas.m (copia de esp32_capturas.m que guarda en
+                       C:\pds_lab3\datos\mediciones): erick_capturas("COM6", 48000, 8, 1.3, "P7d_silencio_48k")
+  Archivos:            P7d_silencio_48k_01.wav ... _08.wav (16 bits, 48 kHz, mono)
+
+Resultado (RMS de cada tramo, impreso por el script)
+  tramo 1: -59.7 dBFS   tramo 2: -80.1   tramo 3: -80.6   tramo 4: -79.3
+  tramo 5: -79.6        tramo 6: -79.6   tramo 7: -79.5   tramo 8: -80.0  dBFS
+  Piso de ruido: unos -80 dBFS (tramos 2 a 8, entre -79.3 y -80.6 dBFS).
+
+Observaciones
+- Cada tramo dura 0.81 s (38 912 muestras), no 1.3 s: a 48 kHz la captura maxima del firmware es 0.81 s
+  ("OK fs 48000 Hz (captura maxima 0.81 s)"). Total: 6.5 s de silencio en vez de ~10 s.
+- El tramo 1 tiene un transitorio en sus primeros ~0.1 s (-51 dBFS en el primer octavo del tramo y algo de DC):
+  es el filtro de DC del firmware asentandose tras el cambio a "fs 48000". El resto del tramo 1 esta en -80 dBFS
+  como los demas. Para el espectro conviene descartar los primeros 0.1 s del tramo 1 (o el tramo 1 entero).
+  Analisis: parte2_firmware/matlab/p7d_ruido.m (de Manuel; no se modifico).

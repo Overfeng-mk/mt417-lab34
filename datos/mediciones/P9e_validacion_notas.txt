@@ -1,0 +1,60 @@
+P9e (validacion) - ADC de los potenciometros con puntos nuevos en los 3 canales
+==============================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, de 12:49 a 13:13 (hora de Lima)
+  Responsable:         Erick (multimetro y perillas)
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire); sala: cuarto de Erick (casa)
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+                       (aplica el polinomio de grado 3 de potenciometros.c; "adc" imprime crudo, fabrica y polinomio)
+  Multimetro:          DT-830B (selector manual), DCV; la pantalla mostro 2 decimales, o sea la escala de 20 V
+                       (resolucion 10 mV). Cables del aparato: graves ROJO, medios AZUL, agudos MORADO.
+                       punta negra en GND, punta roja en el cursor (pata del medio) de cada potenciometro
+  Metodo:              MATLAB, C:\pds_lab3\scripts\p9e_leer.m con UNA conexion abierta (sin reinicios entre puntos):
+                       se gira la perilla, se espera a que el multimetro se quede quieto, sin mover la perilla
+                       se envia "adc". 5 puntos por canal (~0.4, 1.2, 2.0, 2.8, 3.0 V), distintos de los del
+                       ajuste de Manuel (0, 821, 1636, 2458, 3298 mV). Salida completa en P9e_crudo.txt.
+  Archivo de datos:    P9e_validacion.csv (columnas canal,v_multimetro_mV,crudo,mv_fabrica,mv_polinomio),
+                       lo lee parte2_firmware/matlab/p9e_adc.m.
+
+Puntos (mV; error = estimado - multimetro)
+  canal   multim.  crudo fabrica  error polinomio  error   hora
+  graves     400    323     401     +1      310    -90   13:02:43
+  graves    1200   1380    1247    +47     1236    +36   13:03:55
+  graves    2000   2354    2026    +26     2011    +11   13:05:31
+  graves    2800   3430    2809     +9     2815    +15   13:06:36
+  graves    3000   3853    3023    +23     3124   +124   13:07:33
+  medios     400    354     425    +25      339    -61   13:08:55
+  medios    1200   1364    1234    +34     1223    +23   13:10:05
+  medios    2000   2357    2029    +29     2014    +14   13:11:19
+  medios    2800   3439    2814    +14     2822    +22   13:12:28
+  medios    3000   3871    3031    +31     3137   +137   13:13:29
+  agudos     400    358     429    +29      343    -57   12:49:13
+  agudos    1200   1357    1228    +28     1217    +17   12:51:36
+  agudos    2000   2357    2029    +29     2014    +14   12:52:49
+  agudos    2800   3456    2824    +24     2834    +34   12:59:10
+  agudos    3000   3854    3024    +24     3125   +125   13:00:47
+
+Resumen (15 puntos, todos dentro del tramo util 150-3100 mV de p9e_adc.m)
+  Calibracion de fabrica:  error maximo 47 mV, RMS 26.9 mV (siempre por encima: +1 a +47 mV)
+  Polinomio de grado 3:    error maximo 137 mV, RMS 68.0 mV
+    - entre 1.2 y 2.8 V el polinomio es algo mejor (maximo 36 mV contra 47 mV de fabrica)
+    - en los extremos se aleja: a 0.4 V da -57 a -90 mV y a 3.0 V da +124 a +137 mV
+  Los 3 canales se comportan casi igual (mismo ADC1 y misma calibracion).
+
+Puntos descartados (no estan en el CSV; quedan en P9e_crudo.txt)
+  agudos 2800 mV (12:54:08): crudo 2628, fabrica 2246, polinomio 2220
+  agudos 2800 mV (12:56:12): crudo 2508, fabrica 2150, polinomio 2129
+  Motivo: el multimetro marcaba 2.80 V pero el ADC leia ~2.2 V y cambio entre las dos lecturas mientras el
+  multimetro seguia igual: no median el mismo voltaje en ese momento. Al tercer intento coincidieron (2824 mV).
+
+Observaciones
+- La validacion con puntos nuevos NO confirma la ventaja del polinomio que mostraba el ajuste (19 mV contra 169 mV
+  en CONTRATO.md, cambio del 25/10 "por confirmar"): fuera de los 5 puntos del ajuste, la calibracion de fabrica
+  queda mas cerca del multimetro. p9e_adc.m ya advierte que con 5 puntos y 4 coeficientes el ajuste es optimista.
+  Decision del grupo (no se toco el firmware).
+- Precision del multimetro: el DT-830B suele especificarse en DCV como +-(0.5 % de la lectura + 2 digitos)
+  (verificar en su manual). En la escala de 20 V eso es +-22 mV a 0.4 V y +-35 mV a 3.0 V. Los errores de la
+  calibracion de fabrica (+1 a +47 mV) quedan cerca de ese margen; los del polinomio en los extremos
+  (-57 a -90 mV y +124 a +137 mV) lo superan claramente.
+- Para una proxima vez: la escala de 2000m da 1 mV de resolucion para los puntos por debajo de 2 V.

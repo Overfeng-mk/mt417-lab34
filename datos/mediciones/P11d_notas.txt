@@ -1,0 +1,79 @@
+P11d - Cambio de fs sin clic: cancion MP3 (44.1 kHz) -> grabacion WAV (32 kHz)
+==========================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, 11:13 a 11:14 (hora de Lima)
+  Responsable:         Erick (escucha)
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire); cables del parlante trenzados
+  Sala / distancia:    cuarto de Erick (casa); oyente a ~30 cm del parlante
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Estado:              volumen 0 dB, eq no, filtro ninguno, pots no, limitador activo, fuerza 2 (arranque)
+  Archivos:            L2_128.MP3 (44.1 kHz, estereo -> mono) y G000.WAV (grabacion propia, WAV PCM 32 kHz mono,
+                       10 s de musica grabada con el microfono del aparato)
+  Metodo:              MATLAB, C:\pds_lab3\scripts\esp32_sesion.m, una sola conexion:
+                       ls -> 3 veces [reproducir 6 (L2_128, 10 s) -> reproducir 0 (G000, sin parar antes)] -> info.
+                       Sin "parar" antes: el firmware detiene la cancion y cambia la fs del I2S1 de 44100 a 32000 Hz.
+                       Salida completa en P11d_crudo.txt.
+
+Resultado (al oido)
+  cambio   44.1 kHz -> 32 kHz   clic?
+    1          si                no
+    2          si                no
+    3          si                no
+  => No se oyo clic en ninguno de los 3 cambios.
+
+Respaldo del firmware
+  - Subdesbordamientos del I2S1 durante cada archivo: 0 (los 6 resumenes).
+  - Subdesbordes totales al final ("info"): 12, los mismos del arranque (ver P12c): ninguno en los cambios.
+  - Errores de decodificacion 0, recortes 0, reinicios 0, bloques perdidos 0.
+  - DMA de salida: 34.8 ms a 44.1 kHz y 48.0 ms a 32 kHz (6 descriptores x 256 muestras en ambos).
+
+Salida del monitor serie (tal cual)
+[modo] reproducir
+Reproduciendo L2_128.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Reproduccion detenida
+MP3 a 44100 Hz: 9.9 s reproducidos, 380 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 128 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.250 ms (max 6.028 por llamada), procesar 0.216 ms (max 0.227)
+  carga del nucleo 1 por la cadena: 20.9 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+Reproduciendo G000.WAV: WAV PCM, 32000 Hz, 1 canal(es)
+Fin del archivo
+WAV PCM a 32000 Hz (MP3: una llamada = una trama): 10.0 s reproducidos, 278 llamadas al decodificador (hasta 1152 muestras)
+  por trama de 1152 muestras (36.00 ms): decodificar 0.182 ms (max 0.184 por llamada), procesar 0.207 ms (max 0.207)
+  carga del nucleo 1 por la cadena: 1.1 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 48.0 ms de latencia de salida
+Reproduciendo L2_128.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Reproduccion detenida
+MP3 a 44100 Hz: 10.0 s reproducidos, 383 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 128 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.250 ms (max 5.945 por llamada), procesar 0.216 ms (max 0.227)
+  carga del nucleo 1 por la cadena: 20.9 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+Reproduciendo G000.WAV: WAV PCM, 32000 Hz, 1 canal(es)
+Fin del archivo
+WAV PCM a 32000 Hz (MP3: una llamada = una trama): 10.0 s reproducidos, 278 llamadas al decodificador (hasta 1152 muestras)
+  por trama de 1152 muestras (36.00 ms): decodificar 0.178 ms (max 0.180 por llamada), procesar 0.207 ms (max 0.207)
+  carga del nucleo 1 por la cadena: 1.1 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 48.0 ms de latencia de salida
+Reproduciendo L2_128.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Reproduccion detenida
+MP3 a 44100 Hz: 9.9 s reproducidos, 381 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 128 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.249 ms (max 5.951 por llamada), procesar 0.216 ms (max 0.231)
+  carga del nucleo 1 por la cadena: 20.9 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+Reproduciendo G000.WAV: WAV PCM, 32000 Hz, 1 canal(es)
+Fin del archivo
+WAV PCM a 32000 Hz (MP3: una llamada = una trama): 10.0 s reproducidos, 278 llamadas al decodificador (hasta 1152 muestras)
+  por trama de 1152 muestras (36.00 ms): decodificar 0.179 ms (max 0.181 por llamada), procesar 0.207 ms (max 0.207)
+  carga del nucleo 1 por la cadena: 1.1 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 48.0 ms de latencia de salida
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 160136 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 0
+DSP: 11040 ciclos por bloque (0.6 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 0
+Modo reproducir, subdesbordes del I2S1 12, reinicios 0 (ultimo motivo 1)
+
+Observaciones
+- G000.WAV se oye muy bajo a volumen 0 dB (es musica captada por el microfono a distancia).
+  Erick noto quizas un poco de raspado, pero no seguido y no esta seguro; puede venir de la propia grabacion.
+- El raspado de las canciones MP3 (ver P11c_repr.txt) no afecta esta prueba: aqui solo se juzga el clic del cambio.

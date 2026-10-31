@@ -1,0 +1,51 @@
+P12b - Latencia del lazo parlante -> aire -> microfono (comando "eco", 4 veces)
+==============================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, 10:44 (hora de Lima)
+  Responsable:         Erick
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire)
+  Distancia parlante-microfono: ~22 cm (medida por Erick con regla)
+  Sala:                cuarto de Erick (casa); en silencio durante la medicion
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Puerto / baudios:    COM6 (Silicon Labs CP210x) / 921600
+  Estado:              modo monitor, fs 32000 Hz, eq no, filtro ninguno, pots no, volumen 0 dB (arranque)
+  Metodo:              MATLAB, C:\pds_lab3\scripts\esp32_sesion.m, una sola conexion:
+                       estado -> modo monitor (2 s) -> eco (2 s) x4 -> info.
+                       Salida completa (con el arranque) en P12b_crudo.txt.
+
+Resultados
+  medicion   muestras   ms (fs = 32 kHz)
+     1         1647       51.47
+     2         1648       51.50
+     3         1654       51.69
+     4         1647       51.47
+  promedio     1649.0     51.53
+  desviacion estandar 2.9 muestras = 0.09 ms ; rango (max - min) 7 muestras = 0.22 ms
+  Umbral de deteccion 0.0100 en las 4 (es el minimo del firmware: el ruido de fondo era bajo).
+  Teoria (resultados_hardware.md): 48 a 64 ms. Manuel midio 51.4 ms antes (sin registro guardado).
+
+Salida del monitor serie (tal cual)
+Modo tono | fs entrada 32000 Hz, salida 32000 Hz | eq no | filtro ninguno | pots no | wavelet no (umbral no)
+[modo] monitor
+Latencia del lazo parlante -> aire -> microfono: 1647 muestras = 51.47 ms (umbral 0.0100)
+  teoria: DMA de entrada ~256 muestras (1 bloque) + procesamiento 256 + DMA de salida hasta 1536 (6 descriptores)
+          + acustica d/343 m/s + retardo de grupo del INMP441; restar la acustica para la del modo Monitorear
+Latencia del lazo parlante -> aire -> microfono: 1648 muestras = 51.50 ms (umbral 0.0100)
+  teoria: DMA de entrada ~256 muestras (1 bloque) + procesamiento 256 + DMA de salida hasta 1536 (6 descriptores)
+          + acustica d/343 m/s + retardo de grupo del INMP441; restar la acustica para la del modo Monitorear
+Latencia del lazo parlante -> aire -> microfono: 1654 muestras = 51.69 ms (umbral 0.0100)
+  teoria: DMA de entrada ~256 muestras (1 bloque) + procesamiento 256 + DMA de salida hasta 1536 (6 descriptores)
+          + acustica d/343 m/s + retardo de grupo del INMP441; restar la acustica para la del modo Monitorear
+Latencia del lazo parlante -> aire -> microfono: 1647 muestras = 51.47 ms (umbral 0.0100)
+  teoria: DMA de entrada ~256 muestras (1 bloque) + procesamiento 256 + DMA de salida hasta 1536 (6 descriptores)
+          + acustica d/343 m/s + retardo de grupo del INMP441; restar la acustica para la del modo Monitorear
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 160008 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 0
+DSP: 11122 ciclos por bloque (0.6 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 0
+Modo monitor, subdesbordes del I2S1 12, reinicios 0 (ultimo motivo 1)
+
+Observaciones
+- Las 4 mediciones coinciden dentro de 0.22 ms: la latencia es estable.
+- info al final: bloques perdidos 0, recortes 0, reinicios 0; subdesbordes 12 (los mismos del arranque, ver P12c).
+- Recorrido acustico: 0.22 m / 343 m/s = 0.64 ms (20.5 muestras).
+  Latencia del aparato sin el aire (la del modo Monitorear) = 51.53 - 0.64 = 50.89 ms.

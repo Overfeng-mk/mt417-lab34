@@ -1,0 +1,35 @@
+﻿seccion;componente;cantidad;precio_unitario_S/;subtotal_S/;uso_o_nota
+1. Compra grupal;INMP441 — módulo micrófono I2S;1;20,00;20,00;Usado (J3)
+1. Compra grupal;MAX98357A — amplificador de audio I2S;1;17,00;17,00;Usado (U2)
+1. Compra grupal;Parlante 3 W, 4 Ω, 50 mm;1;8,00;8,00;Usado (J8)
+1. Compra grupal;Módulo lector microSD;1;5,00;5,00;Usado (J7)
+1. Compra grupal;Adaptador de corriente 5 V, 3 A;1;18,00;18,00;Usado (fuente por TB1)
+1. Compra grupal;Módulo PAM8403 con potenciómetro;1;6,00;6,00;Usado (J9, prueba P11e)
+1. Compra grupal;Potenciómetro 10 kΩ;3;1,00;3,00;Usados (RV1–RV3)
+1. Compra grupal;ESP32 DevKit V1, 30 pines, USB tipo C;1;32,00;32,00;Usado (U1)
+1. Compra grupal;Pulsador metálico 9,5 mm, rojo;1;1,50;1,50;Usado (SW)
+1. Compra grupal;Pulsador metálico 9,5 mm, verde;1;1,50;1,50;Usado (SW)
+1. Compra grupal;Protoboard de 830 puntos;1;6,00;6,00;Solo para pruebas
+1. Compra grupal;Cables jumper M-M, 20 cm (paquete de 40);1;5,00;5,00;
+1. Compra grupal;Cables jumper M-H, 20 cm (paquete de 40);1;5,00;5,00;
+1. Compra grupal;Tira de espadines hembra de 40 pines;3;1,00;3,00;Zócalos de la ESP32 y del MAX98357A
+1. Compra grupal;Resistencia 6,8 kΩ;3;0,10;0,30;No se usó en la versión final
+1. Compra grupal;Resistencia 1 kΩ;3;0,10;0,30;Usada (R1)
+1. Compra grupal;Cable micro USB de 1,4 m;1;5,50;5,50;No sirvió: la ESP32 es tipo C
+1. Compra grupal;Tarjeta microSD + jack hembra DC-022B + cable 22 AWG rojo y negro (30 cm c/u);1;27,00;27,00;"Usados; pagados juntos por Yape"
+;Subtotal componentes;;;164,10;
+2. Gastos adicionales;Cochera (estacionamiento) el día de la compra;1;8,00;8,00;
+;TOTAL COMPRA GRUPAL;;;172,10;Coincide con los comprobantes: S/ 172,10
+3. Aportado por el grupo (sin costo);"Pantalla OLED I2C 0,96"" (SSD1306)";1;0,00;0,00;La aportó Manuel
+3. Aportado por el grupo (sin costo);Placa perforada 12 × 18 cm;1;0,00;0,00;La compró Manuel
+3. Aportado por el grupo (sin costo);Pulsador 9,5 mm (tercero);1;0,00;0,00;Ya lo tenía el grupo
+3. Aportado por el grupo (sin costo);Condensador electrolítico 470 µF, 16 V;1;0,00;0,00;Ya lo tenía el grupo (C1)
+3. Aportado por el grupo (sin costo);Condensador electrolítico 10 µF;2;0,00;0,00;"C10, C11; confirmar voltaje"
+3. Aportado por el grupo (sin costo);Condensador cerámico 100 nF;8;0,00;0,00;C2–C9
+3. Aportado por el grupo (sin costo);Tira de espadines macho;1;0,00;0,00;Ya lo tenía el grupo
+3. Aportado por el grupo (sin costo);Cables jumper H-H;1;0,00;0,00;Ya lo tenía el grupo
+3. Aportado por el grupo (sin costo);Cable USB-C de datos;1;0,00;0,00;Ya lo tenía el grupo
+3. Aportado por el grupo (sin costo);Filamento PLA/PETG del gabinete;1;0,00;0,00;Imprimió Manuel
+3. Aportado por el grupo (sin costo);Tornillería M3 y M2 del gabinete;1;0,00;0,00;No se compró (Manuel no encontró los pernos)
+3. Aportado por el grupo (sin costo);Espuma, esponja, algodón y patitas de goma;1;0,00;0,00;Material propio de Erick
+;COSTO TOTAL DEL PROYECTO;;;172,10;"Única compra; no hubo compras posteriores"

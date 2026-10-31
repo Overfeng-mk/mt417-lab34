@@ -1,0 +1,25 @@
+P7c - Cierre de capturas de la serie 3 sin espuma - 30/10/2026
+
+Se guardaron y reabrieron los 8 WAV: 100, 200, 500, 1000, 2000, 4000, 6000 y 8000 Hz.
+Cada WAV contiene 1 segundo de audio REAL del microfono: mono, 32000 muestras/s y 16 bits.
+Cada archivo tiene 64044 bytes. Ninguna muestra alcanza el limite digital de saturacion.
+La laptop reprodujo 10 segundos por tono; se capturo 1 segundo en medio.
+Todas las lecturas del celular estan en P7c_niveles.csv.
+Para 100 Hz se conserva solamente el rango comunicado: 36 a 38 dB, sin asignar un valor fijo.
+
+Comprobaciones de los audios (no son observaciones subjetivas del usuario):
+- 100 Hz: solo 0.107 % de la energia sin componente continua corresponde al seno ajustado de 100 Hz;
+  el pico espectral principal es 294 Hz. No permite evaluar de forma fiable la respuesta a 100 Hz.
+- 200 Hz: el tono corresponde al 64.535 % de la energia sin componente continua.
+- 500 a 8000 Hz: el tono solicitado corresponde a mas del 98 % de esa energia en cada WAV.
+- El ajuste se realiza por minimos cuadrados con seno, coseno y una constante, a la frecuencia nominal.
+  Es una comprobacion de presencia del tono; el resto incluye ruido, distorsion y variaciones del tono.
+
+La aplicacion del celular, su ponderacion y su calibracion aun no estan identificadas.
+Las lecturas de 6000 y 8000 Hz son 33.8 y 36.7 dB, mientras que los niveles digitales del microfono
+son cercanos al de 1000 Hz. Revisar la medicion de referencia antes de usar estos puntos para
+calcular una curva corregida. No se determina aqui la causa de la diferencia.
+Capturas completas no equivale a una respuesta del microfono calibrada y validada en todo el rango.
+
+Resultados completos y huellas SHA256: P7c_verificacion_serie.json.
+Se conservaron los WAV, las series anteriores y el codigo de Manuel sin cambios.

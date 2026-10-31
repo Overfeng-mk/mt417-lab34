@@ -1,0 +1,117 @@
+P11c - Reproduccion MP3 completa: tiempos por trama, carga y subdesbordes ("repr" y "carga 5")
+=============================================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, de 10:49 a 10:55 (hora de Lima)
+  Responsable:         Erick
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire); sala: cuarto de Erick (casa)
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Puerto / baudios:    COM6 (Silicon Labs CP210x) / 921600
+  Estado:              modo reproducir, volumen 0 dB, eq no, filtro ninguno, pots no, limitador activo (arranque)
+  Canciones:           L2_128.MP3 y L2_320.MP3 de la microSD (44.1 kHz, estereo mezclado a mono), completas
+  Metodo:              MATLAB, C:\pds_lab3\scripts\esp32_p11c.m, una conexion por cancion:
+                       ls (busca el numero) -> reproducir n -> 10 s -> carga 5 -> esperar "Fin del archivo"
+                       -> repr -> info. Salida completa (con el arranque) en P11c_crudo.txt.
+
+Resumen (trama MP3 = 1152 muestras = 26.12 ms a 44.1 kHz)
+                                   L2_128.MP3        L2_320.MP3
+  duracion reproducida             125.9 s           125.9 s
+  tramas decodificadas             4820              4820
+  errores de decodificacion        0                 0
+  decodificar por trama (media)    5.368 ms          5.573 ms
+  decodificar por trama (maximo)   6.206 ms          6.064 ms
+  procesar por trama (media/max)   0.216 / 0.374 ms  0.216 / 0.349 ms
+  carga del nucleo 1 (repr)        21.4 %            22.2 %
+  carga 5: nucleo 0 / nucleo 1     5.0 % / 24.5 %    8.4 % / 25.3 %
+  subdesbordamientos del I2S1      0                 0
+  recortes (limitador, al final)   18                114
+  reinicios                        0                 0
+  Peor caso: 6.206 ms de 26.12 ms = 23.8 % del tiempo de una trama.
+
+--- 1) L2_128.MP3 ---   (2026-10-29 10:51:41)
+[modo] reproducir
+Reproduciendo L2_128.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Modo reproducir, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  dsp             5      1     24.5         4224 B
+  ui              3      0      0.0         4068 B
+  IDLE0           0      0     95.0          920 B
+  IDLE1           0      1     75.5          916 B
+  botones         3      0      0.1         3440 B
+  sd_io           4      0      2.4         2396 B
+  oled            1      0      1.1         1224 B
+  i2s_rx          6      0      1.3         2384 B
+  pots            2      0      0.1         2428 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 5.0 %, nucleo 1 24.5 %
+Memoria: interna libre 135020 B (minimo historico 134604 B, bloque mayor 73728 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+Fin del archivo
+MP3 a 44100 Hz: 125.9 s reproducidos, 4820 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 128 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.368 ms (max 6.206 por llamada), procesar 0.216 ms (max 0.374)
+  carga del nucleo 1 por la cadena: 21.4 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+MP3 a 44100 Hz: 125.9 s reproducidos, 4820 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 128 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.368 ms (max 6.206 por llamada), procesar 0.216 ms (max 0.374)
+  carga del nucleo 1 por la cadena: 21.4 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 159916 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 0
+DSP: 11243 ciclos por bloque (0.6 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 18
+Modo reproducir, subdesbordes del I2S1 12, reinicios 0 (ultimo motivo 1)
+
+--- 2) L2_320.MP3 ---   (2026-10-29 10:55:00)
+[modo] reproducir
+Reproduciendo L2_320.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Modo reproducir, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  dsp             5      1     25.3         4336 B
+  ui              3      0      0.0         3956 B
+  IDLE0           0      0     91.6          920 B
+  IDLE1           0      1     74.7          916 B
+  pots            2      0      0.1         2492 B
+  sd_io           4      0      5.8         2396 B
+  oled            1      0      1.1         1224 B
+  i2s_rx          6      0      1.3         2384 B
+  botones         3      0      0.1         3408 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 8.4 %, nucleo 1 25.3 %
+Memoria: interna libre 135020 B (minimo historico 134604 B, bloque mayor 73728 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+Fin del archivo
+MP3 a 44100 Hz: 125.9 s reproducidos, 4820 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 320 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.573 ms (max 6.064 por llamada), procesar 0.216 ms (max 0.349)
+  carga del nucleo 1 por la cadena: 22.2 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+MP3 a 44100 Hz: 125.9 s reproducidos, 4820 llamadas al decodificador (hasta 1152 muestras)
+  tasa del ultimo marco 320 kbit/s, errores de decodificacion 0
+  por trama de 1152 muestras (26.12 ms): decodificar 5.573 ms (max 6.064 por llamada), procesar 0.216 ms (max 0.349)
+  carga del nucleo 1 por la cadena: 22.2 %; subdesbordamientos del I2S1: 0
+  DMA de salida: 6 descriptores x 256 muestras = 34.8 ms de latencia de salida
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 159916 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 0
+DSP: 11457 ciclos por bloque (0.6 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 114
+Modo reproducir, subdesbordes del I2S1 12, reinicios 0 (ultimo motivo 1)
+
+Observaciones
+- El resumen de reproduccion sale dos veces en cada cancion: el firmware lo imprime solo al terminar
+  ("Fin del archivo") y otra vez al pedir "repr". Son los mismos numeros.
+- "recortes" cuenta muestras que pasaron de 0.9 y entraron al limitador suave (dsp_cadena.c, tanh hasta 1.0);
+  no es recorte duro. 114 de ~5.55 millones de muestras = 0.002 %.
+- Subdesbordes I2S totales 12 en "carga 5" e "info": son los del arranque (igual que en P12c); durante la
+  reproduccion fueron 0 en las dos canciones.
+- Decodificar tomo ~5.4-5.6 ms por trama. informe/notas/resultados_hardware.md dice 2.43 ms por trama
+  "en mono". Explicacion medida en P12d (29/10): musica_128.mp3 es MONO y tarda 2.415 ms por trama
+  (10.0 % del nucleo 1); L2_128 y L2_320 son ESTEREO (2 canales) y tardan ~2.2 veces mas.
+- Al oido (Erick): ruido tipo raspado ("trishshsh") por ratos durante las dos canciones (L2_128 y L2_320).
+  Diagnostico del 29/10 (salida en diagnostico_ruido.txt):
+    * sigue igual a volumen -12 dB (recortes 0)        -> no es saturacion por volumen
+    * sigue con los cables del parlante trenzados y con "fuerza 1" -> no se arregla por ese lado
+    * tono de 1 kHz a -12 dBFS (fs 32 kHz): limpio     -> parlante, MAX98357A e I2S funcionan
+    * voz grabada (WAV a 32 kHz) reproducida: sono bien
+  En todos los casos: 0 errores de decodificacion y 0 subdesbordes. Causa no determinada todavia:
+  las pruebas limpias fueron a 32 kHz y las ruidosas a 44.1 kHz (MP3); falta probar un tono a 44.1 kHz
+  y escuchar el MP3 en la PC para descartar que el ruido venga en el archivo.

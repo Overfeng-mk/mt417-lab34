@@ -1,0 +1,98 @@
+P12d - Prueba de resistencia de 30 min ("resistencia 30")
+=========================================================
+Condiciones
+  Fecha y hora:        2026-10-29, de 11:53 a 12:25 (hora de Lima)
+  Responsable:         Erick
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete (perfboard al aire); cables del parlante trenzados
+  Sala:                cuarto de Erick (casa); sin silencio especial (la prueba mide estabilidad, no sonido)
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Puerto / baudios:    COM6 (Silicon Labs CP210x) / 921600
+  Estado inicial:      modo tono, fs 32 kHz, eq no, filtro ninguno, pots no, volumen 0 dB (arranque)
+  microSD:             montada a 10 MHz (falla a 20 MHz por CRC, igual que en todas las pruebas)
+  Metodo:              MATLAB, C:\pds_lab3\scripts\esp32_sesion.m, una sola conexion abierta ~32 min:
+                       estado -> ls -> resistencia 30 -> (espera 1920 s) -> info. Salida completa en P12d_crudo.txt.
+  Ciclo del firmware (interfaz.c): monitor 15 s -> grabar ADPCM 10 s -> reproducir el archivo siguiente 20 s
+                       -> ram 5 (12 s) -> wavelet con umbral suave 15 s -> tono 5 s  (~78 s por ciclo)
+
+Resultado
+  Ciclos completos:            24
+  Fallos:                      0
+  Reinicios:                   0
+  Subdesbordes del I2S1:       0 en los 30 min (contador de la prueba)
+  Bloques perdidos (entrada):  291 en total (detalle abajo); 0 dentro de las 24 grabaciones
+  RAM interna libre:           156 000 B al inicio; 154 804 B en los ciclos 1-11 y 154 588 B en los ciclos 12-24
+                               (baja 216 B una sola vez y despues queda fija 13 ciclos: no hay fuga creciente)
+  RAM minima historica:        72 232 B (durante el modo ram, que reserva 81 152 B para 5 s en ADPCM)
+  Escritura en microSD:        latencia maxima por grabacion entre 12.37 y 23.90 ms (memoria circular de 512 ms)
+
+Resumen de cada ciclo (lineas "[resistencia]" del firmware, tal cual)
+[resistencia] ciclo 1: perdidos 10, subdesbordes 0, RAM libre 154804 B (minimo 72440 B), fallos 0
+[resistencia] ciclo 2: perdidos 27, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 3: perdidos 45, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 4: perdidos 63, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 5: perdidos 79, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 6: perdidos 97, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 7: perdidos 115, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 8: perdidos 137, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 9: perdidos 146, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 10: perdidos 156, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 11: perdidos 166, subdesbordes 0, RAM libre 154804 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 12: perdidos 175, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 13: perdidos 185, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 14: perdidos 194, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 15: perdidos 204, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 16: perdidos 213, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 17: perdidos 224, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 18: perdidos 234, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 19: perdidos 243, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 20: perdidos 253, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 21: perdidos 262, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 22: perdidos 272, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 23: perdidos 281, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+[resistencia] ciclo 24: perdidos 291, subdesbordes 0, RAM libre 154588 B (minimo 72232 B), fallos 0
+
+Detalle por ciclo (sacado de P12d_crudo.txt)
+  ciclo grabacion perd.  lat.max  archivo reproducido           perd.  acum.  subd.  RAM libre  RAM min fallos
+             (ADPCM) grab.  esc. ms                              ciclo
+    1  A000.WAV     0   12.55   G000.WAV (32 kHz)              10    10     0   154804  72440   0
+    2  A001.WAV     0   13.53   musica_128.mp3 (44.1 kHz)      17    27     0   154804  72232   0
+    3  A002.WAV     0   14.93   musica_128_lame.mp3 (44.1 kHz)   18    45     0   154804  72232   0
+    4  A003.WAV     0   13.49   L2_320.MP3 (44.1 kHz)          18    63     0   154804  72232   0
+    5  A004.WAV     0   12.45   M2_128.MP3 (44.1 kHz)          16    79     0   154804  72232   0
+    6  A005.WAV     0   13.70   M2_320.MP3 (44.1 kHz)          18    97     0   154804  72232   0
+    7  A006.WAV     0   14.89   L2_128.MP3 (44.1 kHz)          18   115     0   154804  72232   0
+    8  A007.WAV     0   13.74   L2_16K.WAV (16 kHz)            22   137     0   154804  72232   0
+    9  A008.WAV     0   12.43   A000.WAV (32 kHz)               9   146     0   154804  72232   0
+   10  A009.WAV     0   14.01   A001.WAV (32 kHz)              10   156     0   154804  72232   0
+   11  A010.WAV     0   14.59   A002.WAV (32 kHz)              10   166     0   154804  72232   0
+   12  A011.WAV     0   14.22   A003.WAV (32 kHz)               9   175     0   154588  72232   0
+   13  A012.WAV     0   14.13   A004.WAV (32 kHz)              10   185     0   154588  72232   0
+   14  A013.WAV     0   14.13   A005.WAV (32 kHz)               9   194     0   154588  72232   0
+   15  A014.WAV     0   13.45   A006.WAV (32 kHz)              10   204     0   154588  72232   0
+   16  A015.WAV     0   13.54   A007.WAV (32 kHz)               9   213     0   154588  72232   0
+   17  A016.WAV     0   23.90   A008.WAV (32 kHz)              11   224     0   154588  72232   0
+   18  A017.WAV     0   13.62   A009.WAV (32 kHz)              10   234     0   154588  72232   0
+   19  A018.WAV     0   12.37   A010.WAV (32 kHz)               9   243     0   154588  72232   0
+   20  A019.WAV     0   13.57   A011.WAV (32 kHz)              10   253     0   154588  72232   0
+   21  A020.WAV     0   14.90   A012.WAV (32 kHz)               9   262     0   154588  72232   0
+   22  A021.WAV     0   13.67   A013.WAV (32 kHz)              10   272     0   154588  72232   0
+   23  A022.WAV     0   12.40   A014.WAV (32 kHz)               9   281     0   154588  72232   0
+   24  A023.WAV     0   13.70   A015.WAV (32 kHz)              10   291     0   154588  72232   0
+
+Final del firmware (tal cual)
+Resistencia terminada: 24 ciclos, fallos 0, reinicios 0, bloques perdidos 291, subdesbordes 0,
+  RAM libre al inicio 156000 B y al final 154588 B (una diferencia creciente indicaria una fuga)
+fs 32000 Hz, captura maxima 1.22 s, RAM interna libre 159284 B (bloque mayor 94208 B), PSRAM libre 0 B, bloques perdidos 291
+DSP: 11122 ciclos por bloque (0.6 % del nucleo 1), eq 0 (0.0 / 0.0 / 0.0 dB), filtro ninguno, recortes 0
+Modo tono, subdesbordes del I2S1 13, reinicios 0 (ultimo motivo 1)
+
+Observaciones
+- Los bloques perdidos son de la entrada del microfono y NO ocurren dentro de las grabaciones (0 en las 24).
+  Por ciclo: ~9-10 cuando el archivo reproducido es de 32 kHz, 16-18 cuando es de 44.1 kHz y 22 con el de 16 kHz.
+  Es decir, crecen con los cambios de fs. 291 bloques x 8 ms = 2.3 s de entrada en 30 min (0.13 %).
+  Causa exacta no verificada: avisar a Manuel (P13c tambien marco 5).
+- Dato extra para P11c: musica_128.mp3 (MP3 MONO) se decodifica en 2.415 ms por trama (10.0 % del nucleo 1),
+  igual que los 2.43 ms "en mono" de resultados_hardware.md. Las canciones L2/M2 son ESTEREO y tardan ~5.4 ms.
+- Privacidad: la prueba dejo 24 grabaciones A000.WAV a A023.WAV en la microSD (10 s de ambiente cada una).
+  Se borran con "borrar grabaciones" (tambien borra G000.WAV; no toca los MP3 ni L2_16K.WAV).

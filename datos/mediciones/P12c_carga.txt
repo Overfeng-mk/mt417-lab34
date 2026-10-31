@@ -1,0 +1,156 @@
+P12c - Carga de CPU por tarea y por nucleo en cada modo (comando "carga 5")
+=========================================================================
+Condiciones
+  Fecha y hora:        2026-10-29, de 10:16 a 10:28 (hora de Lima)
+  Alimentacion:        solo USB-C de la laptop (fuente de 5 V NO conectada)
+  Montaje:             fuera del gabinete
+  Distancia y sala:    no aplica a esta prueba (sala: cuarto de Erick, casa)
+  Firmware:            mt417_audio, App version e9ab9bc-dirty, compilado Oct 25 2026 19:06:28, ESP-IDF v5.5.6
+  Puerto / baudios:    COM6 (Silicon Labs CP210x) / 921600   [COM4 en esta PC es Bluetooth]
+  EQ / pots / filtro:  "estado" al arrancar: eq no | filtro ninguno | pots no | wavelet no (umbral no)
+  Metodo:              comandos enviados desde MATLAB con C:\pds_lab3\scripts\p12c_medir.m.
+                       Abrir el puerto reinicia la ESP32: cada modo se mide justo despues de un reinicio.
+                       Salida completa (con el arranque) en P12c_crudo.txt.
+
+Resumen (carga = 100 % - % de IDLE; medido durante 5 s)
+  modo                         nucleo 0   nucleo 1   bloques perdidos   subdesbordes I2S   reinicios
+  monitor                        2.6 %      2.5 %          0                 12                0
+  grabar (grabar wav 20)         9.2 %      1.9 %          0                 12                0
+  reproducir L2_128.MP3          5.0 %     24.7 %          0                 12                0
+  reproducir M2_320.MP3 (extra) 10.8 %     25.8 %          0                 12                0
+  ram                            2.6 %      1.2 %          0                 12                0
+  wavelet                        1.9 %      4.9 %          0                 12                0
+
+--- 1) modo monitor ---
+Comandos: modo monitor -> esperar 2 s -> carga 5   (registro 2026-10-29 10:16:49)
+Modo monitor, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  dsp             5      1      2.5         4224 B
+  ui              3      0      0.0         5236 B
+  botones         3      0      0.1         3408 B
+  pots            2      0      0.1         2508 B
+  IDLE0           0      0     97.4          920 B
+  IDLE1           0      1     97.5         1028 B
+  oled            1      0      1.0         1112 B
+  i2s_rx          6      0      1.4         2384 B
+  sd_io           4      0      0.0         3580 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 2.6 %, nucleo 1 2.5 %
+Memoria: interna libre 160008 B (minimo historico 155864 B, bloque mayor 94208 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+--- 2) modo grabar (durante "grabar wav 20") ---
+Comandos: grabar wav 20 -> esperar 2 s -> carga 5   (registro 2026-10-29 10:25:22)
+Sonido durante la grabacion: no anotado (no cambia la carga en WAV). Archivo creado en la microSD: G000.WAV
+Grabando WAV PCM16 en G000.WAV a 32000 Hz durante 20.0 s ('parar' para terminar)
+Modo grabar, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  ui              3      0      0.0         4036 B
+  IDLE1           0      1     98.1         1028 B
+  IDLE0           0      0     90.8          920 B
+  pots            2      0      0.1         2476 B
+  oled            1      0      1.2         1112 B
+  sd_io           4      0      6.4         2204 B
+  dsp             5      1      1.9         4224 B
+  i2s_rx          6      0      1.4         2384 B
+  botones         3      0      0.1         3360 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 9.2 %, nucleo 1 1.9 %
+Memoria: interna libre 159644 B (minimo historico 155864 B, bloque mayor 94208 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+--- 3) modo reproducir (durante "reproducir n", archivo: L2_128.MP3, n = 6) ---
+Comandos: ls -> reproducir 6 -> esperar 3 s -> carga 5   (registro 2026-10-29 10:28:04)
+Reproduciendo L2_128.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Modo reproducir, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  dsp             5      1     24.6         4272 B
+  ui              3      0      0.0         4052 B
+  IDLE0           0      0     95.0          920 B
+  IDLE1           0      1     75.3          916 B
+  botones         3      0      0.1         3408 B
+  sd_io           4      0      2.5         2412 B
+  oled            1      0      1.1         1224 B
+  i2s_rx          6      0      1.3         2384 B
+  pots            2      0      0.1         2508 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 5.0 %, nucleo 1 24.7 %
+Memoria: interna libre 135020 B (minimo historico 134604 B, bloque mayor 73728 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+--- 3b) modo reproducir, medicion extra con M2_320.MP3 (n = 5) ---
+Se pidio "reproducir 5" esperando L2_128, pero G000.WAV paso a ser el n = 0 y la lista se corrio.
+Se conserva porque es una medicion valida a 320 kbit/s.   (registro 2026-10-29 10:26:03)
+Reproduciendo M2_320.MP3: MP3, 44100 Hz, 2 canal(es), se mezcla a mono antes de procesar
+Modo reproducir, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  ui              3      0      0.0         3956 B
+  IDLE1           0      1     74.2          916 B
+  IDLE0           0      0     89.2          920 B
+  botones         3      0      0.1         3408 B
+  sd_io           4      0      8.2         2396 B
+  oled            1      0      1.1         1224 B
+  i2s_rx          6      0      1.3         2384 B
+  dsp             5      1     25.9         4352 B
+  pots            2      0      0.1         2492 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 10.8 %, nucleo 1 25.8 %
+Memoria: interna libre 135020 B (minimo historico 134604 B, bloque mayor 73728 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+--- 4) modo ram ---
+Comandos: modo ram -> esperar 2 s -> carga 5 (modo activo, sin "ram 5": no graba ni repite)   (registro 2026-10-29 10:27:04)
+Modo ram, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  ui              3      0      0.0         5236 B
+  IDLE1           0      1     98.8         1028 B
+  IDLE0           0      0     97.4          920 B
+  pots            2      0      0.1         2508 B
+  botones         3      0      0.1         3440 B
+  dsp             5      1      1.2         4352 B
+  oled            1      0      0.9         1224 B
+  i2s_rx          6      0      1.4         2384 B
+  sd_io           4      0      0.1         3580 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 2.6 %, nucleo 1 1.2 %
+Memoria: interna libre 160228 B (minimo historico 155864 B, bloque mayor 94208 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+--- 5) modo wavelet ---
+Comandos: modo wavelet -> esperar 2 s -> carga 5   (registro 2026-10-29 10:27:17)
+Modo wavelet, 5 s. % de un nucleo por tarea (contador de esp_timer):
+  tarea        prio nucleo    CPU % pila libre min
+  ui              3      0      0.0         5236 B
+  IDLE1           0      1     95.1         1028 B
+  IDLE0           0      0     98.1          920 B
+  sd_io           4      0      0.1         3580 B
+  pots            2      0      0.1         2508 B
+  oled            1      0      0.9         1224 B
+  i2s_rx          6      0      0.7         2384 B
+  dsp             5      1      4.9         4352 B
+  botones         3      0      0.1         3440 B
+  ipc0           24      0      0.0          508 B
+  ipc1           24      1      0.0          500 B
+Carga: nucleo 0 1.9 %, nucleo 1 4.9 %
+Memoria: interna libre 160228 B (minimo historico 155864 B, bloque mayor 94208 B), PSRAM libre 0 B
+Contadores: bloques perdidos 0, subdesbordes I2S 12, recortes 0, reinicios 0
+
+Observaciones (ruidos, clics, mensajes raros, contadores que suben):
+- Monitor: se repitio "carga 5" dos veces seguidas en la misma conexion (10:17): mismas cargas
+  (nucleo 0 2.6 %, nucleo 1 2.5 %) y "subdesbordes I2S" se quedo en 12. No sube durante el
+  funcionamiento: los 12 ocurren al arrancar o al cambiar de modo (igual en los 5 modos).
+- Ningun reinicio en ningun modo, aun reproduciendo musica alimentado solo por USB.
+- Al arrancar, la microSD falla a 20 MHz (CRC, error 0x109) y queda montada a 10 MHz
+  ("a mas velocidad falla: acortar los cables").
+- Al reproducir, la memoria interna libre baja de ~160 kB a 135 020 B (decodificador MP3).
+- EQ apagado y sin filtro en todas (estado de arranque).
+- G000.WAV quedo INCOMPLETO: al cerrar MATLAB la conexion (unos 8 s despues de empezar) la ESP32 se
+  reinicio antes de terminar los 20 s y no llego a cerrar el archivo. Al pedir "reproducir 0" (10:30)
+  respondio "Formato no soportado". No afecta la medicion: "carga 5" se tomo mientras grababa
+  (sd_io 6.4 %). Para pruebas largas hay que dejar el puerto abierto hasta el final.
+- Al oido: no se reportaron clics; al reproducir MP3 se oye el raspado descrito en P11c_repr.txt.

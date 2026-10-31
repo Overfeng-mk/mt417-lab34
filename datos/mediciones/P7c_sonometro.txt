@@ -1,0 +1,23 @@
+P7c - Sonometro del celular: observaciones de las capturas enviadas por Erick
+
+Pantalla principal: la unidad visible es dB (SPL).
+La A subrayada de la barra inferior es un icono: no confirma una ponderacion A.
+La lectura 33.4 de la captura de pantalla NO se incorpora como una medicion de tono.
+
+En el menu Settings mostrado aparecen Keep screen on, Show noise reference,
+Use static second in chart y Left-handed user, ademas de opciones comerciales y generales.
+En la pantalla enviada no se observa un selector A/C/Z ni una indicacion de ponderacion.
+No se puede concluir por esta ausencia que la medicion sea sin ponderacion.
+No se verifico una calibracion contra un instrumento de referencia.
+
+Identificacion de la app: el icono y la interfaz sugieren Sound Meter de rootApps
+(com.gamebasic.decibel), pero el desarrollador y la version no se ven en las capturas.
+La identificacion anterior como Smart Tools fue tentativa y NO se usa como dato confirmado.
+Ficha del candidato: https://play.google.com/store/apps/details?id=com.gamebasic.decibel
+El desarrollador del candidato describe la app como herramienta auxiliar, limitada por el microfono del telefono.
+
+Se conservan los valores originales en P7c_niveles.csv como lecturas mostradas por la app.
+El encabezado nivel_dBSPL es el formato del proyecto y no demuestra calibracion ni ponderacion.
+No se convierten estos valores a dBA/dBC/dBZ y no se modifican los WAV.
+La causa de las discrepancias en 6000 y 8000 Hz sigue sin determinarse.
+No usar esas discrepancias, por si solas, para atribuir ganancia o defecto al microfono del aparato.

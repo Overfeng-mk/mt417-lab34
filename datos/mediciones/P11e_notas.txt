@@ -1,0 +1,102 @@
+P11(e) - MAX98357A frente a DAC interno + PAM8403 - 30/10/2026
+
+Estado: capturas P11(e) completadas, comparadas y verificadas. Parlante devuelto al MAX segun Erick y nueva captura del MAX realizada.
+Condicion indicada a Erick: alimentacion solo USB de la laptop, fuente externa desconectada.
+Se pidio mantener fijas las posiciones del microfono y del parlante durante ambas mediciones.
+Distancia exacta entre el microfono y el parlante: no medida ni documentada.
+
+Primera captura: C:\pds_lab3\datos\mediciones\P11e_max.wav
+Parlante conectado solo al MAX98357A, segun la preparacion confirmada por Erick.
+MATLAB: script personal p11emax.m -> erick_captura("COM6", 1, "P11e_max", "tono 1000 -6").
+Se solicitaron 1000 Hz con amplitud digital -6 dBFS.
+Audio crudo del microfono, antes de los filtros y el ecualizador.
+Archivo reabierto en la laptop: WAV PCM16 mono, 32000 Hz, 32000 muestras, 1 segundo.
+Tamano: 64044 bytes. Frecuencia del pico espectral: 1000 Hz.
+Nivel RMS: -31.877584 dBFS. Pico: -28.747116 dBFS. Muestras saturadas: 0.
+SHA256: 6e11e8db343fd1a5c51bbbd89651246fcf27a8d094bcaa410d2e19401c35fcac
+MATLAB finalizo la captura sin advertencia FIN en la ventana observada.
+
+Para la segunda captura: aparato apagado al cambiar el parlante al PAM8403.
+Mantener la misma ubicacion del microfono y parlante; ajustar el volumen del PAM a un nivel
+capturado comparable con el MAX (referencia RMS -31.88 dBFS), sin usar como referencia la app del celular.
+Medir la frecuencia real del DAC, porque el generador interno no garantiza exactamente 1000 Hz.
+Esta comparacion acustica incluye amplificador, parlante, microfono y ambiente; no es una medicion
+electrica aislada de la distorsion del DAC.
+Captura de ajuste del PAM 01 (todavia no es la toma definitiva):
+Archivo: C:\pds_lab3\datos\mediciones\P11e_dac_ajuste_01.wav
+Erick confirmo que paso el par de cables azul/verde del MAX a Lout del PAM y conecto USB.
+La conexion final del PAM no se verifico en una fotografia posterior al cambio.
+Script personal: p11e_ajuste.m; comandos: tono 0; dac 1000; captura 1.
+Archivo reabierto: PCM16 mono, 32000 Hz, 32000 muestras, 1 segundo, 64044 bytes.
+RMS: -44.942250 dBFS. Pico: -41.428103 dBFS. Saturadas: 0.
+Pico espectral: 925 Hz; 99.9653 por ciento de energia espectral en +/-5 Hz de ese pico (ventana Hann).
+El DAC recibio una peticion de 1000 Hz; se confirma que su frecuencia real difiere.
+Diferencia de nivel PAM - MAX: -13.064667 dB; falta aumentar el volumen del PAM y repetir.
+SHA256: 85a8244adf12609b5bc40f52d004d0cd56e7316790a8c832b4c05d4f63dc046c
+No se observaron advertencias FIN en MATLAB. MAX original conservado con el mismo SHA256.
+
+Captura de ajuste del PAM 02 (no es la toma definitiva):
+Archivo: C:\pds_lab3\datos\mediciones\P11e_dac_ajuste_02.wav
+Posicion de la perilla segun Erick: subio al maximo y bajo un poco.
+Archivo reabierto: PCM16 mono, 32000 Hz, 32000 muestras, 1 segundo, 64044 bytes.
+RMS: -35.022498 dBFS. Pico: -30.573564 dBFS. Saturadas en la captura digital del microfono: 0.
+Diferencia PAM - MAX: -3.144915 dB. Pico espectral: 924 Hz (resolucion de FFT: 1 Hz).
+Energia espectral (Hann) alrededor de la fundamental +/-30 Hz: 81.6746 por ciento.
+Alrededor del tercer armonico: 1.2486 por ciento; del quinto: 16.4501 por ciento.
+Se observa fuerte distorsion en la cadena acustica a esta posicion de volumen.
+Esto no identifica por separado el aporte del DAC, PAM, parlante o microfono.
+SHA256: 27b15160a92ed214b073f92bbafef3fcaaec21b74b52069b554888ba2f712663
+Sin advertencias FIN observadas en MATLAB.
+Siguiente paso: bajar volumen del PAM y tomar una captura estable; al restaurar el parlante al MAX,
+reducir por comando la amplitud del MAX hasta aproximar el nivel acustico de esa toma del PAM.
+Conservar la referencia MAX original y todos los intentos de ajuste.
+
+Captura de ajuste del PAM 03 (todavia no es la toma definitiva):
+Archivo: C:\pds_lab3\datos\mediciones\P11e_dac_ajuste_03.wav
+Erick confirmo bajar la perilla aproximadamente a la mitad de su recorrido.
+Archivo reabierto: PCM16 mono, 32000 Hz, 32000 muestras, 1 segundo, 64044 bytes.
+RMS: -37.962508 dBFS. Pico: -34.447167 dBFS. Saturadas en captura digital: 0.
+Pico espectral: 924 Hz. Fundamental estimada por interpolacion del espectro Hann: 924.2921 Hz.
+Energia cerca de la fundamental (+/-5 Hz): 94.7321 por ciento.
+Cociente RMS armonicos/fundamental estimado por bandas +/-5 Hz: 23.4943 por ciento.
+Se suman armonicos 2 a floor((fs/2-5)/f0); es una estimacion de la cadena acustica completa.
+Disminuyo la distorsion frente a la perilla casi al maximo, pero sigue siendo alta.
+SHA256: 5093e2c925d762b57a495f4e5399efafe0245d7a66ac95e4205f738c7c4f31d3
+Sin advertencias FIN observadas en MATLAB.
+Siguiente ajuste solicitado: perilla aproximadamente a un cuarto del recorrido, mas cerca del minimo.
+
+Captura de ajuste del PAM 04 y seleccion de la toma DAC/PAM:
+Perilla aproximadamente a un cuarto del recorrido, segun confirmacion de Erick.
+Fuente conservada: P11e_dac_ajuste_04.wav.
+Seleccionada y copiada SIN modificar las muestras a: P11e_dac.wav.
+Ambos archivos reabiertos: PCM16 mono, 32000 Hz, 32000 muestras, 1 segundo, 64044 bytes.
+SHA256 identico de ambos: 0aa50c7c9c1afe90f07d918c76229dc5dba2deb62a2cba7d1dd232fc557d6ec5
+RMS: -50.518753 dBFS. Pico: -46.672127 dBFS. Saturadas: 0.
+Fundamental estimada (interpolacion Hann): 925.2244 Hz; pico FFT de 925 Hz.
+Energia en fundamental +/-5 Hz: 99.8257 por ciento.
+Cociente RMS armonicos/fundamental estimado por bandas: 0.5518 por ciento.
+Esta toma tiene mucho menos contenido armonico que las tomas 02 y 03.
+Los cuatro intentos de ajuste quedan conservados. Verificacion completa: P11e_verificacion_PAM.json.
+Toma MAX original de 1000 Hz a -6 dBFS conservada sin cambios.
+Preparado scripts\p11e_max_igualar.m para usar DESPUES de restaurar el parlante al MAX.
+Esa comparacion adicional solicitara 925 Hz al MAX para aproximar la frecuencia real del DAC/PAM,
+y ajustara la amplitud digital para igualar el nivel RMS dentro de +/-0.5 dB, conservando cada intento.
+No se sustituye ni se presenta la toma MAX original como igualada; actualmente falta esta medicion.
+CIERRE FINAL P11(e) - 30/10/2026
+Erick confirmo devolver azul a + y verde a - del MAX y reconectar USB.
+MATLAB ejecuto p11e_max_igualar.m; se conservaron dos intentos con registro de comandos.
+Intento MAX 01: tono 925 -24.641; RMS -56.891367 dBFS; todavia 6.372614 dB bajo la toma PAM.
+Intento MAX 02: tono 925 -18.269; RMS -50.860869 dBFS; seleccionado como P11e_max_igualado.wav.
+Copia seleccionada identica a P11e_max_ajuste_02.wav; SHA256:
+133728079c53cd9f0c85fde2366c76d7851d7fdf3bc65576cd6ef51aa27fd112
+Par final: P11e_max_igualado.wav y P11e_dac.wav. Diferencia RMS MAX-PAM: -0.342117 dB.
+Frecuencias estimadas: MAX 924.9749 Hz; DAC/PAM 925.2244 Hz.
+Relacion armonicos/fundamental estimada de la cadena acustica: MAX 3.7226%; DAC/PAM 0.5518%.
+Este par no demuestra superioridad general de un DAC ni separa distorsion de DAC, amplificador,
+parlante y microfono. No se mide la SNR electrica intrinseca.
+Los nueve WAV de P11(e) se reabrieron: PCM16 mono, 32000 Hz, 32000 muestras y cero saturadas.
+El MAX original de 1000 Hz permanece intacto. Sin advertencias de captura observadas en MATLAB.
+Resultados y limites: P11e_resultados.md; figura: P11e_espectros.png.
+Auditoria completa de P11(e) y archivos del Grupo B: P11e_verificacion_final.json.
+Estado de adquisicion de las cuatro pruebas: Cierre_pruebas_Grupo_B.md.
+Todos los archivos previos y el codigo de Manuel se conservaron. Sin operaciones Git/GitHub.

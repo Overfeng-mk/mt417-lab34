@@ -25,21 +25,22 @@ Al agregar una medición, añadir una fila con fecha, quién la hizo, condicione
 | `P8e_biquad.mat`, `P8e_fir.mat` | P8(e) | 22/10, 22:05, Manuel | `esp32_prueba("COM4", "prueba biquad 16000", ...)` y `"prueba fir 16000"` | Barrido logarítmico de 20 Hz a 0.45 fs con amplitud 0.5, fs = 16 kHz, procesado dentro del ESP32 con esp-dsp (ae32); limitador apagado, sin ecualizador | `p8e_esp32.m` |
 | `P9d_graves.mat`, `P9d_medios.mat`, `P9d_agudos.mat` | P9(d) | 22/10, 22:06, Manuel | `esp32_prueba("COM4", "prueba eq 32000 12 0 0", ...)` y equivalentes | Ruido blanco uniforme con amplitud 0.25, fs = 32 kHz, cadena completa del ESP32 con **preatenuación activa** (−12 dB en graves y agudos, 0 dB en medios) y limitador apagado | `p9_ecualizador.m` (suma de vuelta la preatenuación) |
 | `mushra/` | P6(d) | 23/10, Manuel | `p6d_mushra_preparar.m` | Estímulos de 3 señales × 7 condiciones; las respuestas de los oyentes van en `P6d_mushra_<oyente>.csv` | `p6d_mushra_resultados.m` |
+| `P12c_carga.txt` | P12(c) | 29/10, 10:16-10:28, Erick | `carga 5` en monitor, grabar, reproducir (L2_128 y M2_320), ram y wavelet | Perfboard fuera del gabinete, solo USB, firmware e9ab9bc-dirty; eq y filtro apagados | Valores directos: carga máxima 24.7 % en el núcleo 1 (reproducir MP3) |
+| `P12b_eco.txt` | P12(b) | 29/10, 10:44, Erick | `modo monitor` y `eco` ×4 | Igual; parlante a ~22 cm del micrófono, cuarto en silencio | Promedio 51.53 ms; sin el tramo de aire 50.89 ms |
+| `P11c_repr.txt` | P11(c) | 29/10, 10:49-10:55, Erick | `reproducir` de L2_128 y L2_320 completas, `carga 5` a los 10 s, `repr` al final | Igual; volumen 0 dB | 0 subdesbordes; decodificar ~5.4 ms por trama (estéreo) |
+| `P11d_notas.txt` | P11(d) | 29/10, 11:14, Erick | L2_128 (44.1 kHz) → G000.WAV (32 kHz), 3 veces, al oído | Igual | Sin clic en los 3 cambios |
+| `P13c_energias.txt` | P13(c) | 29/10, 11:47, Erick | L2_16K.WAV con `wavelet 1` y `energias 1`, 10 s | Igual | Comparar con `p13_wavelet.m`; 99 % de la energía bajo 1 kHz |
+| `P12d_resistencia.txt` | P12(d) | 29/10, 11:53-12:25, Erick | `resistencia 30` | Igual | 24 ciclos, 0 fallos, 0 reinicios, sin fuga de RAM |
+| `P9e_validacion.csv`, `P9e_validacion_notas.txt` | P9(e) | 29/10, 12:49-13:13, Erick | `adc` y multímetro DT-830B (escala 20 V) en 5 puntos por canal | Igual | `p9e_adc.m`. Fábrica: máx. 47 mV, RMS 27 mV; polinomio: máx. 137 mV, RMS 68 mV |
+| `P7d_silencio_48k_02..08.wav`, `P7d_notas.txt` | P7(d) | 30/10, 18:56, Erick | `esp32_capturas("COM6", 48000, 8, 1.3, "P7d_silencio_48k")` | Dentro del gabinete con el micrófono afuera, solo USB, cuarto en silencio; cada tramo dura 0.81 s (38 912 muestras) | `p7d_ruido.m`. Piso cerca de −80 dBFS. El tramo 01 (transitorio de ~100 ms, −59.7 dBFS) se dejó fuera |
+| `P7c_tono_<f>.wav`, `P7c_niveles.csv`, `P7c_notas.txt`, `P7c_sonometro.txt` | P7(c) | 30/10, Erick | Tonos de 100 a 8000 Hz desde la laptop a 30 cm, 1 s por tono; nivel con app de sonómetro del celular | Serie 3, sin espuma | `p7c_respuesta.m`. 100 Hz no es fiable (dominado por 294 Hz) y 200 Hz está contaminado; sonómetro sin calibrar: revisar 6 y 8 kHz |
+| `P11e_max.wav`, `P11e_dac.wav`, `P11e_max_igualado.wav`, `P11e_notas.txt`, `P11e_resultados.md`, `P11e_espectros.png` | P11(e) | 30/10, Erick | MAX: `tono 1000 -6`; DAC: `dac 1000` (sale ~925 Hz), perilla del PAM a ~1/4; MAX igualado: `tono 925 -18.269` | Solo USB; parlante cambiado entre MAX y Lout del PAM con todo apagado y devuelto al MAX | `p11e_dac.m` lee el par original; el par a igual nivel es `P11e_max_igualado.wav` frente a `P11e_dac.wav` (diferencia −0.342 dB) |
+| `../grabaciones/voz.wav`, `../grabaciones/adpcm_voz.wav` | P10, P13(d) | 30/10, Erick | `grabar wav 20` (G002.WAV) y `grabar adpcm 20` (A025.WAV) leyendo el mismo texto a ~15 cm | Dentro del gabinete, solo USB; 640 000 muestras a 32 kHz, 0 bloques perdidos | `p10_adpcm.m` y `p13_wavelet.m`. Son dos lecturas distintas: no restarlas para medir el error del códec |
 
 ## Pendientes (ver `GUIA_USO.md`, sección 8)
 
 **Erick:**
-- P7c: `P7c_tono_<f>.wav` y `P7c_niveles.csv`.
-- P7d: `P7d_silencio_48k_*.wav`.
-- P10: grabaciones propias en `datos/grabaciones/`.
-- P11c: `P11c_repr.txt`.
-- P11d: `P11d_notas.txt`.
-- P11e: `P11e_max.wav` y `P11e_dac.wav`.
-- P12b: `P12b_eco.txt`.
-- P12c: `P12c_carga.txt`.
-- P12d: `P12d_resistencia.txt`.
-- P9e: `P9e_validacion.csv`.
-- P13c: `P13c_energias.txt`.
+- Hecho (29 y 30/10). Las salidas completas del monitor (`*_crudo.txt`) quedan en la PC de Erick.
 
 **Braulio:**
 - P6d: `P6d_mushra_<oyente>.csv`.
