@@ -1,0 +1,67 @@
+\section{Wavelets en el ESP32}\label{sec:wavelets}
+\subsection{Problema 13: multirresolución y lifting}\label{sec:p13}
+\textbf{P13(a).} Una multirresolución descompone la aproximación en otra más gruesa y su detalle, $V_j=V_{j+1}\oplus W_{j+1}$ (índice creciente hacia escalas gruesas). Se filtra y diezma por dos en cada nivel. Para filtros de análisis $H_0,H_1$ y síntesis $F_0,F_1$, la reconstrucción perfecta exige anular el alias y conservar la señal con ganancia/retardo conocidos:
+\begin{align}
+F_0(z)H_0(-z)+F_1(z)H_1(-z)&=0,\\
+F_0(z)H_0(z)+F_1(z)H_1(z)&=2z^{-d}.
+\end{align}
+El Apéndice~\ref{ap:dem23} deriva estas identidades y la inversión paso a paso del lifting. La DWT aumenta resolución temporal hacia agudos y frecuencial hacia graves; el banco de P1 tiene 32 bandas uniformes y la MDCT de P3 conmuta entre resoluciones largas/cortas. El salto de coeficientes no debe confundirse con el soporte temporal de los filtros \cite{mallat1989}.
+
+\textbf{P13(b).} \texttt{dwt.c} implementa Haar y db2 por lifting con extensión periódica, $N=1024$, $J=5$, inversa en orden contrario y scratch de 1024 float32. El benchmark en ESP32 a 240 MHz informa:
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+Wavelet&Ida (ciclos)&Vuelta (ciclos)&Total ($\mu$s)&Error máximo\\\midrule
+Haar&48921&52669&423.29&$2.38\,10^{-7}$\\
+db2&108391&112409&920.00&$4.47\,10^{-7}$\\\bottomrule
+\end{tabular}
+\end{center}
+La convolución db2 de ida usa 188858 ciclos: lifting es 1.74 veces más rápido en esa prueba; la diferencia de coeficientes es $1.43\,10^{-6}$. El conteo teórico por muestra de entrada y cinco niveles es 2.90625/3.875 multiplicaciones para Haar lifting/convolución y 4.84375/7.75 para db2. Estos conteos no incluyen movimientos de memoria, índices ni control.
+
+Una trama a 16 kHz ocupa 64 ms. Con salto de 512 muestras, el plazo entre tramas es 32 ms: 0.920 ms de DWT+IDWT aisladas usa 2.88\% de un núcleo, sin umbralado ni E/S. Durante L2\_16K del 29/10, con umbral desactivado, el procesamiento declara media 274206 y máximo 303255 ciclos por trama (1.143/1.264 ms). El margen numérico es favorable, pero no certifica por sí solo audio continuo; se mantiene la observación del contador I2S en P11.
+
+\clearpage
+\subsubsection{P13(c): bandas y energía por nivel}
+Cada diezmo duplica la escala. Idealizando los filtros como separadores de octava, $d_j$ ocupa $[f_s/2^{j+1},f_s/2^j]$ y $a_J$ ocupa $[0,f_s/2^{J+1}]$:
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Nivel&Banda nominal (Hz)&Coeficientes/trama&Salto temporal (ms)\\\midrule
+$a_5$&0--250&32&2.000\\
+$d_5$&250--500&32&2.000\\
+$d_4$&500--1000&64&1.000\\
+$d_3$&1000--2000&128&0.500\\
+$d_2$&2000--4000&256&0.250\\
+$d_1$&4000--8000&512&0.125\\\bottomrule
+\end{tabular}
+\end{center}
+Son bandas aproximadas: Haar/db2 tienen transición y solapamiento. Graves a 200 Hz cae principalmente en $a_5$; el control de 1 kHz cruza $d_4/d_3$; los agudos se relacionan con $d_1$. El shelf actúa sobre una región amplia, no sobre un único detalle, y el de 8 kHz degenera a esta tasa.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=6.8cm,keepaspectratio]{../figuras/figE31_P13_energias.pdf}
+\caption{Telemetría de L2\_16K.WAV en ESP32 y fracciones de energía calculadas sobre las veinte tramas observadas. La canción fue remuestreada a 16 kHz; no es la señal sintética de las figuras MATLAB.}\label{fig:p13energia}
+\end{figure}
+El firmware muestra $p_j=2\sum|c_j|^2/N_j$ en dB. Para comparar energía entre bandas se convierte a escala lineal y se multiplica por $N_j/2$ antes de normalizar. Resultan 32.93/46.31/16.87/3.29/0.54/0.06\% para $a_5,d_5,\ldots,d_1$: 96.12\% bajo 1 kHz. El 99.0\% de las notas omite el distinto número de coeficientes. Son veinte observaciones cada 0.5 s, no la energía integrada de toda la canción. La sesión reportó cinco bloques de entrada perdidos y ninguna variación TX durante la reproducción.
+
+\clearpage
+\subsubsection{P13(d,e): umbralado y compresión}
+\textbf{Reducción de ruido.} El firmware y MATLAB conservan $a_5$ y aplican a los detalles
+\begin{equation}
+\eta_\lambda(c)=\operatorname{sgn}(c)\max(|c|-\lambda,0),\qquad
+\lambda=\widehat\sigma\sqrt{2\ln1024},\quad
+\widehat\sigma=\frac{\operatorname{mediana}|d_1|}{0.6745}.
+\end{equation}
+Se supone detalle de ruido aproximadamente centrado; la implementación usa mediana respecto a cero, no resta la mediana de $d_1$. La relación del umbral universal con ruido gaussiano y la prueba de solapamiento se desarrollan en el Apéndice~\ref{ap:dem23}. La ventana raíz de Hann se aplica en análisis y síntesis, con salto 512; sus cuadrados suman uno en el interior. Reduce discontinuidades de bloque, sin garantizar que el umbralado preserve todos los transitorios. La ruta en tiempo real añade 1024 muestras de retardo, además de los buffers.
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Voz propia con ruido&SNR MATLAB (dB)&SNR Python (dB)\\\midrule
+Entrada&10.0000&10.0000\\
+Suave por bloques&9.4909&9.4735\\
+Suave con solapamiento&11.5413&11.5141\\
+Duro con solapamiento&13.1660&13.1447\\
+Paso-bajo Butterworth 4 kHz&12.6010&12.6154\\\bottomrule
+\end{tabular}\end{center}
+MATLAB R2025b, en la ejecución del 31/10, usa veinte segundos de \texttt{voz.wav}, remuestreados a 16 kHz, y ruido blanco de \texttt{rng(7)}. El umbral suave solapado mejora 1.5413 dB. La comprobación Python usa PCG64 y otro remuestreador: las columnas no corresponden al mismo ruido. La SNR mide perturbación añadida y distorsión, no el ruido original del recinto. Ambos métodos y el ensayo histórico con mtlb se distinguen en los Anexos~\ref{ap:resultados31} y \ref{ap:erick31}.
+
+\textbf{Compresor fuera de línea.} \texttt{p13\_wavelet.m} aplica db2, cuantización uniforme $q=\operatorname{round}(c/\Delta)$, corridas de ceros, magnitudes con Golomb exponencial y un bit de signo. La zona muerta $|c|<\Delta/2$ elimina coeficientes pequeños. El flujo incluye 32 bits para el paso global y no utiliza un contenedor. El script verifica codificación/decodificación exacta de índices para $\Delta=0.008$. Su tasa se calcula con el flujo completo dividido por la duración procesada.
+
+Con música a 16 kHz, pasos 0.002--0.128 producen tasas 120.481--16.263 kbit/s y SNR 47.7569--15.8763 dB. La tabla completa y la figura conjunta documentada se incluyen en el Apéndice~\ref{ap:evid24}. El compresor se evaluó en MATLAB. En el aparato, la DWT permite escuchar el efecto del umbral y consultar cómo se reparte la energía entre bandas.
+
+La comparación conjunta usa bits completos/duración y SNR en banda común de 20 Hz--7 kHz. Wavelet procesa 4.992 s de bloques frente a los 5 s originales. Entre 4 y 8 kHz, la energía del umbral suave cae 14.04 dB respecto de la entrada con ruido; la del filtro lineal cae 9.66 dB (Apéndice~\ref{ap:dic02}). Los audios MATLAB están en \path{datos/resultados/P13d_escucha/}; la comprobación Python se conserva en \path{datos/resultados/revision_erick31/}.

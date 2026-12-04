@@ -21,3 +21,7 @@ informe/**/*.synctex.gz
 # Sistema
 .DS_Store
 Thumbs.db
+
+!informe/latex/referencias/main.aux
+!informe/latex/referencias/anexos.aux
+!parte2_firmware/dependencies.lock

@@ -1,0 +1,30 @@
+% !TeX program = pdflatex
+% Proyecto de informe MT417. Compilar con pdfLaTeX + BibTeX.
+\documentclass[12pt,a4paper]{article}
+\input{preambulo}
+\input{metadatos}
+\IfFileExists{anexos.aux}{\externaldocument[][nocite]{anexos}[MT417_Anexos.pdf]}{\IfFileExists{referencias/anexos.aux}{\externaldocument[][nocite]{referencias/anexos}[MT417_Anexos.pdf]}{}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{secciones/00_portada}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+{\footnotesize\setstretch{1.0}\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\pagenumbering{arabic}
+\input{secciones/01_resumen_introduccion}
+\clearpage
+\input{secciones/02_marco_teorico}
+\clearpage
+\input{secciones/03_parte1}
+\clearpage
+\input{secciones/04_parte2}
+\clearpage
+\input{secciones/05_wavelets}
+\clearpage\input{secciones/06_discusion_conclusiones}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Referencias}
+{\footnotesize\setstretch{1.0}\bibliographystyle{unsrt}\bibliography{referencias}\label{fin:cuerpo}}
+\clearpage
+\end{document}

@@ -8,7 +8,7 @@ if ~isfile(fullfile(carpetas.senales, 'tono.wav'))
 end
 
 scripts = {'validar_tablas', 'p1_banco_polifasico', 'p2_psicoacustico', 'p3_mdct', ...
-           'p3f_preeco', 'p4_cuantificacion', 'p5_flujo_bits', 'p6_evaluacion', 'p6d_mushra_preparar'};
+           'p3f_preeco', 'p4_cuantificacion', 'p5_flujo_bits', 'p6_evaluacion', 'p6d_mushra_preparar', 'p6d_mushra_resultados'};
 % Para correr solo desde un script: desde = 5; main_parte1   (5 = p3f_preeco, 8 = p6_evaluacion)
 if ~exist('desde', 'var'), desde = 1; end
 for k = desde:numel(scripts)

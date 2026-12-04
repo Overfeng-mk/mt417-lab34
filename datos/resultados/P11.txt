@@ -1,0 +1,7 @@
+P11. Reproducción y comparación de salidas
+Resumen de las pruebas de Erick del 29–30/10. Rutas relativas a datos/.
+
+L2 estéreo a 128 y 320 kbit/s, 4820 tramas por archivo, sin errores de decodificación. Medias de decodificación: 5.368 y 5.573 ms. Máximos: 6.206 y 6.064 ms. EQ y filtro apagados. Se oyó raspado intermitente aunque el contador TX no aumentó durante las canciones. En tres cambios entre MP3 a 44.1 kHz y WAV a 32 kHz, el observador no percibió clic.
+El par igualado dio 924.960 Hz en el MAX y 925.197 Hz en el DAC. La diferencia absoluta en la fundamental fue 0.282 dB y la THD acústica hasta 10 kHz fue 3.569 % y 0.532 %, respectivamente. El recorrido incluye altavoz, ambiente y micrófono.
+
+Fuentes: mediciones/P11c_repr.txt, mediciones/P11d_notas.txt, mediciones/P11e_notas.txt y resultados/P11e.txt.

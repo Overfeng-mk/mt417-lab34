@@ -1,0 +1,27 @@
+{
+  "parte1_mp3": {
+    "files": 88,
+    "mismatches": []
+  },
+  "parte2_firmware": {
+    "files": 104,
+    "mismatches": []
+  },
+  "datos/mediciones": {
+    "files": 68,
+    "mismatches": []
+  },
+  "main": {
+    "pages": 32,
+    "warnings": 0
+  },
+  "anexos": {
+    "pages": 240,
+    "warnings": 0
+  },
+  "pdf_links": {
+    "external_links": 40,
+    "broken_external": [],
+    "outside_page": []
+  }
+}

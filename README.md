@@ -1,32 +1,20 @@
-# MT417 Lab 3-4: códec MP3 y sistema embebido de audio
+# MT417 · Codificación del MP3 y sistema embebido de audio
 
-Estructura pedida por la guía:
+Laboratorios 3 y 4 de Procesamiento Digital de Señales, Universidad Nacional de Ingeniería. El informe y los anexos se distribuyen como dos PDF. Guardar ambos en una misma carpeta para seguir las referencias cruzadas.
+
+## Organización del proyecto
 
 | Carpeta | Contenido |
-| --- | --- |
-| `parte1_mp3/` | Códec MP3 en MATLAB. `main_parte1.m` regenera todas las figuras y tablas |
-| `parte1_mp3/codec/` | Bloques del códec (un archivo por bloque de la figura 1) |
-| `parte1_mp3/analisis/` | Un script por problema (`p1_...`, `p2_...`, `p3_...`) y la validación de tablas |
-| `parte1_mp3/tablas/` | Tablas normativas de ISO/IEC 11172-3 transcritas |
-| `parte2_firmware/` | Firmware ESP-IDF del ESP32 y herramientas de captura en MATLAB |
-| `hardware/` | Conexiones, guía de la PCB, procedimientos de medición, KiCad, materiales |
-| `datos/` | Señales de prueba, mediciones crudas y resultados numéricos |
-| `informe/` | Fuente LaTeX, figuras exportadas y notas por problema |
+|---|---|
+| parte1_mp3 | Codificador, decodificador y evaluación en MATLAB |
+| parte2_firmware | Firmware ESP-IDF, módulos DSP y rutinas de análisis |
+| hardware | Esquemático, diseño de placa perforada, gabinete y materiales |
+| datos | Señales, capturas, tablas de resultados y modelos |
+| informe/latex | Fuentes del informe y de los anexos |
+| informe/apendices e informe/figuras | Listados y material gráfico utilizado en los PDF |
 
-Decisiones del grupo: ver `CONTRATO.md`. Cómo usar el aparato y hacer las mediciones: ver `GUIA_USO.md`.
+Para compilar ambos PDF, ejecutar `python3 informe/latex/compilar.py` con TeX Live, latexmk, pdfLaTeX y BibTeX. Los archivos se generan en `informe/`. La Parte I se ejecuta desde MATLAB con `parte1_mp3/main_parte1.m`. El firmware se compila desde `parte2_firmware/`, según su README. `CONTRATO.md` reúne los parámetros acordados y `GUIA_USO.md` describe el uso del aparato.
 
-## Parte I
+Los puntajes y el equipo de las cinco sesiones MUSHRA se consignan en `datos/mediciones/`. Las magnitudes de nivel de los estímulos P6 se conservan en `datos/resultados/P6_niveles_estimulos.csv`. Los instantes de consulta del video entregado por separado aparecen en el último apéndice.
 
-En MATLAB (R2021b o superior), desde cualquier carpeta:
-
-```matlab
-run('ruta/al/repo/parte1_mp3/main_parte1.m')
-```
-
-Las figuras quedan en `informe/figuras/` y los números en `datos/resultados/`.
-
-## Parte II
-
-- Firmware: ver `parte2_firmware/README.md`.
-- MATLAB de los Problemas 8 y 9 (filtros y ecualizador): `run('ruta/al/repo/parte2_firmware/matlab/main_parte2.m')`.
-  Requiere Signal Processing Toolbox.
+Repositorio del grupo: https://github.com/Overfeng-mk/mt417-lab34

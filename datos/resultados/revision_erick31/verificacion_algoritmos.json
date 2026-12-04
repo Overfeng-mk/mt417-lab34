@@ -1,0 +1,14 @@
+{
+  "datos/grabaciones/adpcm_voz.wav": {
+    "muestras": 640000,
+    "diferencia_max_ffmpeg": 0
+  },
+  "datos/resultados/revision_erick31/voz_referencia_ima.wav": {
+    "muestras": 640000,
+    "diferencia_max_ffmpeg": 0
+  },
+  "codificador_ima": {
+    "referencia": "musica_32k_ima.wav de MATLAB",
+    "bytes_identicos": 81152
+  }
+}

@@ -1,0 +1,10 @@
+﻿senal,condicion,delta_RMS_dB,PCM_identico
+tono,referencia_oculta,0.0,1
+tono,ancla_3k5,-1.4e-05,0
+tono,lame_128,-0.445293,0
+musica,referencia_oculta,0.0,1
+musica,ancla_3k5,-0.01172,0
+musica,lame_128,-0.446672,0
+transitorio,referencia_oculta,0.0,1
+transitorio,ancla_3k5,-20.834714,0
+transitorio,lame_128,-1.533975,0

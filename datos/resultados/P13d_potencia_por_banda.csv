@@ -1,0 +1,7 @@
+archivo,desde_Hz,hasta_Hz_excl,dBFS
+pasa_bajo_4k.wav,250,4000,-20.42396175816335
+pasa_bajo_4k.wav,4000,8000,-41.55306272188152
+umbral_suave.wav,250,4000,-22.16590219159453
+umbral_suave.wav,4000,8000,-45.93530990481598
+voz_con_ruido.wav,250,4000,-20.376904014340354
+voz_con_ruido.wav,4000,8000,-31.896356400459595

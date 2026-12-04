@@ -1,0 +1,57 @@
+\subsection{Datos de P8--P13 y condiciones de comparación}\label{ap:evid24}
+Estos resultados proceden de TXT/CSV/MAT y registros serie documentados \cite{resultados24}. Los cálculos derivados de capacidad se identifican en el cuerpo. Una figura MATLAB de respuesta digital no mide el altavoz, el recinto o el micrófono.
+\subsubsection{Predicción de las señales disponibles}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Señal&$f_s$ (Hz)&$\rho_1$&$G_{p,*}$ (dB)&$G_{p,1}$ (dB)\\\midrule
+Música sintética&32000&0.992546&18.2818&18.2656\\
+Voz de ejemplo mtlb&7418&0.807924&4.5935&4.1550\\
+Coro de ejemplo handel&8192&0.755402&3.6717&3.1052\\
+Voz propia IMA&32000&0.985189&15.3162&15.2839\\
+Voz propia PCM&32000&0.986743&15.7940&15.7651\\\bottomrule\end{tabular}\end{center}
+Las cinco filas proceden de \texttt{P10b\_prediccion.csv}, regenerado el 31/10. Las dos grabaciones propias son lecturas distintas, no una pareja entrada/salida sincronizada. La recodificación controlada de una misma referencia PCM se presenta en el Anexo~\ref{ap:erick31}.
+
+\subsubsection{Calibración ADC documentada}
+\begin{center}\small\begin{tabular}{rrrr}\toprule
+Código ADC&Fábrica (mV)&Multímetro (V)&Error fábrica (mV)\\\midrule
+0&142&0.000&142\\875&842&0.821&21\\1897&1661&1.636&25\\2930&2479&2.458&21\\4095&3129&3.298&$-169$\\\bottomrule\end{tabular}\end{center}
+Los extremos pueden saturar: un ajuste cúbico no recupera información fuera del rango. \texttt{p9e\_adc.m} estima el polinomio con los mismos cinco puntos usados para calcular el error; \texttt{potenciometros.c} los aplicó desde el 25/10 y volvió a fábrica el 31/10. La validación independiente del 29/10, presentada en el Apéndice~\ref{ap:erick31}, muestra mayor error del polinomio que de fábrica y fundamenta la reversión.
+
+\subsubsection{Escritura de microSD}
+\begin{center}\small\begin{tabular}{lrrrrrrrr}\toprule
+Intervalo (ms)&$<1$&$[1,2)$&$[2,5)$&$[5,10)$&$[10,20)$&$[20,50)$&$[50,100)$&$\geq100$\\\midrule
+Escrituras&0&0&1&717&218&2&0&0\\\bottomrule\end{tabular}\end{center}
+Son 938 escrituras; \texttt{P10a\_latencia.txt} repite el segmento de \texttt{bench.txt}, no es una segunda ejecución independiente. El promedio no dimensiona el bloqueo: se utilizó el máximo observado de 43.53 ms.
+
+\subsubsection{Siete puntos del compresor wavelet}
+\begin{center}\small\begin{tabular}{rrrr}\toprule
+$\Delta$&Tasa de conteo (kbit/s)&SNR global (dB)&SNR 20 Hz--7 kHz (dB)\\\midrule
+0.002 & 120.481 & 47.7569 & 48.368\\
+0.004 & 96.003 & 41.7888 & 42.3949\\
+0.008 & 73.4425 & 35.8127 & 36.3618\\
+0.016 & 54.1176 & 30.3349 & 30.7225\\
+0.032 & 38.2055 & 25.1318 & 25.4243\\
+0.064 & 24.895 & 20.5354 & 20.7247\\
+0.128 & 16.263 & 15.8763 & 15.9651\\
+\bottomrule\end{tabular}\end{center}
+La música se remuestrea a 16 kHz y se trunca a 78 bloques de 1024: 79872 muestras (4.992 s). El conteo incluye 32 bits para $\Delta$, pero no un formato completo con $f_s$, longitud, identificación de transformada y checksum. Los códigos se verifican dentro del script para un paso; el protocolo fija estos parámetros de antemano y evalúa el compresor en MATLAB.
+
+\clearpage\subsubsection{Comparación con tasas completas}
+La Figura~\ref{fig:rd25} utiliza $8B/T$ para MP3 propio, LAME y WAV IMA, con todos los bytes de cada archivo. En wavelet incluye los códigos y la cabecera de 32 bits, sin contenedor, divididos entre 4.992 s procesados. Para MP3 e IMA se usan los 5 s de la fuente; la SNR se calcula en 20 Hz--7 kHz respecto de cada referencia remuestreada.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Método&\multicolumn{4}{c}{Tasas completas (kbit/s)}\\\midrule
+MP3 propio&64.2000&96.2992&128.3984&192.5968\\
+MP3 LAME&64.9360&97.3712&129.8032&194.6704\\
+IMA, 32/16 kHz&129.9392&65.2224&---&---\\\bottomrule
+\end{tabular}\end{center}
+Estos valores se extraen de \texttt{P6.mat} (\texttt{tasaEf}, \texttt{lameTasa}) y \texttt{P10.mat} (\texttt{rdA}). A 16 kHz, IMA obtiene 27.0774 dB en banda; esta cifra no establece equivalencia perceptual con MP3 de 64 kbit/s.
+
+\clearpage\subsubsection{Registros originales P8--P13}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8a\_filtros.txt, conservado sin modificación.}]{../../datos/resultados/P8a_filtros.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8.txt, conservado sin modificación.}]{../../datos/resultados/P8.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P8e.txt, conservado sin modificación.}]{../../datos/resultados/P8e.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P9.txt, conservado sin modificación.}]{../../datos/resultados/P9.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P9e.txt, conservado sin modificación.}]{../../datos/resultados/P9e.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P10.txt, conservado sin modificación.}]{../../datos/resultados/P10.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P13.txt, conservado sin modificación.}]{../../datos/resultados/P13.txt}
+\clearpage\subsubsection{Registro del banco físico}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=left,caption={bench.txt: registro completo, incluidas transiciones y contadores.}]{../../datos/mediciones/bench.txt}

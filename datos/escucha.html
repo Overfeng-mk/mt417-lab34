@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT417 · Sesiones de escucha</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;margin:32px auto;padding:0 20px;max-width:780px;color:#183632;background:#f8faf7}h1,h2{line-height:1.2}form,section{padding:20px;background:white;border:1px solid #c6d7d0;border-radius:8px}button,input,select,textarea{font:inherit;margin:3px;padding:6px 10px}button{background:#174d43;color:white;border:none;border-radius:4px;cursor:pointer}button:disabled{opacity:.5}label{display:block;margin:8px 0}audio{max-width:100%;height:36px;vertical-align:middle}article{border-top:1px solid #bbcfc7;padding:9px 0}input[type=number]{width:82px}textarea{width:98%}#status{color:#704112}[hidden]{display:none!important}
+</style>
+<h1>Sesiones de escucha</h1>
+<form id="inicio"><label>Prueba <select id="prueba"><option value="P6d">P6 · Comparación MUSHRA</option><option value="P10d">P10 · PCM, IMA y MP3</option><option value="P13d">P13 · Voz y reducción de ruido</option></select></label>
+<label>Código del oyente <input id="oyente" required pattern="[A-Za-z0-9_-]{1,32}" placeholder="O01" maxlength="32"></label>
+<p>Usa auriculares en un lugar tranquilo. Ajusta el volumen con la referencia y mantenlo durante toda la prueba. Puedes alternar las pistas y volver a escucharlas.</p><button>Comenzar</button></form>
+<section id="sesion" hidden><h2 id="titulo"></h2><p id="guia"></p><div id="pistas"></div><p id="status" aria-live="polite"></p><button id="siguiente">Continuar</button></section>
+<script>
+const el=id=>document.getElementById(id);
+const names={tono:'Tono',musica:'Música',transitorio:'Transitorios'};
+const conditions=['referencia_oculta','ancla_3k5','propio_64','propio_96','propio_128','propio_192','lame_128'];
+let id,test,trials,index,ratings,review,resultUrl;
+function shuffle(items){
+ const a=[...items];
+ for(let n=a.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}
+ return a;
+}
+function node(tag,parent,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;parent.append(n);return n}
+function player(parent,source){
+ const audio=node('audio',parent);audio.controls=true;audio.preload='metadata';audio.src=source;
+ audio.addEventListener('play',()=>{document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause()})});
+ return audio;
+}
+function files(trial){
+ if(test==='P6d'){const path='mediciones/mushra/'+trial+'__';return [path+'referencia.wav',shuffle(conditions).map(k=>[k,path+k+'.wav'])]}
+ if(test==='P10d')return ['resultados/P10d_escucha/pcm.wav',shuffle(['pcm','ima','mp3']).map(k=>[k,'resultados/P10d_escucha/'+k+'.wav'])];
+ return ['resultados/P13d_escucha/voz_con_ruido.wav',shuffle(['umbral_suave','pasa_bajo_4k']).map(k=>[k,'resultados/P13d_escucha/'+k+'.wav'])];
+}
+function screen(){
+ const trial=trials[index], box=el('pistas');box.replaceChildren();review=[];el('status').textContent='';
+ const [ref,versions]=files(trial);
+ el('titulo').textContent=test==='P6d'?names[trial]+' · '+(index+1)+' de 3':test==='P10d'?'Compresión de música':'Reducción de ruido en voz';
+ el('guia').textContent=test==='P6d'?'Puntúa de 0 a 100 la calidad de cada muestra. 100 significa que su calidad es igual a la referencia.':test==='P10d'?'Compara ataques, agudos y ruido. Si dos pistas te suenan iguales, anótalo.':'Compara el ruido en las pausas, la claridad de las consonantes y la naturalidad de la voz.';
+ node('h3',box,test==='P13d'?'Entrada con ruido':'Referencia');const reference=player(box,ref);
+ let heardRef=false;reference.onended=()=>heardRef=true;
+ versions.forEach(([cond,url],i)=>{
+  const row=node('article',box);node('strong',row,'Muestra '+String.fromCharCode(65+i)+' ');
+  const audio=player(row,url);const label=node('label',row,test==='P6d'?'Puntaje (0–100) ':'Observación ');
+  const input=node(test==='P6d'?'input':'textarea',label);
+  if(test==='P6d'){input.type='number';input.min=0;input.max=100;input.step='any'}
+  input.required=true;
+  const entry={cond,input,heard:false};audio.onended=()=>entry.heard=true;review.push(entry);
+ });
+ el('siguiente').onclick=()=>{
+  if(!heardRef||review.some(r=>!r.heard)){el('status').textContent='Escucha la referencia y cada muestra hasta el final al menos una vez.';return}
+  for(const r of review){if(!r.input.reportValidity()||!r.input.value.trim()){r.input.focus();return}}
+  review.forEach(r=>ratings.push([id,trial,r.cond,r.input.value.trim()]));
+  if(++index<trials.length)screen();else finish();
+ };
+}
+function finish(){
+ const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+ const header=['oyente','senal','condicion',test==='P6d'?'puntaje':'observacion'];
+ const csv=[header,...ratings].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+ resultUrl=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const filename=(test==='P6d'?'P6d_mushra_':test+'_escucha_')+id+'.csv';
+ const box=el('pistas');box.replaceChildren();el('titulo').textContent='Sesión terminada';
+ el('guia').textContent='Descarga el CSV y guárdalo en datos/mediciones/. Usa un código distinto para cada participante.';
+ const a=node('a',box,'Descargar '+filename);a.href=resultUrl;a.download=filename;el('siguiente').hidden=true;el('status').textContent='';
+}
+el('inicio').onsubmit=e=>{
+ e.preventDefault();id=el('oyente').value;test=el('prueba').value;index=0;ratings=[];
+ trials=test==='P6d'?shuffle(Object.keys(names)):[test==='P10d'?'musica':'voz'];
+ el('inicio').hidden=true;el('sesion').hidden=false;screen();
+};
+</script></html>

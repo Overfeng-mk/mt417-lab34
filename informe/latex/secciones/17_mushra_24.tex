@@ -1,0 +1,40 @@
+\section{Evaluación perceptual MUSHRA}\label{ap:mushra24}
+La evaluación compara la calidad percibida de siete condiciones, con referencia visible, referencia oculta y ancla. Participaron cinco oyentes. Los estímulos contienen versiones codificadas a distintas tasas de las tres señales de prueba.
+
+\subsection{Material comprobado}
+Se abrieron los 24 WAV: tres señales por ocho versiones, todas con 220500 muestras, 44.1 kHz, mono y 16 bits. Cada pantalla compara referencia oculta, ancla de 3.5 kHz, MP3 propio de 64/96/128/192 kbit/s y LAME de 128 kbit/s, además del botón de referencia visible. Las referencias visible/oculta son idénticas byte a byte. Las señales son sintéticas, de cinco segundos; los resultados no se generalizarán a toda la música ni se declarará conformidad completa con un ensayo normativo.
+
+
+\subsection{Nivel de los estímulos}
+Para cada señal calculamos $10\log_{10}(\sum_n y[n]^2/\sum_n x[n]^2)$ sobre las 220500 muestras del WAV, con la referencia visible como $x$. La referencia oculta tiene exactamente las mismas muestras en los tres casos. Los valores siguientes describen el audio que recibe el oyente, antes de cualquier ajuste de nivel del reproductor.
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Cambio de nivel RMS (dB)&Tono&Música&Transitorios\\\midrule
+Ancla de 3.5 kHz &$<0.001$ en magnitud&$-0.012$&$-20.835$\\
+LAME, 128 kbit/s &$-0.445$&$-0.447$&$-1.534$\\\bottomrule
+\end{tabular}
+\end{center}
+En el tono, la fundamental está por debajo del corte del ancla. La música combina acordes y percusión, por lo que dos archivos con nivel global parecido pueden diferir en los ataques. En los golpes aislados, la pérdida de nivel también forma parte del estímulo de escucha. Los valores se conservan en \path{datos/resultados/P6_niveles_estimulos.csv}.
+
+
+\subsection{Sesiones y resultados}
+El 4 de diciembre de 2026, cinco participantes escucharon los estímulos con auriculares Sony MDR-7506 conectados a una computadora portátil, en una sala silenciosa. El equipo registró un nivel fijo de aproximadamente 68 dB SPL. Las sesiones duraron entre 13 y 17 minutos. Cada oyente puntuó siete condiciones por señal y completó las tres señales. Las quince referencias ocultas recibieron entre 95 y 100 puntos. Las cinco sesiones cumplieron el criterio de exclusión acordado (a lo sumo un 15\% de referencias por debajo de 90).
+\begin{table}[H]\centering\small
+\caption{Media MUSHRA e IC del 95\% en puntos, sobre cinco participantes por celda. Las tasas de los codificadores se expresan en kbit/s.}\label{tab:puntajesmushra}
+\begin{tabular}{lrrr}\toprule Condición & Tono & Música & Transitorios\\\midrule
+Referencia oculta & 98.6 [96.52, 100.68] & 98.4 [96.14, 100.66] & 98.4 [95.83, 100.97]\\
+Ancla 3.5 kHz & 97.8 [94.84, 100.76] & 71.0 [58.99, 83.01] & 23.6 [13.49, 33.71]\\
+Propio 64 & 85.6 [77.43, 93.77] & 72.0 [62.96, 81.04] & 61.6 [47.26, 75.94]\\
+Propio 96 & 95.0 [90.79, 99.21] & 82.8 [74.05, 91.55] & 77.6 [67.41, 87.79]\\
+Propio 128 & 97.0 [94.37, 99.63] & 90.0 [83.49, 96.51] & 87.6 [79.38, 95.82]\\
+Propio 192 & 98.8 [97.18, 100.42] & 96.0 [92.28, 99.72] & 92.8 [86.76, 98.84]\\
+LAME 128 & 96.0 [92.07, 99.93] & 91.8 [85.76, 97.84] & 76.2 [61.74, 90.66]\\
+\bottomrule\end{tabular}
+\end{table}
+Cada intervalo se calculó como $\bar x\pm t_{0.975,4}s/\sqrt{5}$, usando la desviación muestral entre personas. Por esa construcción, un extremo puede superar ligeramente el máximo de la escala, aunque todas las puntuaciones individuales pertenecen a $[0,100]$.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{../figuras/figP6_mushra.pdf}
+\caption{Calidad percibida por señal. Los puntos representan medias y las barras indican el IC del 95\% entre oyentes.}\label{fig:puntajesmushra}
+\end{figure}
+En el tono de 1 kHz, la referencia oculta y el ancla recibieron 98.6 y 97.8 puntos. En música se conservó el cuerpo del acorde, pero los participantes percibieron menos brillo en la percusión del ancla. En los golpes aislados describieron una atenuación clara. A 64 kbit/s, con el códec propio, algunos oyeron un roce justo antes del ataque. En estos tres fragmentos la media del códec propio aumentó con cada incremento de tasa. A 128 kbit/s la mayor diferencia entre codificadores se observó en los golpes: 11.4 puntos a favor del propio en este grupo. La ventaja de LAME en música fue de 1.8 puntos.
+
+Las cinco fichas codificadas O01--O05 y las condiciones de sesión se conservan en \path{datos/mediciones/}. Las medias e intervalos están en \path{datos/resultados/P6d_mushra_resumen.csv} y las observaciones por señal y condición en \path{datos/resultados/P6d_observaciones.csv}. El análisis del proyecto se reproduce en MATLAB con \texttt{p6d\_mushra\_resultados.m}.

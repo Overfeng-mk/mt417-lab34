@@ -1,0 +1,24 @@
+\section*{Resumen}
+\phantomsection
+\addcontentsline{toc}{section}{Resumen}
+En este laboratorio estudiamos cuánto espacio y tiempo de procesamiento exige codificar audio y qué errores aparecen al reconstruirlo. Implementamos un codificador y un decodificador MP3 en MATLAB y evaluamos un sistema de grabación, ecualización y reproducción en un ESP32 sin PSRAM. Para el códec utilizamos un tono, música sintética y una señal transitoria. En el dispositivo medimos los tiempos de filtrado y decodificación, la latencia acústica y las pérdidas de bloques.
+
+Antes de cuantificar, la cadena híbrida alcanzó una relación señal a error de 84.37 dB. Para la música sintética, al pasar de 64 a 192 kbit/s la SNR aumentó de 25.52 a 50.87 dB. En el ESP32, el biquad optimizado consumió 17.0 ciclos por muestra y el FIR de 65 coeficientes, 290.4. Al recodificar veinte segundos de una misma grabación de voz, IMA ADPCM redujo el archivo de 1\,280\,044 a 324\,668 bytes, con una SNR de 33.16 dB. En una copia de esa voz con ruido blanco añadido, el umbral suave con solapamiento elevó la SNR de 10.00 a 11.54 dB.
+
+Las dos canciones MP3 estéreo se reprodujeron completas. El mayor tiempo de decodificación fue de 6.21 ms por trama. La latencia media del lazo altavoz--micrófono fue de 51.53 ms en cuatro mediciones. Durante 24 ciclos de funcionamiento el equipo acumuló 291 bloques de entrada perdidos. En la prueba MUSHRA, cinco oyentes puntuaron los golpes aislados con 87.6 puntos para el códec propio y 76.2 para LAME a 128 kbit/s.
+
+\clearpage
+\section{Introducción}\label{sec:introduccion}
+La codificación de audio reduce los datos necesarios para representar una señal, pero cada método distribuye de manera distinta su error y su costo. MPEG-1 Layer III combina análisis en subbandas, MDCT, cuantificación y codificación entrópica, guiados por un modelo de enmascaramiento. En un dispositivo embebido, además de la calidad y la tasa, importan la memoria disponible, los plazos de procesamiento y el intercambio continuo con los periféricos \cite{guia,brandenburg1999}.
+
+En el codificador seguimos el error desde el banco de análisis hasta la reconstrucción de la señal. En el ESP32 estudiamos otra restricción: mientras el micrófono entrega muestras a ritmo constante, la tarjeta microSD puede tardar decenas de milisegundos en completar una escritura. Para interpretar las mediciones de latencia hay que considerar tanto el procesamiento de cada bloque como el tiempo que pasa en los búferes.
+
+\subsection{Objetivos}
+El primer objetivo fue evaluar cómo la tasa de bits y la selección de ventanas afectan la reconstrucción de tonos, música y transitorios. El segundo fue determinar si el ESP32 dispone de tiempo y memoria suficientes para grabar, ecualizar y reproducir audio. Para ello contrastamos el costo de los filtros con la carga por núcleo y las pérdidas registradas en el aparato. También estudiamos el efecto de aplicar umbrales wavelet a una grabación de voz con ruido conocido.
+
+\subsection{Condiciones de los ensayos}
+El codificador recibió señales PCM de 16 bits a 44.1 kHz y trabajó a 64, 96, 128 y 192 kbit/s. El sistema embebido grabó en mono a 32 kHz, reprodujo MP3 a 44.1 kHz y procesó wavelets a 16 kHz, según el contrato del laboratorio \cite{contrato,reparto}.
+
+Para los ensayos digitales comparamos la entrada y la salida del procesamiento en MATLAB o en el ESP32. En los ensayos acústicos intervinieron también el altavoz, la distancia al micrófono y el ruido de la habitación. Las condiciones de cada captura figuran en \path{datos/mediciones/README.md}. Los anexos reúnen el código, las derivaciones y las tablas de resultados. El Apéndice~\ref{ap:cierre} identifica los seis modos en el video del aparato.
+
+Repositorio del proyecto: \url{https://github.com/Overfeng-mk/mt417-lab34}.

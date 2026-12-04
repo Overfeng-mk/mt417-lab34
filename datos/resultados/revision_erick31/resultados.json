@@ -1,0 +1,499 @@
+{
+  "versiones": {
+    "Python": "3.12.14",
+    "NumPy": "2.3.5",
+    "SciPy": "1.17.0",
+    "Matplotlib": "3.10.8"
+  },
+  "P7c": [
+    {
+      "archivo": "P7c_tono_100.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 100,
+      "pico_principal_Hz": 294.0,
+      "amplitud_tono_dBFS": -94.82082644651103,
+      "RMS_dBFS": -68.12501005813863,
+      "energia_tono_porcentaje": 0.10700115586772072
+    },
+    {
+      "archivo": "P7c_tono_200.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 200,
+      "pico_principal_Hz": 200.0,
+      "amplitud_tono_dBFS": -71.59506622410963,
+      "RMS_dBFS": -72.70328735822685,
+      "energia_tono_porcentaje": 64.53492005780623
+    },
+    {
+      "archivo": "P7c_tono_500.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 500,
+      "pico_principal_Hz": 500.0,
+      "amplitud_tono_dBFS": -52.316406439960666,
+      "RMS_dBFS": -55.28989652759945,
+      "energia_tono_porcentaje": 99.15600600774678
+    },
+    {
+      "archivo": "P7c_tono_1000.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 1000,
+      "pico_principal_Hz": 1000.0,
+      "amplitud_tono_dBFS": -43.307059387344005,
+      "RMS_dBFS": -46.30749299010317,
+      "energia_tono_porcentaje": 99.7730895823163
+    },
+    {
+      "archivo": "P7c_tono_2000.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 2000,
+      "pico_principal_Hz": 2000.0,
+      "amplitud_tono_dBFS": -44.459895130107434,
+      "RMS_dBFS": -47.46284905276818,
+      "energia_tono_porcentaje": 99.83099432090764
+    },
+    {
+      "archivo": "P7c_tono_4000.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 4000,
+      "pico_principal_Hz": 4000.0,
+      "amplitud_tono_dBFS": -51.77837662444192,
+      "RMS_dBFS": -54.75083277866018,
+      "energia_tono_porcentaje": 99.13240124543518
+    },
+    {
+      "archivo": "P7c_tono_6000.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 6000,
+      "pico_principal_Hz": 6000.0,
+      "amplitud_tono_dBFS": -45.02820512041772,
+      "RMS_dBFS": -47.98744595486027,
+      "energia_tono_porcentaje": 98.8312045196988
+    },
+    {
+      "archivo": "P7c_tono_8000.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "nominal_Hz": 8000,
+      "pico_principal_Hz": 8000.0,
+      "amplitud_tono_dBFS": -44.09128388361536,
+      "RMS_dBFS": -47.053415738764706,
+      "energia_tono_porcentaje": 98.89701922485263
+    }
+  ],
+  "P7d": {
+    "tramos": 7,
+    "muestras_originales": 272384,
+    "duracion_original_s": 5.674666666666667,
+    "duracion_analizada_s": 5.324666666666666,
+    "ruido_A_dBFS_seno": -81.06638483291384,
+    "ruido_Z_dBFS_seno": -76.88700201324251,
+    "SNR_aparente_dBA": 55.06638483291384,
+    "EIN_aparente_dBA_SPL": 38.93361516708616,
+    "referencia_dBFS": "seno de amplitud 1, potencia 0.5; diferente de 20 log10(RMS/1)",
+    "limite": "Montaje y ambiente incluidos; sensibilidad nominal, no calibración acústica."
+  },
+  "P9e": {
+    "todos": {
+      "fabrica": {
+        "max_abs_mV": 47.0,
+        "RMS_mV": 26.9480982631428,
+        "sesgo_mV": 24.866666666666667
+      },
+      "polinomio": {
+        "max_abs_mV": 137.0,
+        "RMS_mV": 67.98627312431042,
+        "sesgo_mV": 24.266666666666666
+      }
+    },
+    "graves": {
+      "fabrica": {
+        "max_abs_mV": 47.0,
+        "RMS_mV": 26.442390209661458,
+        "sesgo_mV": 21.2
+      },
+      "polinomio": {
+        "max_abs_mV": 124.0,
+        "RMS_mV": 70.87735886727157,
+        "sesgo_mV": 19.2
+      }
+    },
+    "medios": {
+      "fabrica": {
+        "max_abs_mV": 34.0,
+        "RMS_mV": 27.49181696432595,
+        "sesgo_mV": 26.6
+      },
+      "polinomio": {
+        "max_abs_mV": 137.0,
+        "RMS_mV": 68.84620541467773,
+        "sesgo_mV": 27.0
+      }
+    },
+    "agudos": {
+      "fabrica": {
+        "max_abs_mV": 29.0,
+        "RMS_mV": 26.899814125751874,
+        "sesgo_mV": 26.8
+      },
+      "polinomio": {
+        "max_abs_mV": 125.0,
+        "RMS_mV": 64.05466415492317,
+        "sesgo_mV": 26.6
+      }
+    }
+  },
+  "P11e": [
+    {
+      "archivo": "P11e_max.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "f0_Hz": 999.9960944999897,
+      "RMS_dBFS": -31.877583511698262,
+      "armonicos_porcentaje": 1.101368072350155,
+      "armonicos_incluidos": 14
+    },
+    {
+      "archivo": "P11e_max_igualado.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "f0_Hz": 924.9748556473713,
+      "RMS_dBFS": -50.86086940322855,
+      "armonicos_porcentaje": 3.7225935121554516,
+      "armonicos_incluidos": 16
+    },
+    {
+      "archivo": "P11e_dac.wav",
+      "formato": 1,
+      "fs_Hz": 32000,
+      "muestras": 32000,
+      "duracion_s": 1.0,
+      "bytes": 64044,
+      "saturadas": 0,
+      "f0_Hz": 925.2244109528162,
+      "RMS_dBFS": -50.518752860316994,
+      "armonicos_porcentaje": 0.5517696890283215,
+      "armonicos_incluidos": 16
+    }
+  ],
+  "P12b": {
+    "muestras": [
+      1647,
+      1648,
+      1654,
+      1647
+    ],
+    "media_ms": 51.53125,
+    "desviacion_muestral_ms": 0.10520317644127165,
+    "desviacion_poblacional_ms": 0.09110862335695782,
+    "rango_ms": 0.21875,
+    "aire_ms": 0.6413994169096211,
+    "sin_aire_ms": 50.88985058309038
+  },
+  "P12c": [
+    {
+      "modo": "Monitor",
+      "CPU0_pct": 2.6,
+      "CPU1_pct": 2.5,
+      "heap_libre_B": 160008,
+      "heap_minimo_B": 155864,
+      "bloque_mayor_B": 94208
+    },
+    {
+      "modo": "Grabar PCM",
+      "CPU0_pct": 9.2,
+      "CPU1_pct": 1.9,
+      "heap_libre_B": 159644,
+      "heap_minimo_B": 155864,
+      "bloque_mayor_B": 94208
+    },
+    {
+      "modo": "MP3 L2 128",
+      "CPU0_pct": 5.0,
+      "CPU1_pct": 24.7,
+      "heap_libre_B": 135020,
+      "heap_minimo_B": 134604,
+      "bloque_mayor_B": 73728
+    },
+    {
+      "modo": "MP3 M2 320",
+      "CPU0_pct": 10.8,
+      "CPU1_pct": 25.8,
+      "heap_libre_B": 135020,
+      "heap_minimo_B": 134604,
+      "bloque_mayor_B": 73728
+    },
+    {
+      "modo": "RAM en espera",
+      "CPU0_pct": 2.6,
+      "CPU1_pct": 1.2,
+      "heap_libre_B": 160228,
+      "heap_minimo_B": 155864,
+      "bloque_mayor_B": 94208
+    },
+    {
+      "modo": "Wavelet en vivo",
+      "CPU0_pct": 1.9,
+      "CPU1_pct": 4.9,
+      "heap_libre_B": 160228,
+      "heap_minimo_B": 155864,
+      "bloque_mayor_B": 94208
+    }
+  ],
+  "P12d": {
+    "ciclos": 24,
+    "perdidos": 291,
+    "heap_inicial_B": 156000,
+    "heap_final_B": 154588,
+    "heap_minimo_B": 72232,
+    "fallos_reportados": 0
+  },
+  "P13c": {
+    "bandas": [
+      {
+        "banda": "a5",
+        "coeficientes": 32,
+        "media_telemetria_dB": -7.955110146209056,
+        "participacion_energia_pct": 32.93182597216352
+      },
+      {
+        "banda": "d5",
+        "coeficientes": 32,
+        "media_telemetria_dB": -6.474282569453179,
+        "participacion_energia_pct": 46.312536691517636
+      },
+      {
+        "banda": "d4",
+        "coeficientes": 64,
+        "media_telemetria_dB": -13.86934643823799,
+        "participacion_energia_pct": 16.8741605995944
+      },
+      {
+        "banda": "d3",
+        "coeficientes": 128,
+        "media_telemetria_dB": -23.979196930150305,
+        "participacion_energia_pct": 3.290539622509598
+      },
+      {
+        "banda": "d2",
+        "coeficientes": 256,
+        "media_telemetria_dB": -34.872951220363234,
+        "participacion_energia_pct": 0.5357000554150915
+      },
+      {
+        "banda": "d1",
+        "coeficientes": 512,
+        "media_telemetria_dB": -47.75016263296179,
+        "participacion_energia_pct": 0.05523705879974516
+      }
+    ],
+    "bajo_1k_pct": 96.11852326327556,
+    "muestras_telemetria": 20,
+    "alcance": "promedio de 20 tramas observadas cada 0.5 s; no integra todas las tramas de la canción"
+  },
+  "P10": {
+    "grabaciones": [
+      {
+        "archivo": "voz.wav",
+        "formato": 1,
+        "fs_Hz": 32000,
+        "muestras": 640000,
+        "duracion_s": 20.0,
+        "bytes": 1280044,
+        "saturadas": 0,
+        "rho1": 0.986742503765162,
+        "Gp_optimo_dB": 15.793969045069801,
+        "Gp_a1_dB": 15.765084918861183
+      },
+      {
+        "archivo": "adpcm_voz.wav",
+        "formato": 17,
+        "fs_Hz": 32000,
+        "muestras": 640000,
+        "duracion_s": 20.0,
+        "bytes": 324668,
+        "saturadas": 0,
+        "rho1": 0.9852567959593832,
+        "Gp_optimo_dB": 15.335914325646323,
+        "Gp_a1_dB": 15.303781282793096
+      }
+    ],
+    "codificacion_misma_voz": {
+      "SNR_dB": 33.1641571514263,
+      "SNR_segmentada_dB": 27.23867793237206,
+      "archivo_PCM_bytes": 1280044,
+      "archivo_IMA_bytes": 324668,
+      "razon_archivos": 3.942624465607944,
+      "tasa_IMA_kbit_s": 129.8672
+    }
+  },
+  "P13d": {
+    "metodos": [
+      {
+        "metodo": "Entrada con ruido",
+        "SNR_dB": 10.0,
+        "SNR_segmentada_dB": 3.5544121865680918
+      },
+      {
+        "metodo": "Suave por bloques",
+        "SNR_dB": 9.473496229248152,
+        "SNR_segmentada_dB": 5.186280846667325
+      },
+      {
+        "metodo": "Suave solapado",
+        "SNR_dB": 11.514068594799365,
+        "SNR_segmentada_dB": 6.521868471187954
+      },
+      {
+        "metodo": "Duro solapado",
+        "SNR_dB": 13.144739421961676,
+        "SNR_segmentada_dB": 6.2562395714821255
+      },
+      {
+        "metodo": "Butterworth 4 kHz alineado",
+        "SNR_dB": 12.615352098116288,
+        "SNR_segmentada_dB": 5.593639710147811
+      }
+    ],
+    "referencia": "voz.wav con ruido ambiental original, remuestreada a 16 kHz y normalizada a pico 0.5",
+    "ruido": "blanco añadido, NumPy default_rng PCG64 semilla 7, SNR=10 dB; no es la secuencia MATLAB rng(7)",
+    "retardo_lineal_muestras": 1,
+    "error_PR_db2": 1.7763568394002505e-15,
+    "error_relativo_energia_db2": 8.881784197001252e-16
+  },
+  "gabinete": [
+    {
+      "pieza": "base",
+      "triangulos": 27884,
+      "X_mm": 192.5,
+      "Y_mm": 183.10000610351562,
+      "Z_mm": 70.5,
+      "aristas_1_cara": 0,
+      "aristas_mas_2_caras": 0
+    },
+    {
+      "pieza": "tapa",
+      "triangulos": 13364,
+      "X_mm": 192.5,
+      "Y_mm": 183.10000610351562,
+      "Z_mm": 8.5,
+      "aristas_1_cara": 0,
+      "aristas_mas_2_caras": 0
+    },
+    {
+      "pieza": "camara_parlante",
+      "triangulos": 5128,
+      "X_mm": 77.80000305175781,
+      "Y_mm": 55.20000076293945,
+      "Z_mm": 25.0,
+      "aristas_1_cara": 0,
+      "aristas_mas_2_caras": 0
+    },
+    {
+      "pieza": "cubiculo_microfono",
+      "triangulos": 4000,
+      "X_mm": 43.78378677368164,
+      "Y_mm": 18.195545196533203,
+      "Z_mm": 9.600000381469727,
+      "aristas_1_cara": 0,
+      "aristas_mas_2_caras": 0
+    },
+    {
+      "pieza": "prueba_agujeros",
+      "triangulos": 25296,
+      "X_mm": 89.19999694824219,
+      "Y_mm": 98.0,
+      "Z_mm": 3.0,
+      "aristas_1_cara": 0,
+      "aristas_mas_2_caras": 0
+    }
+  ],
+  "costos": {
+    "componentes_S": 164.1,
+    "gasto_adicional_S": 8.0,
+    "desembolso_S": 172.1,
+    "alcance": "Desembolso registrado de la compra; no costo económico total de materiales aportados."
+  },
+  "fuentes_sha256": {
+    "parte2_firmware/matlab/ima_tablas.m": "5f8042ae946d1354bf174166f9d490b982782a9dea71a0516090098ea5fadd65",
+    "datos/mediciones/P7c_tono_100.wav": "eaffccfdedc7545319234b40b1f92c302efada40e42a0876abbe4cde9c6378b8",
+    "datos/mediciones/P7c_tono_200.wav": "fc066c086a847b74dfaf54f13a07e806a8a0f3721fed1e6a304296e26553c174",
+    "datos/mediciones/P7c_tono_500.wav": "38d1dd1b45e3eb2d63c8db92d5a23c0cf3c424cfd92b7536916b3d8b192db8d8",
+    "datos/mediciones/P7c_tono_1000.wav": "e7fe34b9b89723ceb85c585163eec2cd8cce0ac012c49bf8b24465e73c46a6cc",
+    "datos/mediciones/P7c_tono_2000.wav": "60f80279674f99022df6034ddf8766f3b2f35c400c7abb4a01d94838c7a09d6d",
+    "datos/mediciones/P7c_tono_4000.wav": "91c4678db25c9fbd5f201d4736a3e2710ff2899f0fb6d96bef24f8aae21320f2",
+    "datos/mediciones/P7c_tono_6000.wav": "a1545ec2865790a31b65afbc3d691a2ef9cbf7dc73bfbd17ea4cd402c9fc17ff",
+    "datos/mediciones/P7c_tono_8000.wav": "e051e365797447a17cee43aeda9f541d978ea709d5e8c5dfb868a1aab0493616",
+    "datos/mediciones/P7d_silencio_48k_02.wav": "c4475f5a85630416447fd6c70a6bc223554e308f408e81a1c0bbbed5e3c52e76",
+    "datos/mediciones/P7d_silencio_48k_03.wav": "52bf125ffcd440adb1e3579858aeffa501826128ce22e4396658ee0976d3be75",
+    "datos/mediciones/P7d_silencio_48k_04.wav": "936671a033e3e33d04a95fdaedbe996dfcaf9524384df29ab8a04a1a7d26e780",
+    "datos/mediciones/P7d_silencio_48k_05.wav": "97a91eb4de777fe30d5ccf9974e48dc7405a33b3a2475a67ce3910d0a123cc74",
+    "datos/mediciones/P7d_silencio_48k_06.wav": "4dbfea30f55a6a3ac8d0cc59f84d7115b6b3aaa66d94d01dcd2460431b63fe08",
+    "datos/mediciones/P7d_silencio_48k_07.wav": "dff74c9ec6567a985147129e20928070f29268b714d2f65908e75f18870f00fa",
+    "datos/mediciones/P7d_silencio_48k_08.wav": "e4eadbfbcd2cd1e9f754f8b036b64eec5269083454a59d744c5a7a3384e856f5",
+    "datos/mediciones/P9e_validacion.csv": "07bc2cf5c386ccc1ed506fc729e9f93188ca6cf8034313648aebfd40875eff7c",
+    "datos/mediciones/P11e_max.wav": "6e11e8db343fd1a5c51bbbd89651246fcf27a8d094bcaa410d2e19401c35fcac",
+    "datos/mediciones/P11e_max_igualado.wav": "133728079c53cd9f0c85fde2366c76d7851d7fdf3bc65576cd6ef51aa27fd112",
+    "datos/mediciones/P11e_dac.wav": "0aa50c7c9c1afe90f07d918c76229dc5dba2deb62a2cba7d1dd232fc557d6ec5",
+    "datos/mediciones/P12b_eco.txt": "ba085e24894f8e8413de3da2269bc5c439840dde18958d86d980467c200312d3",
+    "datos/mediciones/P12c_carga.txt": "17eee17033d7b77a0137b51cf702f13ccb35818ab5d8c6df4a453e178f844bbc",
+    "datos/mediciones/P12d_resistencia.txt": "c714af23f440bf5fbd0ec07600d43d152e37767d90bbe5331f27a789aceab6b8",
+    "datos/mediciones/P13c_energias.txt": "3425050b755f24ceb8473ba477d2ffd90518dd01eff70602761d2438e87abd86",
+    "datos/grabaciones/voz.wav": "20517f6fc455163026a3fcf27f283add773bc5ed4e49fa0b3c3ba9b1e925ceb2",
+    "datos/grabaciones/adpcm_voz.wav": "081531645a8c5b4b991f37212346a52189fbccece09e779d74fff6d22e53da0d",
+    "parte2_firmware/matlab/dwt_lifting.m": "62b8eae5f983990189f0a3a91f6ba7d6ab2ba9febbb9cf83f51734a48d2e8eb6",
+    "parte2_firmware/matlab/idwt_lifting.m": "e88c3c3948a639a9cb391759325cabeb0f2e196c8624e5f57743db575e2e58b1",
+    "hardware/gabinete_erick/base.stl": "5798c427734fd0a949e6b75d42aefe8e0d0da987b0161454eab0dfe465843d08",
+    "hardware/gabinete_erick/tapa.stl": "07e795bed5ed7a2cb235f2a395bffaa7194f5b29d5b5c181d1bab740fa57c404",
+    "hardware/gabinete_erick/camara_parlante.stl": "69dd69e4c6277c32a289a2becfc86a0128762252b86ff4613133b121128dbbf9",
+    "hardware/gabinete_erick/cubiculo_microfono.stl": "42379d52a4226a7a8689fc52d28e6b5d2c335d5b278bc800a27ea59e1441d869",
+    "hardware/gabinete_erick/prueba_agujeros.stl": "47e00a9a352ae8e63be7a6ccdc48766cfeaff27e34f80bd7b1ee19fd7be8bec6",
+    "hardware/lista_materiales.csv": "7d0efbe7f7bb1919a4f96c7706b6a9bbbffafaea9724f10f9fd01b99572fc73e"
+  }
+}

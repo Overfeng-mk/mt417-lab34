@@ -1,0 +1,119 @@
+\newlabel{ap:matlab}{{A}{1}{Código MATLAB de la Parte I}{appendix.A}{}}
+\newlabel{ap:firmware}{{B}{51}{Firmware de la Parte II}{appendix.B}{}}
+\newlabel{fig:arquitectura24}{{B.1}{109}{Relaciones principales. Los pedidos de control viven en el estado compartido y se atienden en frontera de bloque. OLED (núcleo 0, prioridad 1) lee medidores. En reproducción el micrófono deja de alimentar la cola}{figure.caption.1}{}}
+\newlabel{ap:planos}{{C}{110}{Planos electrónicos}{appendix.C}{}}
+\newlabel{fig:apC_esq1}{{C.1}{111}{Esquemático (1/2): ESP32 DevKit V1 y módulos. Dos pines con la misma etiqueta de red están conectados}{figure.caption.3}{}}
+\newlabel{fig:apC_esq2}{{C.2}{112}{Esquemático (2/2): desacoplo y filtrado, potenciómetros del ecualizador y pulsadores}{figure.caption.4}{}}
+\newlabel{fig:apC_comp}{{C.3}{113}{Perfboard, cara de componentes. U1 y U2 van en tiras hembra; J3 a J9 son puntos donde se sueldan los cables de los módulos montados en el gabinete}{figure.caption.5}{}}
+\newlabel{fig:apC_cables}{{C.4}{114}{Perfboard, vista por debajo: cableado punto a punto por red y bus de tierra en la fila 37}{figure.caption.6}{}}
+\newlabel{fig:apC_gabinete31}{{C.5}{115}{Vistas independientes de las cuatro piezas funcionales a partir de sus STL. No representan una fotografía ni un ensamblaje físico verificado}{figure.caption.7}{}}
+\newlabel{ap:bom}{{D}{116}{Lista de materiales y costo}{appendix.D}{}}
+\newlabel{ap:mediciones}{{E}{118}{Tablas de mediciones y resultados}{appendix.E}{}}
+\newlabel{ap:evid24}{{E.4}{123}{Datos de P8--P13 y condiciones de comparación}{subsection.E.4}{}}
+\newlabel{ap:atlas24}{{E.5}{131}{Respuestas y figuras de P8--P13}{subsection.E.5}{}}
+\newlabel{fig:atlas24_figp8_filtros}{{E.1}{131}{Seis diseños a 32 kHz. Las ecuaciones numéricas están en P8a\_filtros.txt. El filtro paso-alto del modo firmware es distinto del Chebyshev de este ensayo}{figure.caption.8}{}}
+\newlabel{fig:atlas24_figp8_predistorsion}{{E.2}{132}{Predistorsión del Butterworth: 4 kHz deseados a 16 kHz. Comparación del diseño, no medición acústica}{figure.caption.9}{}}
+\newlabel{fig:atlas24_figp8_lowshelf_precision}{{E.3}{133}{Sensibilidad del shelf de 200 Hz y +12 dB al redondeo de coeficientes. Q2.14 es una comparación numérica, no el formato usado por esp-dsp}{figure.caption.10}{}}
+\newlabel{fig:atlas24_figp8_fir_iir}{{E.4}{134}{FIR de Hamming de orden 64 y biquad Butterworth: magnitud, fase y retardo a 16 kHz. El retardo en ceros de magnitud no está definido}{figure.caption.11}{}}
+\newlabel{fig:atlas24_figp8_esp32_respuesta}{{E.5}{135}{Barridos digitales ESP32 frente a MATLAB, P8(e); archivos originales de 32768 muestras a 16 kHz}{figure.caption.12}{}}
+\newlabel{fig:atlas24_figp8_ciclos}{{E.6}{136}{Ciclos por muestra del registro físico: ESP32 a 240 MHz, núcleos ae32 y ANSI. No incluye toda la cadena de E/S}{figure.caption.13}{}}
+\newlabel{fig:atlas24_figp9_cascada}{{E.7}{137}{Interacción de las tres bandas a +12 dB y 32 kHz. La ganancia de un shelf en su frecuencia central es la mitad de su meseta en dB}{figure.caption.14}{}}
+\newlabel{fig:atlas24_figp9_fs}{{E.8}{138}{High-shelf a distintas tasas y efecto de reutilizar coeficientes de otra tasa. El caso degenerado de 16 kHz no es una realización robusta}{figure.caption.15}{}}
+\newlabel{fig:atlas24_figp9_respuesta}{{E.9}{139}{Tres configuraciones del EQ: teoría, simulación float32 y barridos digitales del ESP32. Se compensó la preatenuación de la cadena; no incluye transductores acústicos}{figure.caption.16}{}}
+\newlabel{fig:atlas24_figp9_adc}{{E.10}{140}{Cinco puntos ADC comparados con multímetro y ajuste cúbico. El residuo de ajuste no es error validado en datos independientes; los puntos independientes del 29/10 se estudian en el Apéndice~\ref {ap:erick31}}{figure.caption.17}{}}
+\newlabel{fig:atlas24_figp10_prediccion}{{E.11}{141}{Ganancia predictiva de música sintética, mtlb, handel y las dos grabaciones propias. Las cinco señales corresponden al registro MATLAB del 31/10}{figure.caption.18}{}}
+\newlabel{fig:atlas24_figp13_plano_tf}{{E.12}{142}{Particiones esquemáticas del plano tiempo--frecuencia en la zona de 0 a 2 kHz. Los anchos temporales son saltos de coeficientes, no soportes de filtros}{figure.caption.19}{}}
+\newlabel{fig:atlas24_figp13_energia_niveles}{{E.13}{143}{Energía por nivel de música sintética, remuestreada a 16 kHz en MATLAB. No es telemetría de una canción reproducida en ESP32}{figure.caption.20}{}}
+\newlabel{fig:atlas24_figp13_umbralado}{{E.14}{144}{Voz propia de \texttt {voz.wav} con ruido blanco añadido y umbral suave solapado, ejecución MATLAB del 31/10. La ordenada es amplitud normalizada}{figure.caption.21}{}}
+\newlabel{ap:resultados31}{{E.6}{145}{Resultados MATLAB del 31 de octubre}{subsection.E.6}{}}
+\newlabel{fig:mat31_p7c}{{E.15}{146}{Análisis MATLAB de respuesta acústica. Las cruces identifican tonos excluidos; la referencia del celular no es una calibración absoluta}{figure.caption.22}{}}
+\newlabel{fig:mat31_p7d}{{E.16}{147}{Densidad espectral de potencia del ruido, análisis MATLAB con y sin ponderación A}{figure.caption.23}{}}
+\newlabel{fig:mat31_adc}{{E.17}{148}{Validación MATLAB del ADC en puntos nuevos de los tres canales. La calibración de fábrica presenta menor error máximo y RMS}{figure.caption.24}{}}
+\newlabel{fig:mat31_dac}{{E.18}{150}{Espectros MATLAB de las tres capturas, con fundamental y armónicos hasta 10 kHz}{figure.caption.25}{}}
+\newlabel{ap:erick31}{{E.7}{153}{Mediciones del 29--30 de octubre y validación}{subsection.E.7}{}}
+\newlabel{fig:p7tonos31}{{E.19}{154}{Capturas a tonos de laptop: nivel y energía del tono nominal. La curva describe el montaje acústico completo, sin calibración del INMP441}{figure.caption.26}{}}
+\newlabel{fig:p7ruido31}{{E.20}{155}{DEP de los siete tramos de silencio. La estimación incluye el ambiente y el montaje, con sensibilidad nominal de la hoja de datos}{figure.caption.27}{}}
+\newlabel{fig:adcvalid31}{{E.21}{156}{Errores de fábrica y del polinomio evaluado en los tres canales. La desviación del polinomio aumenta en los extremos}{figure.caption.28}{}}
+\newlabel{fig:dac31}{{E.22}{158}{Par a niveles similares, alrededor de 925 Hz. Cada espectro se normaliza a su pico solo para visualizar sus componentes; los niveles RMS absolutos se comparan en la tabla}{figure.caption.29}{}}
+\newlabel{fig:resistencia31}{{E.23}{160}{Pérdidas de entrada acumuladas por ciclo. La ausencia de fallos reportados por la rutina no equivale a ausencia de pérdida de datos}{figure.caption.30}{}}
+\newlabel{fig:voz31}{{E.24}{162}{Fragmento temporal y comparación objetiva del ensayo con voz propia y ruido añadido. La referencia no es una voz anecoica; no se estima la SNR original del ambiente}{figure.caption.31}{}}
+\newlabel{ap:escenariosdic}{{E.8}{163}{Ensayos en computadora y escenarios de tiempo real}{subsection.E.8}{}}
+\newlabel{ap:manual}{{F}{165}{Manual de uso del dispositivo}{appendix.F}{}}
+\newlabel{ap:dem21}{{G}{167}{Demostraciones de bancos de filtros, psicoacústica y MDCT}{appendix.G}{}}
+\newlabel{d21:p1a}{{G.1}{167}{P1(a): equivalencia entre el banco directo y la forma polifásica}{subsection.G.1}{}}
+\newlabel{d21:sumas}{{G.2}{168}{Qué se está comparando}{equation.G.2}{}}
+\newlabel{d21:hC}{{G.4}{168}{Por qué se alterna el signo cada 64 coeficientes}{equation.G.4}{}}
+\newlabel{d21:directo}{{G.5}{168}{Por qué se alterna el signo cada 64 coeficientes}{equation.G.5}{}}
+\newlabel{d21:p1c}{{G.2}{169}{P1(c): por qué el banco es pseudo-QMF}{subsection.G.2}{}}
+\newlabel{d21:transferencias}{{G.6}{169}{P1(c): por qué el banco es pseudo-QMF}{equation.G.6}{}}
+\newlabel{d21:pr}{{G.7}{169}{P1(c): por qué el banco es pseudo-QMF}{equation.G.7}{}}
+\newlabel{d21:p2a}{{G.3}{170}{P2(a): bandas críticas, escala Bark y umbral absoluto}{subsection.G.3}{}}
+\newlabel{d21:barkwidth}{{G.11}{170}{P2(a): bandas críticas, escala Bark y umbral absoluto}{equation.G.11}{}}
+\newlabel{d21:figbark}{{G.1}{171}{Cálculo teórico de las ecuaciones (2) y (3) de la guía, de 20 Hz a 20 kHz. No es una medición del oído ni del micrófono}{figure.caption.32}{}}
+\newlabel{d21:p2b}{{G.4}{172}{P2(b): por qué un tono produce impredictibilidad nula}{subsection.G.4}{}}
+\newlabel{d21:unpredict}{{G.12}{172}{P2(b): por qué un tono produce impredictibilidad nula}{equation.G.12}{}}
+\newlabel{d21:p2c}{{G.5}{173}{P2(c): ponderación energética y significado de 29 y 6 dB}{subsection.G.5}{}}
+\newlabel{d21:weighted}{{G.14}{173}{P2(c): ponderación energética y significado de 29 y 6 dB}{equation.G.14}{}}
+\newlabel{d21:snr}{{G.15}{174}{P2(c): ponderación energética y significado de 29 y 6 dB}{equation.G.15}{}}
+\newlabel{d21:p3a}{{G.6}{174}{P3(a): IMDCT, alias temporal y Princen-Bradley}{subsection.G.6}{}}
+\newlabel{d21:imdct}{{G.16}{174}{Normalización y derivación del término de alias}{equation.G.16}{}}
+\newlabel{d21:kernel}{{G.17}{175}{Normalización y derivación del término de alias}{equation.G.17}{}}
+\newlabel{d21:gram}{{G.18}{175}{Normalización y derivación del término de alias}{equation.G.18}{}}
+\newlabel{d21:alias}{{G.19}{175}{Normalización y derivación del término de alias}{equation.G.19}{}}
+\newlabel{d21:overlap}{{G.20}{175}{Cómo se cancelan los bloques vecinos}{equation.G.20}{}}
+\newlabel{d21:p3b}{{G.7}{176}{P3(b): condición (8) y ventanas de transición}{subsection.G.7}{}}
+\newlabel{d21:eq8}{{G.21}{176}{Derivación de las dos igualdades}{equation.G.21}{}}
+\newlabel{d21:figwindows}{{G.2}{177}{Ventanas de análisis. El tercer panel contiene tres ventanas cortas distintas, alineadas en una rejilla de 36 muestras; no una MDCT larga con otra ventana}{figure.caption.33}{}}
+\newlabel{d21:shortop}{{G.22}{177}{Cómo comprobar las cortas sin mezclar tamaños}{equation.G.22}{}}
+\newlabel{d21:p3c}{{G.8}{179}{P3(c): inversión de signo y orientación de subbandas}{subsection.G.8}{}}
+\newlabel{d21:p3d}{{G.9}{180}{P3(d): mariposa ortogonal y su inversa}{subsection.G.9}{}}
+\newlabel{d21:p3e}{{G.10}{181}{P3(e): qué significan las resoluciones temporal y frecuencial}{subsection.G.10}{}}
+\newlabel{ap:dem22}{{H}{182}{Demostraciones de cuantificación, codificación y muestreo}{appendix.H}{}}
+\newlabel{d22:p4a}{{H.2}{183}{P4(a): por qué se eleva a 3/4 y qué hace el -0.0946}{subsection.H.2}{}}
+\newlabel{d22:delta}{{H.1}{183}{Separar compresión, redondeo y reconstrucción}{equation.H.1}{}}
+\newlabel{d22:quant}{{H.4}{183}{Separar compresión, redondeo y reconstrucción}{equation.H.4}{}}
+\newlabel{d22:offset}{{H.11}{184}{Por qué no debemos prometer una mejora universal}{equation.H.11}{}}
+\newlabel{d22:mse}{{H.15}{185}{Verificación con una distribución laplaciana}{equation.H.15}{}}
+\newlabel{fig:d22quant}{{H.1}{186}{Evaluaciones matemáticas del cuantificador. La curva inferior integra la densidad laplaciana; no representa una medición del códec}{figure.caption.35}{}}
+\newlabel{d22:p4d}{{H.3}{187}{P4(d): qué optimiza Huffman y cómo se demuestra}{subsection.H.3}{}}
+\newlabel{d22:p4f}{{H.4}{190}{P4(f): reserva de bits sin aumentar la tasa}{subsection.H.4}{}}
+\newlabel{fig:d22reserva}{{H.2}{191}{Cada fila recorre el mismo flujo principal. Los límites de los datos lógicos U no coinciden con los de las tramas T. La zona rayada representa los 114 bytes disponibles al terminar el ejemplo}{figure.caption.37}{}}
+\newlabel{d22:p5a}{{H.5}{192}{P5(a): derivación de la regla de relleno}{subsection.H.5}{}}
+\newlabel{d22:p5d}{{H.6}{194}{P5(d): por dónde puede propagarse un error}{subsection.H.6}{}}
+\newlabel{d22:p6b}{{H.7}{195}{P6(b): por qué la SNR no determina la calidad percibida}{subsection.H.7}{}}
+\newlabel{d22:p7}{{H.8}{197}{P7(a): leer la hoja de datos y justificar los 32 kHz}{subsection.H.8}{}}
+\newlabel{fig:d22mic}{{H.3}{200}{Comparación de extremos superiores. Las líneas azules no son curvas de ganancia ni garantizan planitud del transductor. El eje comienza en 1 kHz para mostrar el extremo agudo; no representa el corte inferior}{figure.caption.41}{}}
+\newlabel{ap:figuras}{{I}{202}{Figuras complementarias de P1--P6}{appendix.I}{}}
+\newlabel{fig:atlas_figp1_prototipo}{{I.1}{202}{Prototipo de análisis: respuesta normalizada y detalle de transición}{figure.caption.42}{}}
+\newlabel{fig:atlas_figp1_subbandas}{{I.2}{203}{Las 32 subbandas: sus centros, de izquierda a derecha, corresponden a $m=0,\ldots ,31$; el color solo separa curvas}{figure.caption.43}{}}
+\newlabel{fig:atlas_p1_tonos}{{I.3}{204}{Energía por subbanda para tres tonos y su suma. Referencia: máxima energía de cada ensayo}{figure.caption.44}{}}
+\newlabel{fig:atlas_figp1_reconstruccion}{{I.4}{205}{Reconstrucción sin cuantificación y residuo, con retardo compensado}{figure.caption.45}{}}
+\newlabel{fig:atlas_p2_bark}{{I.5}{206}{Bark y umbral absoluto publicados por el script del proyecto}{figure.caption.46}{}}
+\newlabel{fig:atlas_figp2_impredictibilidad}{{I.6}{207}{Impredictibilidad de tono y ruido; rango evaluado y tramo con $c=0.4$}{figure.caption.47}{}}
+\newlabel{fig:atlas_figp2_espectro_umbral}{{I.7}{208}{Espectro y umbrales de las tres señales. Escala SPL convencional: seno de plena escala equivale a 96 dB SPL; no es calibración física}{figure.caption.48}{}}
+\newlabel{fig:atlas_figp2_tonalidad}{{I.8}{209}{Índice de tonalidad por partición en los gránulos elegidos}{figure.caption.49}{}}
+\newlabel{fig:atlas_figp2_smr}{{I.9}{210}{Relación señal a máscara por banda; los bloques cortos muestran tres ventanas}{figure.caption.50}{}}
+\newlabel{fig:atlas_figp2_xmin}{{I.10}{211}{Distorsión admisible por coeficiente. Se muestra la primera ventana si el bloque es corto}{figure.caption.51}{}}
+\newlabel{fig:atlas_figp3_tdac}{{I.11}{212}{Verificación de TDAC y fronteras de ventanas en el código del proyecto}{figure.caption.52}{}}
+\newlabel{fig:atlas_figp3_ventanas}{{I.12}{213}{Ventanas larga, inicio, corta y parada de la implementación}{figure.caption.53}{}}
+\newlabel{fig:atlas_figp3_inversion}{{I.13}{214}{Corrección de orientación en una subbanda impar}{figure.caption.54}{}}
+\newlabel{fig:atlas_p3_alias}{{I.14}{215}{Barrido de frontera entre subbandas con y sin mariposas}{figure.caption.55}{}}
+\newlabel{fig:atlas_p3_pre}{{I.15}{216}{Error alrededor de un ataque a 64 kbit/s: largas forzadas y conmutación adaptativa. Los 10 ms completos mejoran 0.404254 dB}{figure.caption.56}{}}
+\newlabel{fig:atlas_p4_nmr}{{I.16}{217}{NMR antes y después del lazo externo: seis bandas sobre máscara pasan a cero en el ejemplo}{figure.caption.57}{}}
+\newlabel{fig:atlas_figp4_regiones}{{I.17}{218}{Espectro cuantificado, regiones y tablas elegidas de un gránulo}{figure.caption.58}{}}
+\newlabel{fig:atlas_figp6_espectrogramas}{{I.18}{219}{Música original, salida a 64 kbit/s y error. Color: $20\log _{10}(|S|+10^{-9})$, con la misma escala de magnitud STFT sin normalización a dBFS; $S$ es la STFT de MATLAB}{figure.caption.59}{}}
+\newlabel{fig:atlas_figp6_preeco}{{I.19}{220}{Distribución tiempo-frecuencia del error cerca de un ataque. Color: $20\log _{10}(|S|+10^{-9})$ de la STFT, sin normalización a dBFS. El tiempo cero identifica el ataque}{figure.caption.60}{}}
+\newlabel{fig:atlas_figp6_lame}{{I.20}{221}{Comparación NMR de música. El modelo usado en la métrica coincide con el del códec propio; no es prueba de superioridad audible}{figure.caption.61}{}}
+\newlabel{fig:atlas_p6_perfil}{{I.21}{222}{Perfilador de MATLAB: tiempos por gránulo y factores de tiempo real. Los tiempos dependen de la carga de la PC; no se suman funciones anidadas}{figure.caption.62}{}}
+\newlabel{fig:p4reserva}{{I.22}{223}{Reserva y PE de transitorios a 128 kbit/s. Los gránulos cortos usan 3304.38 bits en promedio y los largos 289.513: se redistribuye capacidad dentro del flujo CBR}{figure.caption.63}{}}
+\newlabel{fig:p5errores}{{I.23}{224}{Diferencia respecto de la salida sin corrupción. La validez de las palabras no garantiza que los coeficientes sean correctos}{figure.caption.64}{}}
+\newlabel{fig:pe_ampliada}{{I.24}{225}{Ampliación de la evolución de PE y tipos de ventana de la Figura~\ref {fig:p2pe}, para leer los estados de las tres señales}{figure.caption.65}{}}
+\newlabel{ap:dem23}{{J}{226}{Desarrollos teóricos de filtros, predicción y wavelets}{appendix.J}{}}
+\newlabel{eq:mapapolinomio}{{J.5}{226}{Regla explícita para obtener coeficientes y diferencias}{equation.J.5}{}}
+\newlabel{eq:difgeneral24}{{J.6}{226}{Regla explícita para obtener coeficientes y diferencias}{equation.J.6}{}}
+\newlabel{ap:mushra24}{{K}{239}{Evaluación perceptual MUSHRA}{appendix.K}{}}
+\newlabel{tab:puntajesmushra}{{K.1}{240}{Media MUSHRA e IC del 95\% en puntos, sobre cinco participantes por celda. Las tasas de los codificadores se expresan en kbit/s}{table.caption.66}{}}
+\newlabel{fig:puntajesmushra}{{K.1}{240}{Calidad percibida por señal. Los puntos representan medias y las barras indican el IC del 95\% entre oyentes}{figure.caption.67}{}}
+\newlabel{ap:dic02}{{L}{241}{Comprobaciones sobre las señales y el montaje}{appendix.L}{}}
+\newlabel{ap:cierre}{{M}{242}{Demostración del aparato}{appendix.M}{}}
+\newlabel{fig:panelvideo}{{M.1}{242}{Panel del prototipo durante el modo RAM. Fotograma del video de demostración del grupo en 02:27}{figure.caption.68}{}}

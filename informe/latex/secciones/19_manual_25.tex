@@ -1,0 +1,36 @@
+\begingroup\small\setstretch{1.07}
+\subsection{Preparación, carga y encendido}
+El procedimiento operativo sigue \path{GUIA_USO.md}, el README del firmware y el esquema revisión B. Preparar el controlador CP2102, VS Code con ESP-IDF 5.5 y un cable USB de datos. Abrir \texttt{parte2\_firmware}, elegir el puerto real y el objetivo \texttt{esp32}, y ejecutar \emph{Build, Flash and Monitor}. El monitor utiliza 921600 baudios; los comandos se escriben y envían con Enter aunque no se vea eco de teclado.
+
+Usar una microSD FAT32 con WAV/MP3 en la raíz. Las mediciones del 29--30/10 utilizaron solo USB-C. La entrada externa prevista es de 5 V mediante jack DC-022B, centro positivo. Verificar polaridad y cableado según el plano. Al arrancar, el sistema queda en Tono, en silencio, a 32 kHz, EQ y potenciómetros apagados, limitador activo y volumen 0 dB. Confirmar el mensaje de montaje de microSD y consultar \texttt{estado}, \texttt{info} y \texttt{ls}.
+
+\subsection{Controles del panel}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{P{2.0cm}Y P{3.3cm}}\toprule
+Pulsador&Toque corto&Mantener $>0.7$ s\\\midrule
+MOD, GPIO4&Siguiente modo: Tono, Monitor, Grabar, Reproducir, RAM, Wavelet&Activar/desactivar EQ\\
+ACC, GPIO14&Tono: activar/silenciar; Monitor: ensayo eco; Grabar/Reproducir: iniciar/parar; RAM: grabar 5 s; Wavelet: cambiar umbral&Activar/desactivar filtro\\
+SEL, GPIO16&Reproducir: siguiente archivo; Grabar: PCM/IMA; otros: siguiente filtro&Activar/desactivar potenciómetros\\\bottomrule
+\end{tabularx}\end{center}
+Para ajustar las perillas, activar \texttt{eq 1} y \texttt{pots 1}. El centro equivale a 0 dB y los extremos a $\pm12$ dB; el orden es graves, medios, agudos. \texttt{ganancias 6 0 -6} impone valores desde consola y desactiva los potenciómetros; \texttt{pots 1} devuelve el control al panel. La OLED muestra modo, tasa y estado del EQ; una P indica control por perillas.
+
+A 16 kHz la banda de agudos se sitúa en 6.4 kHz; a 32 y 44.1 kHz, en 8 kHz. El FIR conserva coeficientes al cambiar de tasa: su corte físico también cambia. Estos comportamientos deben considerarse al comparar modos.
+
+\clearpage\subsection{Operación por modo}
+\begin{enumerate}
+\item \textbf{Tono y Monitor.} \texttt{tono 1000 -12} genera un tono y \texttt{tono 0} lo silencia. \texttt{monitor 1} permite escuchar el micrófono; aumentar gradualmente \texttt{volumen} si la voz es baja y mantener micrófono y altavoz separados. \texttt{eco} estima el recorrido electroacústico descrito en P12(b).
+\item \textbf{Grabar.} \texttt{grabar wav 20} y \texttt{grabar adpcm 20} crean registros PCM o IMA de 20 s; \texttt{parar} finaliza. Los archivos se denominan \texttt{G\#\#\#.WAV} y \texttt{A\#\#\#.WAV}. Esperar el cierre antes de apagar; \texttt{latencia} muestra las escrituras.
+\item \textbf{Reproducir.} Consultar \texttt{ls} y usar el índice de \texttt{reproducir n}; \texttt{sig} cambia de archivo y \texttt{parar} detiene. El lector adapta la tasa al archivo. No cambiar solo la etiqueta de frecuencia para remuestrear una canción.
+\item \textbf{RAM.} \texttt{ram 5} almacena cinco segundos en IMA y reproduce en bucle con filtro/EQ. Activar EQ y potenciómetros para modificarlo; \texttt{parar} termina.
+\item \textbf{Wavelet.} \texttt{modo wavelet} procesa el micrófono a 16 kHz. Elegir \texttt{umbral no}, \texttt{umbral suave} o \texttt{umbral duro}. Para una canción, preparar un WAV remuestreado a 16 kHz, reproducirlo y activar \texttt{wavelet 1} y \texttt{energias 1}.
+\end{enumerate}
+\subsection{Capturas y cuidados de operación}
+Cerrar el monitor de VS Code antes de abrir el puerto en MATLAB: solo un programa puede usarlo. Abrir el puerto reinicia la placa; pasar las órdenes iniciales como cuarto argumento de \texttt{esp32\_captura}. El firmware ensayado limita la captura serie a 1.22 s a 32 kHz y 0.81 s a 48 kHz. Comprobar la duración real del WAV; pedir 1.3 s a 48 kHz no produce esa duración. Para diez segundos válidos después de retirar 50 ms por tramo, se requieren al menos catorce tramos estables de 38912 muestras. Mantener el puerto abierto hasta cerrar la grabación; un reinicio puede dejar el WAV incompleto.
+
+Apagar antes de retirar o insertar la microSD; después de insertarla, pulsar EN. Si hay errores de montaje, revisar la tarjeta y reiniciar. El firmware reduce SPI de 20 a 10 MHz al detectar errores de CRC. Ante clics, registrar modo y contadores, trenzar los cables del parlante y alejarlos de las líneas I2S; la causa debe contrastarse experimentalmente. Mantener activo el limitador. El raspado MP3 persistió con menor volumen y sin activaciones del limitador; no se atribuye automáticamente a saturación. En Monitor, reducir ganancia y separar micrófono/altavoz si aparece realimentación; comprobar el montaje final con el micrófono en su alojamiento.
+
+Para P11(e), con el equipo apagado, trasladar \emph{ambos} cables del altavoz del MAX98357A a Lout del PAM8403 y comenzar con su volumen bajo. Nunca unir las salidas de los dos amplificadores ni conectarlas a tierra. Terminada la prueba, apagar y devolver el altavoz al MAX.
+
+La sección 8 de \path{GUIA_USO.md} especifica los comandos y nombres de archivo de las mediciones.
+
+\endgroup

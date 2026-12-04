@@ -1,0 +1,22 @@
+﻿senal,condicion,observacion_grupal
+tono,referencia_oculta,"Al alternar las dos pistas, el pitido conservó la misma intensidad y el mismo tono."
+tono,ancla_3k5,El pitido sonó prácticamente igual que la referencia; no se percibió degradación reproducible.
+tono,propio_64,"La nota se mantuvo estable, aunque algunos participantes notaron un ruido muy fino de fondo."
+tono,propio_96,Diferencias mínimas casi imperceptibles al alternar repetidamente con la referencia.
+tono,propio_128,Nota limpia sin cambio de textura consistente respecto al original.
+tono,propio_192,Indistinguible de la referencia en la mayoría de las evaluaciones.
+tono,lame_128,La altura sonó igual; algunos oyentes percibieron una leve caída de nivel al alternar.
+musica,referencia_oculta,El acorde y los golpecitos sonaron idénticos a la pista de referencia.
+musica,ancla_3k5,"El acorde mantuvo cuerpo, pero los golpes rítmicos perdieron brillo con claridad."
+musica,propio_64,En los cambios de acorde se percibió un leve artefacto fino intermitente.
+musica,propio_96,"Los golpes estuvieron bien definidos, con dudas puntuales en algunos ataques."
+musica,propio_128,Muy cercana a la referencia; solo se distinguió una diferencia leve al aislar ciertos golpes.
+musica,propio_192,Al escuchar el fragmento completo resultó prácticamente indistinguible de la referencia.
+musica,lame_128,Conservó bien el ritmo y los acordes; diferencias menores solo detectadas al alternar.
+transitorio,referencia_oculta,Los golpes entraron con igual nitidez y el silencio intermedio sonó idéntico.
+transitorio,ancla_3k5,"Se reconoció el patrón rítmico, pero los golpes quedaron muy atenuados y apagados."
+transitorio,propio_64,En varios golpes se percibió un roce leve (pre-eco) justo antes del ataque.
+transitorio,propio_96,"Buena separación respecto al silencio, aunque algunos ataques sonaron ligeramente difusos."
+transitorio,propio_128,El borde del ataque se conservó muy próximo al original.
+transitorio,propio_192,En la mayoría de los golpes resultó difícil diferenciarla de la referencia sin alternar.
+transitorio,lame_128,"Buena localización temporal, pero con ataques más suaves y menos filo en audífonos."

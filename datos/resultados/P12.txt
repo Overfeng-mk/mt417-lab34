@@ -1,0 +1,8 @@
+P12. Latencia, carga y resistencia
+Resumen de cuatro registros de eco y de las pruebas de carga y resistencia del 29/10. Rutas relativas a datos/.
+
+Eco: 1647, 1648, 1654 y 1647 muestras a 32 kHz. Media: 51.53125 ms. Desviación muestral: 0.10520 ms. Distancia aproximada de 22 cm.
+Carga: seis ventanas de cinco segundos. Máximo observado en núcleo 1: 25.8 % con M2_320, EQ y filtro apagados. En la ventana RAM, la grabación y la reproducción estaban inactivas.
+Resistencia: 24 ciclos. El registro final indica cero fallos, cero reinicios y 291 bloques de entrada perdidos. Las 24 grabaciones individuales reportan cero pérdidas. El registro no localiza cada descarte por fase.
+
+Fuentes: mediciones/P12b_eco.txt, mediciones/P12c_carga.txt, mediciones/P12d_resistencia.txt y resultados/revision_erick31/resultados.json.

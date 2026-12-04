@@ -77,14 +77,14 @@ F = 'parte2_firmware/'
 M = F + 'main/'
 BLOQUES_B = [
     ('Configuración del proyecto',
-     'ESP-IDF 5.5, esp-dsp por el gestor de componentes y Helix MP3 en \\texttt{components/libhelix-mp3}. '
-     'Pines según la tabla 1 de la guía.',
+     'ESP-IDF 5.5.6 y esp-dsp 1.8.2 según \\path{parte2_firmware/dependencies.lock}; Helix MP3 en \\path{components/libhelix-mp3}. '
+     'Pines según \\path{hardware/conexiones.csv}; SEL en GPIO16, cambio registrado en el contrato.',
      [F + 'CMakeLists.txt', M + 'CMakeLists.txt', M + 'idf_component.yml', F + 'sdkconfig.defaults',
       M + 'config.h']),
     ('Arranque, tareas y estado compartido',
      'Creación de las tareas en los dos núcleos y estado global entre tareas.',
      [M + 'main.c', M + 'estado.h']),
-    ('Entrada y salida de audio por I$^2$S (Problema 7)',
+    ('Entrada y salida de audio por I2S (Problema 7)',
      'INMP441 en I$^2$S0 (24 bits en 32, paso-alto de 20 Hz) y MAX98357A en I$^2$S1 con reloj APLL.',
      [M + 'audio_io.c']),
     ('Tarea DSP (Problemas 9 a 13)',
@@ -112,10 +112,7 @@ BLOQUES_B = [
      'Comandos de configuración y de medición (captura, bench, prueba, eco, carga).',
      [M + 'comandos.c']),
 ]
-INTRO_B = ('Módulos principales del firmware del ESP32 (ESP-IDF 5.5). No se listan los encabezados que solo '
-           'declaran funciones, el controlador de la pantalla OLED (\\texttt{pantalla.c}, \\texttt{fuente5x7.h}), '
-           'los coeficientes generados por \\texttt{exportar\\_cabecera\\_c.m} (\\texttt{coef\\_p8.h}) ni la '
-           'biblioteca Helix; todos están en \\texttt{parte2\\_firmware} del repositorio.')
+INTRO_B = 'Se presentan los módulos principales del firmware ESP32. Las cabeceras auxiliares, el controlador OLED, los coeficientes generados y la biblioteca Helix se encuentran en \\path{parte2_firmware/} del repositorio. Las versiones y los pines se especifican a continuación.'
 
 
 def lenguaje(ruta):

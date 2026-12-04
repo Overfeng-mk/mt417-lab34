@@ -1,0 +1,69 @@
+\subsection{P6(a,b): las doce condiciones}
+\begin{longtable}{llrrrrr}\caption{Tamaño, tasa y distorsión; fuente: P6\_tasa\_distorsion.csv.}\\\toprule Señal&Tasa&Bytes&Compresión&Tasa efectiva&SNR&SNRseg\\ &kbit/s&B&PCM16/MP3&kbit/s&dB&dB\\\midrule\endfirsthead\toprule Señal&Tasa&Bytes&Compresión&Tasa efectiva&SNR&SNRseg\\\midrule\endhead
+tono&64&40125&10.9907&64.2000&31.9568&32.6471\\
+tono&96&60187&7.3272&96.2992&55.4576&35.0000\\
+tono&128&80249&5.4954&128.3984&61.9859&35.0000\\
+tono&192&120373&3.6636&192.5968&69.4371&35.0000\\
+musica&64&40125&10.9907&64.2000&25.5153&32.3131\\
+musica&96&60187&7.3272&96.2992&32.3140&33.3499\\
+musica&128&80249&5.4954&128.3984&37.4104&34.1715\\
+musica&192&120373&3.6636&192.5968&50.8699&34.9537\\
+transitorio&64&40125&10.9907&64.2000&20.6070&23.2973\\
+transitorio&96&60187&7.3272&96.2992&25.7870&28.4712\\
+transitorio&128&80249&5.4954&128.3984&31.3024&32.8017\\
+transitorio&192&120373&3.6636&192.5968&34.0483&34.1549\\
+\bottomrule\end{longtable}
+\clearpage\begin{longtable}{llrrrrr}\caption{NMR y descriptores complementarios; misma fuente.}\\\toprule Señal&Tasa&NMR media&Mediana&Excedencias&Ancho&Cambios\\ &kbit/s&dB&dB&\%&Hz&1/s\\\midrule\endfirsthead\toprule Señal&Tasa&NMR media&Mediana&Excedencias&Ancho&Cambios\\\midrule\endhead
+tono&64&4.8067&4.0123&50.8521&19379.9&0.2004\\
+tono&96&-3.1069&-3.2316&0.3759&22050.0&0.0000\\
+tono&128&-5.5883&-5.5937&0.1128&22050.0&0.0000\\
+tono&192&-11.3352&-11.4887&0.0125&22050.0&0.0000\\
+musica&64&-7.3434&-12.8411&5.0350&22050.0&75.4464\\
+musica&96&-10.9833&-15.5182&0.2914&22050.0&15.1786\\
+musica&128&-13.6321&-23.6832&0.0233&22050.0&15.1786\\
+musica&192&-20.4876&-29.0563&0.0000&22050.0&1.3393\\
+transitorio&64&-0.5770&-3.5817&4.4135&22050.0&3.0000\\
+transitorio&96&-3.5349&-5.5562&2.7875&22050.0&4.0000\\
+transitorio&128&-6.6523&-7.9424&1.6260&22050.0&0.0000\\
+transitorio&192&-8.0243&-9.9695&1.3937&22050.0&0.0000\\
+\bottomrule\end{longtable}\noindent Excedencias: proporción de bandas sobre máscara. Cambios: indicador de activación de bandas altas definido por el script, no eventos audibles confirmados. El ancho corresponde a la última frecuencia que supera el criterio de potencia, no a una banda continua garantizada.
+\clearpage\subsection{P4(d): redundancia de palabras Huffman}
+Fuente: \path{datos/resultados/P4_redundancia_huffman.csv}. Las tablas menores que 32 codifican pares de magnitudes (truncadas a 15); 32 y 33 codifican cuádruplas binarias. $\overline L$ excluye signos y linbits; $H$ corresponde a ese mismo alfabeto truncado. No son bits por coeficiente ni costo completo del flujo.
+\begin{longtable}{rrrrr}\toprule Tabla&Símbolos&$\overline L$ (bits/símb.)&$H$ (bits/símb.)&$\overline L-H$\\\midrule\endhead
+2&4712&2.330008&2.287686&0.042322\\
+3&25891&2.488162&2.439281&0.048881\\
+5&1814&2.599228&2.496468&0.102760\\
+6&657&3.041096&2.891688&0.149407\\
+8&4003&2.976518&2.881938&0.094580\\
+9&242&3.735537&3.447872&0.287665\\
+11&2311&3.668974&3.429205&0.239769\\
+12&1452&3.951102&3.701611&0.249491\\
+13&1564&3.886829&3.585212&0.301616\\
+15&1172&4.325085&3.755427&0.569658\\
+16&419&4.329356&3.545972&0.783383\\
+17&214&4.196262&3.295469&0.900792\\
+18&504&3.575397&2.800523&0.774874\\
+19&1876&3.994670&3.571747&0.422923\\
+20&3397&3.868119&3.393061&0.475058\\
+21&3759&3.929236&3.388428&0.540808\\
+22&823&5.108141&3.244443&1.863698\\
+24&234&8.500000&6.831873&1.668127\\
+25&126&8.277778&6.187725&2.090053\\
+26&180&7.011111&4.923329&2.087782\\
+27&338&6.168639&4.589111&1.579528\\
+28&3131&5.306611&4.198385&1.108226\\
+29&9656&5.025891&3.701351&1.324540\\
+30&5365&4.497856&1.848283&2.649573\\
+31&183&4.136612&0.330673&3.805939\\
+32&1717&2.711124&2.628662&0.082462\\
+33&4125&4.000000&3.994006&0.005994\\
+\bottomrule\end{longtable}
+\clearpage\subsection{Registros oficiales documentados}
+Las cabeceras conservan fecha, script y versión de MATLAB. La palabra ``medido'' en las notas del códec se interpreta aquí como cálculo sobre archivos digitales, salvo que exista una captura física identificada.
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P1, sin modificación.}]{../../datos/resultados/P1.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P2, sin modificación.}]{../../datos/resultados/P2.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P3, sin modificación.}]{../../datos/resultados/P3.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P3f, sin modificación.}]{../../datos/resultados/P3f.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P4, sin modificación.}]{../../datos/resultados/P4.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P5, sin modificación.}]{../../datos/resultados/P5.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro P6, sin modificación.}]{../../datos/resultados/P6.txt}

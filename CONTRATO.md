@@ -1,6 +1,6 @@
 # Contrato del grupo (MT417 Lab 3-4)
 
-Decisiones fijas. Nadie las cambia sin avisar a los otros dos. Pásale este archivo a tu IA junto con la guía limpia.
+Los tres integrantes acordaron comunicar cualquier cambio en los parámetros del proyecto.
 
 | Tema | Decisión |
 | --- | --- |

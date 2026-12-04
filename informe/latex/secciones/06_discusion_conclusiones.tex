@@ -1,0 +1,50 @@
+\section{Discusión integradora}\label{sec:discusion}
+\subsection{Tasa, distorsión y alcance de la comparación}
+La Figura~\ref{fig:rd25} reúne los puntos documentados de MP3 propio, LAME, IMA ADPCM y compresión wavelet para la música sintética. La SNR se restringe a 20 Hz--7 kHz, pero cada método se compara con una referencia a su frecuencia de muestreo. La igualdad de banda limita una fuente de sesgo; no vuelve idénticos los ensayos. El alcance acordado excluyó la implementación optativa de LC3/Opus \cite{guia,reparto}.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=7.4cm,keepaspectratio]{../figuras/figComparacion_tasa_distorsion.pdf}
+\caption{Comparación con tasa completa/duración: MP3 propio y LAME por tamaño de archivo; IMA con cabecera WAV; wavelet con cabecera de 32 bits y sin contenedor. La SNR no equivale a preferencia auditiva. Fuente: \texttt{comparacion\_tasa\_distorsion.m} y MAT de P6/P10/P13.}\label{fig:rd25}
+\end{figure}
+Los tamaños completos de P10 permiten una comparación limitada a cinco segundos: IMA a 32 kHz ocupa 81212 bytes y MP3 propio a 44.1 kHz, 80249. Sus SNR globales son 36.6900 y 37.4104 dB, respectivamente (Sección~\ref{sec:p10}). La cercanía de tamaño no demuestra equivalencia perceptual: cambian la banda original, el remuestreo y el criterio de error. IMA sigue la forma de onda mediante predicción; MP3 distribuye ruido según una máscara.
+
+En wavelet, reducir el paso de 0.128 a 0.002 aumenta la tasa de 16.263 a 120.481 kbit/s y la SNR global de 15.8763 a 47.7569 dB (Apéndice~\ref{ap:evid24}). La normalización de bits/duración ya es común; las referencias conservan el remuestreo de cada método. Wavelet utiliza 79872 muestras a 16 kHz (4.992 s), por truncamiento a bloques completos, frente a la fuente de 5 s. Es una comparación documentada con esa diferencia temporal, no una prueba de superioridad perceptual ni un grabador wavelet embebido.
+
+\clearpage
+\subsection{Costo computacional y decisiones de implementación}
+\begin{table}[H]\centering\footnotesize\renewcommand{\arraystretch}{1.04}
+\caption{Costos disponibles y alcance. ESP32 a 240 MHz; resultados de P6, P8, P10, P12 y P13. $F$ es duración de audio/tiempo de proceso.}\label{tab:costos25}
+\begin{tabularx}{\linewidth}{P{3.0cm}P{4.1cm}Y}\toprule
+Bloque / plataforma&Resultado&Qué permite afirmar\\\midrule
+MP3 propio / MATLAB&$F_{\rm cod}=0.486860$; $F_{\rm dec}=2.032070$&En esa ejecución, decodificar es más rápido que la duración del audio; no mide ESP32.\\
+Helix / ESP32&Máximos 6.206/6.064 ms; 128/320 kbit/s&MP3 estéreo completo; carga total núcleo 1 de 24.5/25.3\%, EQ apagado.\\
+IMA / ESP32&127.3 / 80.5 ciclos por muestra, cod./dec.&Costo del núcleo; no incluye toda la SD ni la planificación.\\
+Biquad / ESP32&17.0 optimizado; 44.0 ANSI, ciclos/muestra&Ventaja medida de esp-dsp en el banco ensayado.\\
+FIR de 65 coef. / ESP32&290.4 optimizado; 1421.5 ANSI, ciclos/muestra&Mayor costo, a cambio de fase lineal del diseño.\\
+EQ / ESP32&82.8 ciclos/muestra&Cadena medida; no es CPU total por modo.\\
+Haar / ESP32&48921 + 52669 ciclos por trama&Ida + inversa, 1024 muestras; 423.29 $\mu$s.\\
+db2 / ESP32&108391 + 112409 ciclos por trama&Ida + inversa, 1024 muestras; 920.00 $\mu$s.\\
+Compresor wavelet / PC (C y Python)&82.76 ms para 4.992 s; $F=60.32$&Mediana de siete recorridos completos (codificar y decodificar), paso 0.008. Véase el Apéndice~\ref{ap:dic02}.\\\bottomrule
+\end{tabularx}
+\end{table}
+El costo favorece biquads para EQ, con SOS para controlar sensibilidad (Sección~\ref{sec:p8}). La economía de operaciones no elimina la verificación de estabilidad ni de margen.
+
+IMA reserva cinco segundos en 81152 bytes, frente a 320000 de PCM16. La capacidad circular de 512 ms supera el bloqueo SD máximo observado de 43.53 ms. En las grabaciones individuales el contador de pérdidas se mantuvo en cero. En la prueba que alternó los seis modos llegó a 291.
+
+\subsection{Alcance de los resultados}
+La validación ADC favorece la calibración de fábrica: los errores máximos son 47 y 137 mV para fábrica y polinomio, respectivamente. P7 describe la cadena acústica completa y P11(e) compara un par cercano a 925 Hz. La telemetría de pérdidas y la escucha individual del raspado se interpretan como observaciones distintas; ninguna se sustituye por el tiempo aislado de decodificación.
+
+\subsection{Trabajo futuro}
+Para localizar las pérdidas, conviene registrar el contador de entrada al inicio y al final de cada modo. La comparación del mismo MP3 en la computadora y en el ESP32 ayudaría a aislar el origen del raspado. 
+
+\clearpage
+\section{Conclusiones}\label{sec:conclusiones}
+\begin{enumerate}
+\item La cadena híbrida sin cuantificación reconstruyó la señal con 84.37 dB de relación señal a error después de compensar un retardo de 1633 muestras. En la prueba aislada de TDAC, el error máximo fue de $7.11\times10^{-15}$. El banco de subbandas explica el residuo que permanece al reunir ambas etapas (Sección~\ref{sec:p3}).
+\item A 64 kbit/s, conmutar a ventanas cortas redujo la energía del error en los 10 ms anteriores al ataque de 0.06645 a 0.06054. La reducción en ese intervalo fue de 0.40 dB (Sección~\ref{sec:p3}).
+\item Para la música sintética, subir de 64 a 192 kbit/s elevó la SNR de 25.52 a 50.87 dB y redujo la NMR media de $-7.34$ a $-20.49$ dB. Los oyentes también puntuaron mejor esa música al aumentar la tasa del códec propio: de 72.0 a 96.0 puntos entre los mismos extremos (Apéndice~\ref{ap:mushra24}).
+\item En el ESP32, el biquad optimizado consumió 17.0 ciclos por muestra frente a 290.4 del FIR de 65 coeficientes. Además, en el filtro de orden ocho, las secciones de segundo orden conservaron los polos dentro del círculo unidad al redondear a float32. Estas mediciones respaldan el uso de biquads en el ecualizador (Sección~\ref{sec:p8}).
+\item En cinco segundos de música, IMA ADPCM redujo el archivo de 320\,044 a 81\,212 bytes con una SNR de 36.69 dB. Al recodificar una misma grabación de voz, la razón de compresión fue de 3.94 a 1 y la SNR de 33.16 dB (Sección~\ref{sec:p10}).
+\item En la voz con ruido blanco, el umbral suave aplicado por bloques redujo la SNR de 10.00 a 9.49 dB. Con solapamiento, el mismo tipo de umbral alcanzó 11.54 dB. El umbral duro solapado dio el mejor resultado de esta prueba, 13.17 dB (Sección~\ref{sec:p13}).
+\item Los quince puntos de validación del ADC justifican volver a la calibración de fábrica. Su error máximo fue de 47 mV, frente a 137 mV del polinomio cúbico (Sección~\ref{sec:p9}).
+\item Las dos canciones MP3 se reprodujeron completas y la latencia media del lazo acústico fue de 51.53 ms. Durante el ensayo de resistencia, el contador global registró 291 bloques de entrada perdidos en 24 ciclos, aunque las grabaciones individuales reportaron cero pérdidas. El contador resume el ciclo completo (Secciones~\ref{sec:p11}--\ref{sec:p12}).
+\end{enumerate}
