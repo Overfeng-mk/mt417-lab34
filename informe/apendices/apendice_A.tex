@@ -1628,8 +1628,11 @@ fprintf('Subbandas 0 y 1 se cruzan en %.1f Hz con %.1f dB; ancho con ambas sobre
 
 fig = figure('Name', 'P1c subbandas');
 semilogx(f(2:4:end), HmdB(2:4:end,:), 'LineWidth', 0.6); grid on;   % 1 de cada 4 puntos: PDF liviano
-xlim([20 fs/2]); ylim([-120 5]);
-title('Respuesta en magnitud de las 32 subbandas h_m[n]');
+xlim([20 fs/2]); ylim([-120 12]);
+for m = [0:3, 4:2:30, 31]                                          % indice m de cada subbanda sobre su maximo
+    text((2*m + 1)*fs/128, 6, sprintf('%d', m), 'HorizontalAlignment', 'center', 'FontSize', 6);
+end
+title('Respuesta en magnitud de las 32 subbandas h_m[n] (numero = indice m, centro en (2m+1) f_s/128)');
 xlabel('Frecuencia (Hz)'); ylabel('|H_m(f)| (dB)');
 guardar_fig(fig, 'figP1_subbandas');
 
@@ -1855,10 +1858,12 @@ guardar_fig(figP, 'figP2_entropia');
 
 fig = figure('Name', 'P2d xmin');
 hold on;
+desp = [-0.2 0 0.2];                                             % desplazamiento para que no se tapen los stem
+todos = cell2mat(resumen(:,2)); base = min(todos(todos > 0)) / 10;
 for k = 1:3
-    semilogy(0:numel(resumen{k,2})-1, resumen{k,2} + eps, '-o', 'MarkerSize', 3);
+    stem((0:numel(resumen{k,2})-1) + desp(k), max(resumen{k,2}, base), 'filled', 'MarkerSize', 3, 'BaseValue', base);
 end
-hold off; grid on; set(gca, 'YScale', 'log');
+hold off; grid on; set(gca, 'YScale', 'log'); ylim([base, 10*max(todos)]); xlim([-1 max(cellfun(@numel, resumen(:,2)))]);
 legend(resumen{:,1}); title('Distorsion admisible x_{min} por banda (granulo elegido, primera ventana)');
 xlabel('Banda de factores de escala'); ylabel('x_{min} (energia por coeficiente)');
 guardar_fig(fig, 'figP2_xmin');
@@ -2203,6 +2208,9 @@ fprintf('Iteraciones del lazo interno: binaria %.1f, lineal %.1f (promedio de %d
     mean(itB), mean(itL), numel(itB));
 fprintf('Mismo global_gain en %d de %d granulos (diferencia maxima %d)\n', ...
     sum(igual == 0), numel(igual), max(abs(igual)));
+writetable(table((1:numel(itB))', itB', itL', igual', 'VariableNames', ...
+    {'caso', 'iteraciones_binaria', 'iteraciones_lineal', 'gg_binaria_menos_lineal'}), ...
+    fullfile(r.resultados, 'P4b_busquedas.csv'));
 
 %% (c) Lazo externo: NMR por banda antes y despues, y motivos de parada
 G = info.granulo;
@@ -2232,7 +2240,10 @@ title(sprintf('Relacion ruido a mascara por banda (bandas sobre la mascara: %d a
 xlabel('Banda de factores de escala'); ylabel('NMR (dB)');
 guardar_fig(fig, 'figP4_nmr');
 motivos = categorical({G.motivo});
-disp('Motivos de parada del lazo externo (musica, 128 kbit/s):'); disp(summary(motivos));
+[catM, ~, iM] = unique(motivos); cuentaM = accumarray(iM(:), 1)';
+fprintf('Motivos de parada del lazo externo (musica, 128 kbit/s, %d granulos):\n', numel(motivos));
+for k = 1:numel(catM), fprintf('  %-40s %d\n', char(catM(k)), cuentaM(k)); end
+textoM = strjoin(arrayfun(@(k) sprintf('%s: %d', char(catM(k)), cuentaM(k)), 1:numel(catM), 'UniformOutput', false), '; ');
 
 %% (d) Regiones de Huffman de un granulo y redundancia de las tablas
 g = find([G.bt] == 0 & [G.big] > 100, 1);
@@ -2304,6 +2315,7 @@ plot(tr, max(pe), 'LineWidth', 1); hold on;
 plot(tr(any(bt == 2)), max(pe(:, any(bt == 2))), 'v', 'MarkerSize', 5); hold off; grid on;
 yline(1800, ':', 'PE = 1800');
 legend('PE maxima de la trama', 'Trama con bloques cortos', 'Location', 'best');
+title('Entropia perceptual por trama y tramas con bloques cortos (mismos transitorios)');
 xlabel('Tiempo (s)'); ylabel('PE');
 guardar_fig(fig, 'figP4_reserva');
 bitsTr = reshape([it.granulo.part23], 2, []);
@@ -2317,6 +2329,8 @@ guardar_resultados('P4', { ...
     'MSE norma (0.4054) / minimo, escala 0.5', mseNorma; ...
     'Iteraciones lazo interno, binaria', mean(itB); ...
     'Iteraciones lazo interno, lineal', mean(itL); ...
+    'Granulos con el mismo global_gain (binaria = lineal) y diferencia maxima', [sum(igual == 0) numel(igual) max(abs(igual))]; ...
+    'Motivos de parada del lazo externo (musica, 128 kbit/s)', textoM; ...
     'Bandas sobre xmin antes/despues (granulo de ejemplo)', [elegido.nover0 elegido.nover]; ...
     'Ahorro de scfsi (bits)', ahorroScfsi; ...
     'Ahorro de scfsi (% de los bits)', 100*ahorroScfsi/bitsTotales; ...
@@ -2505,7 +2519,8 @@ tit = {'Original (musica)', 'Codificada a 64 kbit/s', 'Error (codificada - origi
 for k = 1:3
     subplot(3, 1, k);
     [s, f, t] = spectrogram(senales{k}, hann(1024), 768, 1024, fs);
-    imagesc(t, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-60 40]); colorbar;
+    imagesc(t, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-60 40]);
+    cb = colorbar; cb.Label.String = '|STFT| (dB, referencia 1, sin normalizar)';
     title(tit{k}); xlabel('Tiempo (s)'); ylabel('Frecuencia (kHz)');
 end
 colormap(fig, parula);
@@ -2517,7 +2532,8 @@ y = mp3_decode(fullfile(r.resultados, 'transitorio_64.mp3'));
 k0 = round(1.3*fs); idx = k0 - round(0.05*fs) : k0 + round(0.05*fs);
 fig = figure('Name', 'P6c pre-eco');
 [s, f, t] = spectrogram(ya(idx) - xa(idx), hann(128), 112, 256, fs);
-imagesc((t - 0.05)*1000, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; colorbar; clim([-80 0]);
+imagesc((t - 0.05)*1000, f/1000, 20*log10(abs(s) + 1e-9)); axis xy; clim([-80 0]);
+cb = colorbar; cb.Label.String = '|STFT| del error (dB, referencia 1, sin normalizar)';
 xline(0, 'w--', 'ataque');
 title('Error alrededor de un ataque a 64 kbit/s (pre-eco antes de t = 0)');
 xlabel('Tiempo respecto del ataque (ms)'); ylabel('Frecuencia (kHz)');
@@ -2526,7 +2542,7 @@ guardar_fig(fig, 'figP6_preeco');
 %% (e) Codificador maduro (LAME por ffmpeg) a las mismas tasas, solo como referencia de comparacion
 [estado, txt] = system('ffmpeg -hide_banner -encoders');
 hayLame = estado == 0 && contains(txt, 'libmp3lame');
-lame = nan(nS, nR, 6);                                          % SNR, SNRseg, NMR, ancho de banda, SNR 20 Hz-7 kHz, ganancia
+lame = nan(nS, nR, 6); lameTasa = nan(nS, nR);                 % lameTasa: archivo completo / duracion (kbit/s)                                          % SNR, SNRseg, NMR, ancho de banda, SNR 20 Hz-7 kHz, ganancia
 if hayLame
     for i = 1:nS
         entrada = fullfile(r.senales, [nombres{i} '.wav']);
@@ -2534,6 +2550,7 @@ if hayLame
         for j = 1:nR
             salida = fullfile(r.resultados, sprintf('%s_%d_lame.mp3', nombres{i}, tasas(j)));
             system(sprintf('ffmpeg -v error -y -i "%s" -ac 1 -c:a libmp3lame -b:a %dk "%s"', entrada, tasas(j), salida));
+            lameTasa(i,j) = 8*dir(salida).bytes / (numel(x)/fs) / 1000;
             y = audioread(salida); y = y(:,1);
             [xa, ya] = alinear(x, y);
             g = ganancia_banda(xa, ya, fs); ya = ya / g;   % LAME (por ffmpeg) sale con ganancia 0.95: se compensa
@@ -2590,7 +2607,7 @@ title(sprintf('Decodificador: ms por granulo (total %.1f s, factor de tiempo rea
 xlabel('ms por granulo');
 guardar_fig(fig, 'figP6_perfil');
 
-save(fullfile(r.resultados, 'P6.mat'), 'tasas', 'nombres', 'bytes', 'tasaEf', 'snrG', 'snrS', 'snrB', 'nmr', 'lame');
+save(fullfile(r.resultados, 'P6.mat'), 'tasas', 'nombres', 'bytes', 'tasaEf', 'snrG', 'snrS', 'snrB', 'nmr', 'lame', 'lameTasa');
 guardar_resultados('P6', { ...
     'Tasas (kbit/s)', tasas; ...
     'Musica: compresion respecto de PCM 16 bits', pcm ./ bytes(2,:); ...
@@ -2763,45 +2780,84 @@ end
 \end{lstlisting}
 
 \begin{lstlisting}[style=codigo, language=MatlabG, title={\texttt{parte1\_mp3/analisis/p6d\_mushra\_resultados.m}}]
-% Problema 6(d): resultados de la prueba MUSHRA (media e intervalo de confianza del 95 %)
+% Problema 6(d): medias e intervalos por condicion en sesiones completas.
 raiz = fileparts(fileparts(mfilename('fullpath')));
 addpath(fullfile(raiz, 'util'));
 r = rutas();
 archivos = dir(fullfile(fileparts(r.resultados), 'mediciones', 'P6d_mushra_*.csv'));
-if isempty(archivos), disp('Todavia no hay resultados de oyentes'); return; end
-T = table();
+if isempty(archivos)
+    disp('No hay respuestas de oyentes.');
+    return
+end
+
+senales = ["tono"; "musica"; "transitorio"];
+conds = ["referencia_oculta"; "ancla_3k5"; "propio_64"; "propio_96"; ...
+         "propio_128"; "propio_192"; "lame_128"];
+columnas = ["oyente", "senal", "condicion", "puntaje"];
+sesiones = cell(numel(archivos), 1);
+ids = strings(numel(archivos), 1);
+aceptada = false(numel(archivos), 1);
 for k = 1:numel(archivos)
-    T = [T; readtable(fullfile(archivos(k).folder, archivos(k).name), 'TextType', 'string')]; %#ok<AGROW>
+    archivo = fullfile(archivos(k).folder, archivos(k).name);
+    opciones = detectImportOptions(archivo, 'TextType', 'string');
+    assert(all(ismember(columnas, opciones.VariableNames)), ...
+        'Faltan columnas obligatorias en %s.', archivo);
+    opciones = setvartype(opciones, columnas(1:3), 'string');
+    opciones = setvartype(opciones, 'puntaje', 'double');
+    datos = readtable(archivo, opciones);
+    datos = datos(:, cellstr(columnas));
+    datos.oyente = strtrim(datos.oyente);
+    assert(~any(ismissing(datos.oyente)) && all(strlength(datos.oyente) > 0) ...
+        && numel(unique(datos.oyente)) == 1, 'ID de oyente invalido en %s.', archivo);
+    ids(k) = datos.oyente(1);
+    assert(~any(ids(1:k-1) == ids(k)), 'ID de oyente repetido: %s.', ids(k));
+    pares = unique(datos(:, {'senal', 'condicion'}));
+    assert(height(datos) == 21 && height(pares) == 21 && ...
+        all(ismember(datos.senal, senales)) && all(ismember(datos.condicion, conds)), ...
+        'Se requieren 21 pares distintos de senal y condicion en %s.', archivo);
+    assert(all(isfinite(datos.puntaje) & datos.puntaje >= 0 & datos.puntaje <= 100), ...
+        'Hay puntuaciones invalidas en %s.', archivo);
+    referencias = datos.puntaje(datos.condicion == "referencia_oculta");
+    aceptada(k) = mean(referencias < 90) <= 0.15;
+    if ~aceptada(k)
+        fprintf('Sesion excluida por la referencia oculta: %s\n', ids(k));
+    end
+    sesiones{k} = datos;
 end
-% Filtro posterior simplificado de MUSHRA: se descarta al oyente que puntua la referencia oculta
-% por debajo de 90 en mas del 15 % de las senales
-oyentes = unique(T.oyente);
-validos = strings(0);
-for o = oyentes'
-    ref = T.puntaje(T.oyente == o & T.condicion == "referencia_oculta");
-    if isempty(ref) || mean(ref < 90) <= 0.15, validos(end+1) = o; end %#ok<SAGROW>
+
+n = nnz(aceptada);
+fprintf('Sesiones recibidas: %d. Validas: %d.\n', numel(sesiones), n);
+if n < 5
+    disp('Se requieren cinco sesiones validas para calcular los resultados.');
+    return
 end
-fprintf('Oyentes: %d, validos tras el filtro: %d\n', numel(oyentes), numel(validos));
-T = T(ismember(T.oyente, validos), :);
-senales = unique(T.senal); conds = unique(T.condicion);
-fig = figure('Name', 'P6d MUSHRA', 'Position', [100 100 900 350]);
+T = vertcat(sesiones{aceptada});
+% Cuantil t bilateral del 95 % obtenido con la beta incompleta inversa.
+gl = n - 1;
+u = betaincinv(0.05, gl/2, 0.5);
+t975 = sqrt(gl*(1-u)/u);
+resumen = table();
+fig = figure('Name', 'P6d MUSHRA', 'Position', [100 100 1000 400]);
 for i = 1:numel(senales)
     subplot(1, numel(senales), i);
-    m = zeros(size(conds)); ic = m;
+    medias = zeros(size(conds));
+    margen = zeros(size(conds));
     for c = 1:numel(conds)
         v = T.puntaje(T.senal == senales(i) & T.condicion == conds(c));
-        m(c) = mean(v); ic(c) = t975(numel(v) - 1) * std(v) / sqrt(numel(v));
+        medias(c) = mean(v);
+        margen(c) = t975 * std(v) / sqrt(n);
     end
-    bar(categorical(conds, conds), m); hold on;
-    errorbar(1:numel(conds), m, ic, 'k.', 'LineWidth', 1); hold off; grid on; ylim([0 100]);
-    title(senales(i)); ylabel('Puntaje MUSHRA');
+    bloque = table(repmat(senales(i),size(conds)), conds, repmat(n,size(conds)), ...
+        medias, medias-margen, medias+margen, 'VariableNames', ...
+        {'senal', 'condicion', 'n', 'media', 'ic95_inferior', 'ic95_superior'});
+    resumen = [resumen; bloque]; %#ok<AGROW>
+    bar(1:numel(conds), medias); hold on;
+    errorbar(1:numel(conds), medias, margen, 'k.', 'LineWidth', 1); hold off;
+    xticks(1:numel(conds)); xticklabels(strrep(conds, '_', ' ')); xtickangle(50);
+    ylim([min([0; medias-margen])-1 max([100; medias+margen])+1]); grid on;
+    title(senales(i)); ylabel('Puntaje MUSHRA (media e IC del 95 %)');
 end
 guardar_fig(fig, 'figP6_mushra');
-
-function t = t975(gl)
-% Cuantil 0.975 de la t de Student (para no depender de la Statistics Toolbox)
-tabla = [12.706 4.303 3.182 2.776 2.571 2.447 2.365 2.306 2.262 2.228];
-if gl < 1, t = NaN; elseif gl <= 10, t = tabla(gl); else, t = 1.96 + 2.4/gl; end
-end
+writetable(resumen, fullfile(r.resultados, 'P6d_mushra_resumen.csv'));
 \end{lstlisting}
 

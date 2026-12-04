@@ -1,0 +1,7 @@
+P7. Adquisición y ruido del sistema
+Resumen de capturas del 30/10 y de los análisis del 31/10. Rutas relativas a datos/.
+
+Respuesta acústica: a 32 kHz, seis de ocho tonos superaron el criterio de pureza del 90 %. Se excluyeron 100 y 200 Hz. A 1 kHz, la diferencia con el nivel esperado fue +13.3941 dB con una referencia de celular sin calibrar.
+Silencio: siete capturas de 38 912 muestras a 48 kHz. El análisis MATLAB registró −81.0723 dBFS(A), referido a un seno de plena escala, y una SNR aparente de 55.0723 dBA con sensibilidad nominal. La duración cruda fue 5.674667 s. La comprobación Python retiró exactamente 50 ms por tramo y obtuvo 5.324667 s útiles.
+
+Fuentes: resultados/P7c.txt, resultados/P7d.txt, resultados/P7c_respuesta.csv, mediciones/P7c_notas.txt, mediciones/P7d_notas.txt y WAV correspondientes.

@@ -1,0 +1,81 @@
+\subsection{Resultados MATLAB del 31 de octubre}\label{ap:resultados31}
+Los registros \texttt{P7c.txt}, \texttt{P7d.txt}, \texttt{P9e.txt}, \texttt{P10.txt}, \texttt{P11e.txt} y \texttt{P13.txt} identifican una ejecución en MATLAB R2025b del 31/10. Los WAV y puntos de validación corresponden a las mediciones del 29--30/10; regenerar su análisis no constituye una nueva adquisición. Esta sección presenta los resultados de los scripts MATLAB. La sección siguiente conserva la comprobación Python con sus convenciones propias \cite{resultados24,erick31}.
+
+\subsubsection{P7(c): selección de tonos y referencia acústica}
+\texttt{p7c\_respuesta.m} descarta los primeros 50 ms, aplica Hann y calcula la fracción de energía sobre 20 Hz dentro de $\pm5\%$ de la frecuencia nominal. El criterio de selección es 90\%. Los tonos de 100 y 200 Hz alcanzan 4.306\% y 66.291\%, respectivamente, y se excluyen de la curva. La frecuencia estimada para la amplitud se busca en una banda local de $\pm10\%$; no es el máximo global usado por la comprobación Python.
+\begin{center}\small\begin{tabular}{rrrrr}\toprule
+Nominal (Hz)&Tono (\%)&Nivel (dBFS)&Medido $-$ esperado (dB)&Seleccionado\\\midrule
+100&4.306&$-78.490$&4.681&No\\
+200&66.291&$-71.492$&14.451&No\\
+500&99.183&$-52.322$&13.385&Sí\\
+1000&99.898&$-43.308$&13.394&Sí\\
+2000&99.890&$-44.465$&9.536&Sí\\
+4000&99.386&$-51.769$&17.331&Sí\\
+6000&99.849&$-45.037$&41.163&Sí\\
+8000&99.811&$-44.010$&39.290&Sí\\\bottomrule
+\end{tabular}\end{center}
+El nivel esperado combina sensibilidad nominal, lectura del celular y paso-alto de 20 Hz. Seleccionar un tono por su pureza no calibra la referencia de presión acústica. La diferencia a 1 kHz es 13.394 dB; el rango relativo es $[-3.858,27.769]$ dB. Las desviaciones de 6/8 kHz no se atribuyen exclusivamente al micrófono. La cabecera de \texttt{P7c.txt} denomina «todos los tonos» a una media de 22.350 dB que el script calcula únicamente sobre los seis seleccionados.
+\begin{figure}[H]\centering
+\includegraphics[width=.85\linewidth,height=8.5cm,keepaspectratio]{../figuras/figP7_respuesta.pdf}
+\caption{Análisis MATLAB de respuesta acústica. Las cruces identifican tonos excluidos; la referencia del celular no es una calibración absoluta.}\label{fig:mat31_p7c}
+\end{figure}
+
+\clearpage\subsubsection{P7(d): ruido de los siete tramos}
+El registro reúne siete capturas de 38912 muestras a 48 kHz: 5.674667 s antes del descarte inicial. Se usa Welch por tramo, ventana Hann de 8192 y solapamiento del 50\%; las densidades se promedian ponderadas por longitud. La integración abarca 20 Hz--20 kHz. El cero de dBFS corresponde a una senoide de amplitud pico uno, potencia $1/2$.
+\begin{center}\small\begin{tabular}{lr}\toprule
+Magnitud&Resultado MATLAB\\\midrule
+Ruido ponderado A (dBFS)&$-81.0723$\\
+Ruido sin ponderar (dBFS)&$-76.8870$\\
+SNR aparente con sensibilidad nominal (dBA)&55.0723\\
+Ruido equivalente de entrada (dBA SPL)&38.9277\\\bottomrule
+\end{tabular}\end{center}
+La ponderación se normaliza en el primer bin igual o superior a 1 kHz. La comprobación Python normaliza en 1 kHz exacto y elimina 50 ms completos por tramo; MATLAB conserva la muestra correspondiente al índice inicial. Esas convenciones explican pequeñas diferencias entre tablas. El ruido ambiental descrito en el registro forma parte de la medición.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{../figuras/figP7_ruido.pdf}
+\caption{Densidad espectral de potencia del ruido, análisis MATLAB con y sin ponderación A.}\label{fig:mat31_p7d}
+\end{figure}
+
+\clearpage\subsubsection{P9(e): validación y calibración seleccionada}
+Los quince puntos independientes dan errores máximos de 47 mV con fábrica y 137 mV con el polinomio; sus RMS son 26.9481 y 67.9863 mV. El residuo de los cinco puntos de ajuste, 19.1113 mV, no predice el error fuera de ellos. Dos puntos del ajuste están en los extremos saturados del ADC, donde una transformación polinómica no recupera información perdida.
+
+El fuente del 31/10 emplea \path{pots_mv_fabrica} en \texttt{pots\_leer}; \path{pots_mv_polinomio} queda disponible para comparar ambas tensiones mediante \texttt{adc}. Se promedian 16 lecturas. El tramo de control es 150--3100 mV, con zona muerta de 0.75 dB, histéresis de 0.25 dB y cambio máximo de 1 dB cada 20 ms. La reversión está registrada en el contrato. Los registros físicos anteriores conservan la configuración con la que fueron adquiridos.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{../figuras/figP9_adc_validacion.pdf}
+\caption{Validación MATLAB del ADC en puntos nuevos de los tres canales. La calibración de fábrica presenta menor error máximo y RMS.}\label{fig:mat31_adc}
+\end{figure}
+
+\clearpage\subsubsection{P11(e): nivel, THD y SNR acústicos}
+\texttt{p11e\_dac.m} elimina los primeros 50 ms y aplica Hann periódica. Localiza la fundamental entre 700 y 1300 Hz, interpola su frecuencia y suma $\pm4$ bins en cada lóbulo. La THD integra armónicos hasta 10 kHz; el ruido se integra entre 50 Hz y 10 kHz excluyendo fundamental y armónicos. La SNR y SINAD son de la captura acústica completa.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Magnitud&MAX original&MAX igualado&DAC + PAM\\\midrule
+Frecuencia (Hz)&999.999&924.960&925.197\\
+Fundamental (dBFS)&$-28.8927$&$-47.8919$&$-47.6097$\\
+THD hasta 10 kHz (\%)&1.09531&3.56945&0.53214\\
+SNR sin armónicos (dB)&47.5859&25.9261&29.2395\\
+SINAD (dB)&38.620&24.169&29.1375\\
+SNR ideal de cuantificación (dB)&92.080&79.811&49.920\\\bottomrule
+\end{tabular}\end{center}
+El par igualado difiere 0.2822 dB en nivel de la fundamental. El límite ideal de cuantificación considera 16/8 bits y los niveles digitales solicitados; no se identifica con la SNR medida. El valor menor de THD del DAC no establece una superioridad eléctrica del conversor, pues intervienen amplificador, altavoz, micrófono y recinto.
+
+La comprobación Python del Anexo~\ref{ap:erick31} ajusta un número entero de periodos y considera armónicos hasta Nyquist. Su RMS incluye toda la captura seleccionada; por ello obtiene 0.342 dB entre salidas y relaciones armónicas de 3.723/0.552\%. Se conservan ambos métodos sin intercambiar sus frecuencias, bandas ni referencias de nivel.
+\begin{figure}[H]\centering
+\includegraphics[width=.93\linewidth,height=13cm,keepaspectratio]{../figuras/figP11_dac.pdf}
+\caption{Espectros MATLAB de las tres capturas, con fundamental y armónicos hasta 10 kHz.}\label{fig:mat31_dac}
+\end{figure}
+
+\clearpage\subsubsection{P13(d): voz propia y contraste de implementaciones}
+\texttt{P13.mat} conserva las cinco SNR de la ejecución MATLAB sobre \texttt{voz.wav}. El audio se remuestrea a 16 kHz, se elimina continua y se normaliza a pico 0.5. Se añade ruido de \texttt{rng(7)}, escalado a 10 dB de SNR. El umbral suave solapado alcanza 11.541311 dB y el duro, 13.165993 dB. Los audios están en \path{datos/resultados/P13d_escucha/}.
+
+La comprobación Python usa \texttt{default\_rng(7)} (PCG64) y \texttt{resample\_poly}; su SNR suave solapada es 11.5141 dB. La diferencia de 0.0272 dB se obtiene con realizaciones de ruido y remuestreadores distintos; no es una comparación muestra a muestra del mismo experimento. Ambos ensayos muestran una mejora global para esta voz, sin sustituir la evaluación auditiva.
+
+Como antecedente, \texttt{P13.txt} del 25/10 usaba \texttt{mtlb}: entrada 10 dB, suave por bloques 7.17217, suave solapado 9.36333, duro solapado 11.7280 y paso-bajo 12.6609 dB. Esa voz y aquella realización de ruido constituyen otro ensayo. El registro se conserva en \path{informe/latex/control/historico/resultados_pre31/P13.txt}; la reducción de SNR del umbral suave en ese caso impide generalizar una mejora a cualquier señal.
+
+\subsubsection{Interpretación de pérdidas de entrada y transiciones}
+El contador de bloques perdidos se incrementa cuando la cola de entrada está llena y \texttt{mic\_a\_dsp} sigue activo. La reproducción desde archivo desactiva ese envío; la precarga y las transiciones pueden ocurrir antes de desactivarlo. Esto ofrece un mecanismo compatible con descartes de entrada durante cambios de modo.
+
+P12(d) registra 291 descartes globales y cero dentro de cada una de las 24 grabaciones. La explicación de transiciones propuesta en las notas es compatible con el código, pero los extractos no asignan una marca temporal a cada descarte. No se convierten todos los bloques a segundos usando una única frecuencia. Los cinco descartes de P13(c) se interpretan con la misma distinción entre entrada del micrófono y salida de reproducción.
+
+\clearpage\subsubsection{Registros MATLAB de los análisis acústicos}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro MATLAB P7(c), ejecución del 31/10.}]{../../datos/resultados/P7c.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro MATLAB P7(d), ejecución del 31/10.}]{../../datos/resultados/P7d.txt}
+\lstinputlisting[basicstyle=\ttfamily\scriptsize,numbers=none,caption={Registro MATLAB P11(e), ejecución del 31/10.}]{../../datos/resultados/P11e.txt}

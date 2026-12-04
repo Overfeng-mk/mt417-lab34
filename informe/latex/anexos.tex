@@ -1,0 +1,29 @@
+% !TeX program = pdflatex
+\documentclass[12pt,a4paper]{article}
+\input{preambulo}
+\input{metadatos}
+\renewcommand{\DocumentoSubtitulo}{Anexos de los laboratorios 3 y 4}
+\hypersetup{pdftitle={MT417 - Anexos: código, demostraciones y resultados}}
+\IfFileExists{main.aux}{\externaldocument[][nocite]{main}[MT417_L34_CUEVA_RAMOS_HUAROTO.pdf]}{\IfFileExists{referencias/main.aux}{\externaldocument[][nocite]{referencias/main}[MT417_L34_CUEVA_RAMOS_HUAROTO.pdf]}{}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{secciones/00_portada}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+{\footnotesize\setstretch{1.0}\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage\pagenumbering{arabic}
+\appendix
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\input{secciones/07_apendices}
+\clearpage\input{secciones/08_demostraciones_21}
+\clearpage\input{secciones/09_demostraciones_22}
+\clearpage\input{secciones/10_figuras_resultados}
+\clearpage\input{secciones/13_demostraciones_23}
+\clearpage\input{secciones/17_mushra_24}
+\clearpage\input{secciones/25_contraste_dic02}
+\clearpage\input{secciones/26_cierre}
+\clearpage\phantomsection
+\addcontentsline{toc}{section}{Referencias de los anexos}
+{\footnotesize\setstretch{1.0}\bibliographystyle{unsrt}\bibliography{referencias}}
+\end{document}

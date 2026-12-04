@@ -1,0 +1,5 @@
+origen,ruta,fs_Hz,ciclos_por_muestra,porcentaje_un_nucleo_solo_DSP,ms_por_bloque_256
+MODELO,RAM grabar IMA,32000,127.3,1.6973,0.13579
+MODELO,RAM reproducir IMA + EQ,32000,163.3,2.1773,0.17419
+MODELO,RAM reproducir IMA + FIR + EQ,32000,453.6,6.048,0.48384
+MODELO,"FIR + EQ en reproduccion MP3, solo filtro",44100,373.1,6.8557,0.39797

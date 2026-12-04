@@ -1,21 +1,13 @@
-# Apéndices A, B y C del informe (Manuel)
+# Apéndices integrados, revisión del 31/10/2026
 
-Para Overleaf, subir esta carpeta como `apendices/` y las figuras `apC_*.pdf` a `figuras/`. Luego:
+A y B mantienen sus listings. C conserva el esquema revisión B y los planos de perfboard; utiliza las mallas de `hardware/gabinete_erick/` y la figura `figE31_gabinete.pdf`. Las fotografías y la validación mecánica/acústica final siguen pendientes. Los apéndices D/E/F se integran desde `informe/latex/secciones/`.
 
-```latex
-% en el preámbulo (necesita graphicx)
-\input{apendices/apendices_preambulo}
-% al final del documento
-\appendix
-\input{apendices/apendice_A}   % Código MATLAB de la Parte I
-\input{apendices/apendice_B}   % Firmware de la Parte II
-\input{apendices/apendice_C}   % Planos electrónicos
-```
+# Apéndices A, B y C (Manuel)
 
-Si en Overleaf se usa `\chapter`, cambiar `\section` y `\subsection` por un nivel más arriba.
+El informe principal es `../latex/main.tex` y se compila desde `informe/latex/` con pdfLaTeX y BibTeX. Su preámbulo carga `../apendices/apendices_preambulo`; el apéndice de integración carga A, B y C.
 
-- `apendice_A.tex` y `apendice_B.tex` llevan el código adentro (no hace falta subir el repositorio) y se regeneran con
-  `python informe/apendices/generar_apendices.py` si el código cambia.
-- `apendice_C.tex` usa `figuras/apC_esquematico_1.pdf`, `apC_esquematico_2.pdf`, `apC_perfboard_componentes.pdf`,
-  `apC_perfboard_cableado.pdf`, `apC_3d_abierta.pdf` y `apC_3d_cerrada.pdf`.
-- Compilado de prueba (pdfLaTeX): A y B ocupan unas 88 páginas; C, 6. Los apéndices no cuentan en las 30 páginas.
+A y B llevan el código dentro del `.tex`: no requieren duplicar el proyecto. Se regeneran desde la raíz con `python informe/apendices/generar_apendices.py`. La introducción B identifica las versiones de `dependencies.lock` y SEL GPIO16.
+
+C usa las figuras canónicas `../figuras/apC_*.pdf` y `../figuras/figE31_gabinete.pdf` (rutas relativas a la carpeta de compilación). El esquema es revisión B; la geometría es 46 × 65. Las vistas de las mallas actuales ilustran geometría, no validan el montaje físico ni la realimentación.
+
+Para Overleaf conservar `informe/latex/`, `informe/apendices/`, `informe/figuras/` y los TXT de `datos/` que incluye el apéndice E. No subir copias antiguas de Proyecto/ o figuras/ dentro de latex/.

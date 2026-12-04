@@ -1,0 +1,30 @@
+{
+  "fecha": "2026-11-05",
+  "fuente": "informe/latex/main.tex",
+  "paginas_pdf": 260,
+  "paginas_cuerpo_con_referencias": 30,
+  "palabras_resumen": 232,
+  "compilacion_limpia": "correcta",
+  "advertencias_latex": 0,
+  "integridad": {
+    "parte1_mp3": {
+      "files": 88,
+      "different": []
+    },
+    "parte2_firmware": {
+      "files": 106,
+      "different": []
+    },
+    "datos/mediciones": {
+      "files": 69,
+      "different": [
+        "datos/mediciones/README.md"
+      ]
+    },
+    "datos/grabaciones": {
+      "files": 2,
+      "different": []
+    }
+  },
+  "pdf_sha256": "ba7b0dfee6abf3b3e99a978b515b3b8b197b1dac64da7719b1c9026aef233a43"
+}

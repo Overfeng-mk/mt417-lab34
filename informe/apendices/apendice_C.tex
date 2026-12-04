@@ -2,28 +2,29 @@
 % hardware/montaje.html y hardware/ensamble3d.html). Requiere \usepackage{graphicx}.
 \section{Planos electrónicos}\label{ap:planos}
 
-El sistema se montó en una placa perforada de $12\times18$~cm ($46\times65$ agujeros, paso de 2.54~mm) con
-cableado punto a punto por debajo. Las referencias de los planos coinciden con las de
+El montaje documentado utiliza una placa perforada de $12\times18$~cm ($46\times65$ agujeros, paso de 2.54~mm) con
+cableado punto a punto por debajo. El esquemático corresponde a la revisión B (23/10).
+El gabinete se documenta mediante cinco mallas STL: base, tapa, cámara del parlante, cubículo del micrófono y probeta de agujeros, en \path{hardware/gabinete_erick/}. Las referencias de los planos coinciden con las de
 \texttt{hardware/perfboard.md}, que lista cada componente, cada agujero y las 53 uniones; el generador
 \texttt{hardware/generador/perfboard.py} verifica que cada red quede unida y sin cortos.
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figuras/apC_esquematico_1.pdf}
+  \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{../figuras/apC_esquematico_1.pdf}
   \caption{Esquemático (1/2): ESP32 DevKit V1 y módulos. Dos pines con la misma etiqueta de red están conectados.}
   \label{fig:apC_esq1}
 \end{figure}
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figuras/apC_esquematico_2.pdf}
+  \includegraphics[width=\textwidth]{../figuras/apC_esquematico_2.pdf}
   \caption{Esquemático (2/2): desacoplo y filtrado, potenciómetros del ecualizador y pulsadores.}
   \label{fig:apC_esq2}
 \end{figure}
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figuras/apC_perfboard_componentes.pdf}
+  \includegraphics[width=\textwidth]{../figuras/apC_perfboard_componentes.pdf}
   \caption{Perfboard, cara de componentes. U1 y U2 van en tiras hembra; J3 a J9 son puntos donde se sueldan
   los cables de los módulos montados en el gabinete.}
   \label{fig:apC_comp}
@@ -31,18 +32,21 @@ cableado punto a punto por debajo. Las referencias de los planos coinciden con l
 
 \begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{figuras/apC_perfboard_cableado.pdf}
+  \includegraphics[width=\textwidth]{../figuras/apC_perfboard_cableado.pdf}
   \caption{Perfboard, vista por debajo: cableado punto a punto por red y bus de tierra en la fila 37.}
   \label{fig:apC_cables}
 \end{figure}
 
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figuras/apC_3d_abierta.pdf}\\[4pt]
-  \includegraphics[width=0.9\textwidth]{figuras/apC_3d_cerrada.pdf}
-  \caption{Vista 3D del montaje en el gabinete, con la tapa levantada (arriba) y cerrada (abajo).
-  1: ESP32 DevKit; 2: MAX98357A; 3: entrada de 5~V (TB1); 4: módulo microSD con la ranura en la pared;
-  5: jack DC-022B; 6: puntos J3 a J6 de los cables a la tapa; 7: OLED; 8: potenciómetros; 9: pulsadores;
-  10: parlante de 50~mm; 11: micrófono INMP441 en un tubo con espuma, lejos del parlante; 12: PAM8403.}
-  \label{fig:apC_3d}
-\end{figure}
+\clearpage
+\subsection{Gabinete y montaje mecánico}
+Las dimensiones siguientes son las extensiones exteriores de las mallas, interpretadas en milímetros conforme al diseño; STL no incorpora unidades. Base y tapa comparten contorno exterior. Cada arista pertenece a dos caras al agrupar vértices con tolerancia de $10^{-4}$ mm; este control no comprueba autointersecciones, tolerancia de impresión ni ajuste del ensamblaje.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Pieza&X (mm)&Y (mm)&Z (mm)\\\midrule
+base&192.50&183.10&70.50\\
+tapa&192.50&183.10&8.50\\
+camara\_parlante&77.80&55.20&25.00\\
+cubiculo\_microfono&43.78&18.20&9.60\\
+prueba\_agujeros&89.20&98.00&3.00\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=10cm,keepaspectratio]{../figuras/figE31_gabinete.pdf}\caption{Vistas independientes de las cuatro piezas funcionales a partir de sus STL. No representan una fotografía ni un ensamblaje físico verificado.}\label{fig:apC_gabinete31}\end{figure}
+
+Los registros de medición describen impresión y uso del gabinete. En P7(d), el micrófono se situó fuera de la caja por realimentación; esa disposición corresponde a las condiciones del ensayo de ruido.

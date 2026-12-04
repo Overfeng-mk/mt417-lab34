@@ -1,0 +1,25 @@
+\subsection{Ensayos en computadora y escenarios de tiempo real}\label{ap:escenariosdic}
+\textbf{P10. Cinco segundos de la voz del proyecto.} Se tomaron las primeras 160\,000 muestras de \path{datos/grabaciones/voz.wav}. Se compiló en la computadora el mismo módulo C de IMA que usa el ESP32 y se codificó y decodificó el fragmento, conservando el índice adaptativo entre bloques. La prueba ocupó 317 bloques de 256 bytes. Al comparar las 160\,000 muestras reconstruidas con la entrada se obtuvieron 30.743 dB de SNR. La cifra de 33.164 dB del informe corresponde a la grabación de veinte segundos.
+
+Para estudiar qué cambia al mover medios, sobre la voz reconstruida se aplicó un biquad ideal de pico a 1 kHz, $Q=0.707$. En tres pasadas por la misma señal, con ganancias de $-6$, 0 y $+6$ dB, el nivel RMS global cambió $-2.020$, 0 y $+2.654$ dB. Solo una parte de la energía de la voz se concentra alrededor de 1 kHz. El modelo aísla la banda de medios y omite preatenuación, limitador, parlante y recinto.
+
+\textbf{P11. Margen por trama.} A 44.1 kHz se dispone de 26.122 ms por trama. Sumamos el peor tiempo registrado de decodificación y el peor de DSP para cada canción, aunque sus picos pueden haber ocurrido en tramas distintas. Luego añadimos una pausa hipotética en la misma trama.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+MP3 & Servicio sin pausa (ms) & Margen con 10 ms & Margen con 20 ms\\\midrule
+128 kbit/s &6.580&9.542 ms&$-0.458$ ms\\
+320 kbit/s &6.413&9.709 ms&$-0.291$ ms\\\bottomrule
+\end{tabular}\end{center}
+Un margen negativo indica que la tarea, por sí sola, entregaría tarde esa trama. Los seis descriptores de DMA pueden contener 34.83 ms de audio si están llenos. La reserva efectiva depende de su ocupación al comenzar la pausa. El modelo muestra cómo podría aparecer una discontinuidad y deja abierta la causa del raspado oído en el banco.
+
+\textbf{P11. La misma señal en dos cuantificadores ideales.} Se generó un segundo de seno a 1 kHz y $-6$ dBFS de pico, a 44.1 kHz. Tras redondear al nivel más próximo, la SNR frente al seno original fue 44.12 dB con 8 bits y 92.19 dB con 16 bits. La THD de los armónicos 2 a 10 fue 0.05872\% y 0.000485\%, respectivamente. El cálculo describe exclusivamente la cuantificación digital. En el par acústico real, cercano a 925 Hz, también intervienen el amplificador, el parlante, el ambiente y el micrófono.
+
+\textbf{P12. Presupuesto de cómputo.} Para un algoritmo de costo $C$ ciclos/muestra, su fracción ideal de un núcleo es $Cf_s/(240\times10^6)$. Se utilizaron los costos del registro \path{datos/mediciones/bench.txt}.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Ruta a 32 kHz & Ciclos/muestra & ms/256 muestras & Un núcleo (\%)\\\midrule
+Grabar IMA &127.3&0.136&1.70\\
+Reproducir IMA con EQ &163.3&0.174&2.18\\
+Reproducir IMA con FIR y EQ &453.6&0.484&6.05\\\bottomrule
+\end{tabular}\end{center}
+La última fila suma 80.5 ciclos de decodificación y 373.1 de la cadena completa de filtrado. El costo excluye planificación, copias y periféricos. Las seis ventanas de carga del aparato se conservan en la sección precedente de mediciones.
+
+\textbf{P12. Qué permite deducir el contador.} La diferencia entre acumulados sucesivos da de 9 a 22 bloques perdidos por ciclo y 291 en total. Dos repartos hipotéticos reproducen exactamente los 24 acumulados: asignar cada incremento a la transición o asignarlo a otra fase distinta de grabación. Los registros de cada grabación marcan cero pérdidas. Para identificar la fase concreta harían falta contadores antes y después de cada cambio de modo. El script y las series se encuentran en \path{datos/simulaciones/P10_P12/}.

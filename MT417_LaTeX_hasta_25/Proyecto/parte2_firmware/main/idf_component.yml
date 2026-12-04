@@ -1,4 +1,0 @@
-## Dependencias que descarga el gestor de componentes de ESP-IDF al compilar
-dependencies:
-  espressif/esp-dsp: "^1.4.0"
-  idf: ">=5.1"

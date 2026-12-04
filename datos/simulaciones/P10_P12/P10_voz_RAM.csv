@@ -1,0 +1,4 @@
+origen,medios_dB,muestras,bytes_IMA,SNR_IMA_antes_EQ_dB,cambio_RMS_voz_dB
+PC / modelo EQ,-6,160000,81152,30.7429,-2.0203
+PC / modelo EQ,0,160000,81152,30.7429,0.0
+PC / modelo EQ,6,160000,81152,30.7429,2.6537

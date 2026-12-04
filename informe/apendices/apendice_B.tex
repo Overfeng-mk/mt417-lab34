@@ -1,10 +1,10 @@
 % Generado por informe/apendices/generar_apendices.py. No editar a mano.
 \section{Firmware de la Parte II}\label{ap:firmware}
 
-Módulos principales del firmware del ESP32 (ESP-IDF 5.5). No se listan los encabezados que solo declaran funciones, el controlador de la pantalla OLED (\texttt{pantalla.c}, \texttt{fuente5x7.h}), los coeficientes generados por \texttt{exportar\_cabecera\_c.m} (\texttt{coef\_p8.h}) ni la biblioteca Helix; todos están en \texttt{parte2\_firmware} del repositorio.
+Se presentan los módulos principales del firmware ESP32. Las cabeceras auxiliares, el controlador OLED, los coeficientes generados y la biblioteca Helix se encuentran en \path{parte2_firmware/} del repositorio. Las versiones y los pines se especifican a continuación.
 
 \subsection{Configuración del proyecto}
-ESP-IDF 5.5, esp-dsp por el gestor de componentes y Helix MP3 en \texttt{components/libhelix-mp3}. Pines según la tabla 1 de la guía.
+ESP-IDF 5.5.6 y esp-dsp 1.8.2 según \path{parte2_firmware/dependencies.lock}; Helix MP3 en \path{components/libhelix-mp3}. Pines según \path{hardware/conexiones.csv}; SEL en GPIO16, cambio registrado en el contrato.
 
 \begin{lstlisting}[style=codigo, language=Otro, title={\texttt{parte2\_firmware/CMakeLists.txt}}]
 cmake_minimum_required(VERSION 3.16)
@@ -283,7 +283,7 @@ typedef struct {
 extern estado_t g_estado;
 \end{lstlisting}
 
-\subsection{Entrada y salida de audio por I$^2$S (Problema 7)}
+\subsection{Entrada y salida de audio por I2S (Problema 7)}
 INMP441 en I$^2$S0 (24 bits en 32, paso-alto de 20 Hz) y MAX98357A en I$^2$S1 con reloj APLL.
 
 \begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/audio\_io.c}}]
@@ -1304,7 +1304,9 @@ void dsp_procesar(dsp_cadena_t *d, float *x, int n)
 \end{lstlisting}
 
 \begin{lstlisting}[style=codigo, language=C, title={\texttt{parte2\_firmware/main/potenciometros.c}}]
-// Lectura de los potenciometros por ADC1 con calibracion de fabrica, filtrado y control de cambios (P9e)
+// Lectura de los potenciometros por ADC1 con la calibracion de fabrica (eFuse), filtrado y control de cambios (P9e).
+// Se probo un polinomio propio de grado 3: en la validacion con 15 puntos nuevos (Erick, 29/10) fue peor que la
+// calibracion de fabrica (137 mV contra 47 mV de error maximo), asi que solo se conserva para comparar en "adc".
 #include "potenciometros.h"
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -1326,13 +1328,19 @@ void dsp_procesar(dsp_cadena_t *d, float *x, int n)
 
 // GPIO34 = ADC1_CH6, GPIO36 = ADC1_CH0, GPIO39 = ADC1_CH3 (tabla 1 de la guia)
 static const adc_channel_t CANALES[3] = {ADC_CHANNEL_6, ADC_CHANNEL_0, ADC_CHANNEL_3};
-// Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 es poco lineal cerca de
-// 0 V y de 3.3 V, asi que los extremos del potenciometro se saturan a -12 y +12 dB
+// Tramo util de la tension calibrada: con 12 dB de atenuacion el ADC del ESP32 no distingue cerca de 0 V ni
+// sobre ~3.1 V (la calibracion de fabrica satura en ~3130 mV), asi que los extremos del potenciometro se
+// saturan a -12 y +12 dB. Centro en 1625 mV: con el ~+25 mV de sesgo de fabrica, el centro de la perilla cae en la
+// zona muerta de 0 dB.
 #define MV_MIN     150.0f
-#define MV_MAX     3000.0f
+#define MV_MAX     3100.0f
 #define ZONA_MUERTA_DB  0.75f     // alrededor del centro se fuerza 0 dB
 #define HISTERESIS_DB   0.25f     // no se recalcula por cambios menores
 #define PASO_MAX_DB     1.0f      // cambio maximo por actualizacion (cada 20 ms): evita saltos audibles
+
+// Polinomio de grado 3 de codigo crudo a mV ajustado en MATLAB (p9e_adc.m) con 5 puntos, dos de ellos en las zonas
+// donde el ADC satura (0 V y 3.3 V): por eso falla en los extremos. Coeficientes de datos/resultados/P9e.txt.
+static const float POLI[4] = {5.03813e-09f, -5.99031e-05f, 0.965768f, 4.22414f};
 
 static const char *TAG = "pots";
 static adc_oneshot_unit_handle_t adc;
@@ -1353,6 +1361,22 @@ void pots_init(void)
     if (!cali_ok) ESP_LOGW(TAG, "Sin calibracion de fabrica (eFuse): se usa la conversion lineal nominal");
 }
 
+int pots_mv_polinomio(int crudo)
+{
+    float c = (float)crudo;
+    float v = ((POLI[0] * c + POLI[1]) * c + POLI[2]) * c + POLI[3];     // Horner
+    if (v < 0.0f) v = 0.0f;
+    if (v > 3300.0f) v = 3300.0f;
+    return (int)lrintf(v);
+}
+
+int pots_mv_fabrica(int crudo)
+{
+    int mv = crudo * 3100 / 4095;
+    if (cali_ok) adc_cali_raw_to_voltage(cali, crudo, &mv);
+    return mv;
+}
+
 void pots_leer(int canal, int *crudo, int *mv)
 {
     // 16 lecturas promediadas: baja el ruido del ADC unos 12 dB
@@ -1362,8 +1386,7 @@ void pots_leer(int canal, int *crudo, int *mv)
         suma += r;
     }
     *crudo = suma / 16;
-    if (cali_ok) adc_cali_raw_to_voltage(cali, *crudo, mv);
-    else *mv = *crudo * 3100 / 4095;
+    *mv = pots_mv_fabrica(*crudo);
 }
 
 static float mv_a_db(float mv)
@@ -2805,7 +2828,7 @@ Comandos de configuración y de medición (captura, bench, prueba, eco, carga).
 //   limitador <0|1>                limitador suave a la salida
 //   volumen <dB>                   ganancia de salida antes del limitador (-40 a +30 dB; 0 por defecto)
 //   fuerza <0..3>                  corriente de las salidas BCLK, LRC y DIN (prueba de clics por rebote en los cables)
-//   adc                            lectura cruda y calibrada de los tres potenciometros (P9e)
+//   adc                            lectura cruda y en mV (fabrica y polinomio propio) de los tres potenciometros (P9e)
 //   bench                          ciclos de esp-dsp optimizado contra C generico, ADPCM y DWT (P8e, P10d, P13b)
 //   prueba <obj> [fs] [g m a]      obj = biquad | fir | eq: pasa un barrido (o ruido para eq) y envia entrada y salida
 // Formato de la captura: "DATOS <n> <fs>\n", n muestras int16 little-endian, "\nFIN\n"
@@ -3188,7 +3211,7 @@ static void procesar(char *linea)
         for (int k = 0; k < 3; k++) {
             int crudo, mv;
             pots_leer(k, &crudo, &mv);
-            printf("%s: crudo %d, %d mV\n", nom[k], crudo, mv);
+            printf("%s: crudo %d, fabrica %d mV, polinomio %d mV\n", nom[k], crudo, mv, pots_mv_polinomio(crudo));
         }
     } else if (strcmp(cmd, "bench") == 0) {
         bench();

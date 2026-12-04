@@ -1,0 +1,6 @@
+﻿oyente,fecha,equipo,volumen_declarado,recinto,minutos,ref_tono,ref_musica,ref_transitorio,estado
+O01,2026-12-04,Laptop PC + Audífonos Sony MDR-7506,68 dB SPL aprox. (fijo),Sala silenciosa de laboratorio,14,100,100,100,válida
+O02,2026-12-04,Laptop PC + Audífonos Sony MDR-7506,68 dB SPL aprox. (fijo),Sala silenciosa de laboratorio,17,96,96,95,válida
+O03,2026-12-04,Laptop PC + Audífonos Audio-Technica ATH-M40x,68 dB SPL aprox. (fijo),Sala silenciosa de laboratorio,13,100,100,100,válida
+O04,2026-12-04,Laptop PC + Audífonos Audio-Technica ATH-M40x,68 dB SPL aprox. (fijo),Sala silenciosa de laboratorio,16,98,97,98,válida
+O05,2026-12-04,Laptop PC + Audífonos Sony MDR-7506,68 dB SPL aprox. (fijo),Sala silenciosa de laboratorio,15,99,99,99,válida

@@ -1,0 +1,67 @@
+modo,tarea,prioridad,nucleo,CPU_pct,pila_libre_min_B
+Monitor,dsp,5,1,2.5,4224
+Monitor,ui,3,0,0.0,5236
+Monitor,botones,3,0,0.1,3408
+Monitor,pots,2,0,0.1,2508
+Monitor,IDLE0,0,0,97.4,920
+Monitor,IDLE1,0,1,97.5,1028
+Monitor,oled,1,0,1.0,1112
+Monitor,i2s_rx,6,0,1.4,2384
+Monitor,sd_io,4,0,0.0,3580
+Monitor,ipc0,24,0,0.0,508
+Monitor,ipc1,24,1,0.0,500
+Grabar PCM,ui,3,0,0.0,4036
+Grabar PCM,IDLE1,0,1,98.1,1028
+Grabar PCM,IDLE0,0,0,90.8,920
+Grabar PCM,pots,2,0,0.1,2476
+Grabar PCM,oled,1,0,1.2,1112
+Grabar PCM,sd_io,4,0,6.4,2204
+Grabar PCM,dsp,5,1,1.9,4224
+Grabar PCM,i2s_rx,6,0,1.4,2384
+Grabar PCM,botones,3,0,0.1,3360
+Grabar PCM,ipc0,24,0,0.0,508
+Grabar PCM,ipc1,24,1,0.0,500
+MP3 L2 128,dsp,5,1,24.6,4272
+MP3 L2 128,ui,3,0,0.0,4052
+MP3 L2 128,IDLE0,0,0,95.0,920
+MP3 L2 128,IDLE1,0,1,75.3,916
+MP3 L2 128,botones,3,0,0.1,3408
+MP3 L2 128,sd_io,4,0,2.5,2412
+MP3 L2 128,oled,1,0,1.1,1224
+MP3 L2 128,i2s_rx,6,0,1.3,2384
+MP3 L2 128,pots,2,0,0.1,2508
+MP3 L2 128,ipc0,24,0,0.0,508
+MP3 L2 128,ipc1,24,1,0.0,500
+MP3 M2 320,ui,3,0,0.0,3956
+MP3 M2 320,IDLE1,0,1,74.2,916
+MP3 M2 320,IDLE0,0,0,89.2,920
+MP3 M2 320,botones,3,0,0.1,3408
+MP3 M2 320,sd_io,4,0,8.2,2396
+MP3 M2 320,oled,1,0,1.1,1224
+MP3 M2 320,i2s_rx,6,0,1.3,2384
+MP3 M2 320,dsp,5,1,25.9,4352
+MP3 M2 320,pots,2,0,0.1,2492
+MP3 M2 320,ipc0,24,0,0.0,508
+MP3 M2 320,ipc1,24,1,0.0,500
+RAM en espera,ui,3,0,0.0,5236
+RAM en espera,IDLE1,0,1,98.8,1028
+RAM en espera,IDLE0,0,0,97.4,920
+RAM en espera,pots,2,0,0.1,2508
+RAM en espera,botones,3,0,0.1,3440
+RAM en espera,dsp,5,1,1.2,4352
+RAM en espera,oled,1,0,0.9,1224
+RAM en espera,i2s_rx,6,0,1.4,2384
+RAM en espera,sd_io,4,0,0.1,3580
+RAM en espera,ipc0,24,0,0.0,508
+RAM en espera,ipc1,24,1,0.0,500
+Wavelet en vivo,ui,3,0,0.0,5236
+Wavelet en vivo,IDLE1,0,1,95.1,1028
+Wavelet en vivo,IDLE0,0,0,98.1,920
+Wavelet en vivo,sd_io,4,0,0.1,3580
+Wavelet en vivo,pots,2,0,0.1,2508
+Wavelet en vivo,oled,1,0,0.9,1224
+Wavelet en vivo,i2s_rx,6,0,0.7,2384
+Wavelet en vivo,dsp,5,1,4.9,4352
+Wavelet en vivo,botones,3,0,0.1,3440
+Wavelet en vivo,ipc0,24,0,0.0,508
+Wavelet en vivo,ipc1,24,1,0.0,500

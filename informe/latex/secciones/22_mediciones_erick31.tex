@@ -1,0 +1,174 @@
+\begingroup\small\setstretch{1.05}
+\subsection{Mediciones del 29--30 de octubre y validación}\label{ap:erick31}
+Los ensayos se realizaron sobre ESP32-WROOM-32 sin PSRAM, firmware identificado como \texttt{e9ab9bc-dirty}, ESP-IDF 5.5.6 y consola a 921600 baudios. La alimentación fue únicamente USB-C. El 29/10 la perfboard estaba fuera del gabinete; el 30/10 se registró uso de la caja, con el micrófono externo durante la prueba de ruido. La identificación \texttt{dirty} indica que la compilación ensayada incorpora cambios locales respecto de la revisión base \cite{erick31}.
+
+Los resultados adicionales se obtienen con Python, NumPy, SciPy y Matplotlib mediante \path{informe/latex/codigo/revisar_erick31.py}. Las entradas originales permanecen intactas; tablas, parámetros, versiones y huellas de los archivos analizados están en \path{datos/resultados/revision_erick31/}. Esta sección conserva la comprobación Python; el análisis MATLAB del 31/10 se presenta por separado en el Anexo~\ref{ap:resultados31}. Los valores derivados de telemetría no sustituyen mediciones físicas independientes.
+
+\subsubsection{P7(c): amplitud de tonos y referencia acústica}
+Cada WAV contiene 32000 muestras PCM16 mono a 32 kHz, un segundo y 64044 bytes. Se ajusta por mínimos cuadrados un seno, coseno y constante a la frecuencia nominal. La amplitud de pico se expresa en dB respecto de amplitud digital uno. La fracción de energía es la del seno ajustado respecto de la señal sin continua; el resto incluye ruido, distorsión y variación del tono.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Nominal (Hz)&Pico (Hz)&Amplitud (dBFS)&Energía del tono (\%)\\\midrule
+100&294&-94.82&0.107\\
+200&200&-71.60&64.535\\
+500&500&-52.32&99.156\\
+1000&1000&-43.31&99.773\\
+2000&2000&-44.46&99.831\\
+4000&4000&-51.78&99.132\\
+6000&6000&-45.03&98.831\\
+8000&8000&-44.09&98.897\\\bottomrule\end{tabular}\end{center}
+El tono de 100 Hz queda dominado por 294 Hz; el de 200 Hz también contiene energía ajena importante. Los valores mostrados por la app a 1, 6 y 8 kHz son 63.3, 33.8 y 36.7 dB, respectivamente, pero no se verificaron ponderación, modelo/versionado ni calibración. El encabezado dBSPL del CSV no acredita esos atributos. No se calcula con ellos una respuesta corregida del micrófono ni se atribuye la discrepancia a un componente concreto.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=4.8cm,keepaspectratio]{../figuras/figE31_P7_tonos.pdf}\caption{Capturas a tonos de laptop: nivel y energía del tono nominal. La curva describe el montaje acústico completo, sin calibración del INMP441.}\label{fig:p7tonos31}\end{figure}
+\clearpage\subsubsection{P7(d): ruido ponderado y duración efectiva}
+Se analizaron los tramos 02--08: siete archivos de 38912 muestras a 48 kHz, 5.674667 s en total. El tramo 01 no forma parte de estos datos; las notas describen su exclusión por un transitorio. Se retiran 50 ms de cada tramo: quedan 5.324667 s. Welch se aplica separadamente con Hann simétrica de 8192 muestras y solapamiento de 4096; las DEP se promedian ponderando por el número de muestras, sin concatenar discontinuidades.
+
+La ponderación A se normaliza exactamente a 1 kHz e integra de 20 Hz a 20 kHz. La referencia dBFS es potencia 0.5, correspondiente a un seno de amplitud uno. Por ello difiere en 3.0103 dB de expresar RMS respecto de amplitud uno.
+\begin{center}\small\begin{tabular}{lr}\toprule
+Magnitud derivada&Valor\\\midrule
+Ruido A (dBFS)&-81.066\\
+Ruido sin ponderar (dBFS)&-76.887\\
+SNR aparente con sensibilidad nominal (dBA)&55.066\\
+Ruido equivalente aparente (dBA SPL)&38.934\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{../figuras/figE31_P7_ruido.pdf}\caption{DEP de los siete tramos de silencio. La estimación incluye el ambiente y el montaje, con sensibilidad nominal de la hoja de datos.}\label{fig:p7ruido31}\end{figure}
+
+La SNR aparente de 55.07 dBA es inferior a los 61 dBA nominales; el equivalente de entrada aparente es 38.93 frente a 33 dBA SPL. La comparación no aísla el ruido propio: los registros describen autos y radio lejanos, por lo que la estimación incorpora el ruido ambiental del ensayo.
+\clearpage\subsubsection{P9(e): calibración fuera de los puntos de ajuste}
+Se midieron cinco posiciones nuevas por canal con un DT-830B en escala de 20 V, resolución 10 mV. El error se define como tensión estimada menos lectura del multímetro. No se presupone una exactitud del instrumento sin su especificación verificada. Los quince puntos están dentro de 150--3100 mV y se evalúan sin volver a ajustar el polinomio.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{../figuras/figE31_P9_validacion.pdf}\caption{Errores de fábrica y del polinomio evaluado en los tres canales. La desviación del polinomio aumenta en los extremos.}\label{fig:adcvalid31}\end{figure}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Canal&Multímetro (mV)&ADC&Error fábrica (mV)&Error cúbico (mV)\\\midrule
+graves&400&323&1&-90\\
+graves&1200&1380&47&36\\
+graves&2000&2354&26&11\\
+graves&2800&3430&9&15\\
+graves&3000&3853&23&124\\
+medios&400&354&25&-61\\
+medios&1200&1364&34&23\\
+medios&2000&2357&29&14\\
+medios&2800&3439&14&22\\
+medios&3000&3871&31&137\\
+agudos&400&358&29&-57\\
+agudos&1200&1357&28&17\\
+agudos&2000&2357&29&14\\
+agudos&2800&3456&24&34\\
+agudos&3000&3854&24&125\\\bottomrule\end{tabular}\end{center}
+El máximo absoluto/RMS es 47/26.95 mV para fábrica y 137/67.99 mV para el polinomio. Este resultado contradice extrapolar la ventaja de los cinco puntos de ajuste. El firmware ensayado el 29/10 usaba el polinomio; el fuente del 31/10 vuelve a fábrica. Los quince puntos de validación son distintos de los cinco empleados en el ajuste.
+\clearpage\subsubsection{P10(b,d): grabaciones propias y referencia común}
+Las dos grabaciones contienen veinte segundos a 32 kHz y 640000 muestras. \texttt{voz.wav} es PCM16; \texttt{adpcm\_voz.wav} usa etiqueta RIFF 0x0011, bloques de 256 bytes y 505 muestras por bloque. Las notas describen dos lecturas distintas a unos 15 cm del micrófono: no constituyen entrada y salida alineadas del mismo ensayo.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Señal&Bytes&$\rho_1$&$G_{p,1}$ (dB)&$G_{p,*}$ (dB)\\\midrule
+voz.wav&1280044&0.986743&15.7651&15.7940\\
+adpcm\_voz.wav&324668&0.985257&15.3038&15.3359\\\bottomrule\end{tabular}\end{center}
+Para cuantificar el error se codifica \emph{la misma} señal PCM mediante las tablas, ecuación de reconstrucción y continuidad de índice de \texttt{ima\_adpcm\_cod.m}; se conserva la muestra inicial por bloque y se recorta la salida a 640000 muestras. La implementación reproduce los 81152 bytes de carga IMA del ensayo de música previo; la decodificación de voz coincide muestra a muestra con FFmpeg. Esta comprobación valida el análisis del archivo, no sustituye medir un codificador en el aparato con una referencia de entrada sincronizada.
+\begin{center}\small\begin{tabular}{lr}\toprule
+Magnitud&Voz PCM recodificada\\\midrule
+SNR global (dB)&33.1642\\
+SNR segmentada (dB)&27.2387\\
+Bytes PCM / IMA&1280044 / 324668\\
+Razón de archivos&3.942624:1\\
+Tasa completa IMA (kbit/s)&129.8672\\\bottomrule\end{tabular}\end{center}
+La SNR segmentada usa ventanas de 20 ms; excluye tramos a más de 50 dB del máximo de energía y limita cada resultado a $[-10,35]$ dB, conforme a \texttt{metricas\_audio.m}. No se aplica normalización independiente ni alineación artificial a dos lecturas distintas. El archivo \texttt{voz\_referencia\_ima.wav} permite una escucha comparativa con la referencia PCM.
+
+\subsubsection{P11(c,d): reproducción y transiciones}
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Magnitud&L2 128&L2 320\\\midrule
+Duración (s)&125.9&125.9\\
+Tramas / errores&4820 / 0&4820 / 0\\
+Decodificación media (ms)&5.368&5.573\\
+Decodificación máxima (ms)&6.206&6.064\\
+DSP media / máxima (ms)&0.216 / 0.374&0.216 / 0.349\\
+CPU total 0 / 1 (\%)&5.0 / 24.5&8.4 / 25.3\\
+Contador TX: incremento en canción&0&0\\
+Activaciones del limitador&18&114\\\bottomrule\end{tabular}\end{center}
+Ambos archivos son estéreo y se mezclan a mono antes de la cadena DSP. El raspado intermitente persistió a menor volumen sin activaciones del limitador; su causa no está determinada. Tres cambios MP3 44.1 kHz a WAV 32 kHz no produjeron clics percibidos por Erick. Esto no equivale a una captura eléctrica de las transiciones ni a calidad perceptual validada por varios oyentes.
+\clearpage\subsubsection{P11(e): comparación acústica de las salidas}
+Se usa una Hann periódica sobre un segundo completo, se estima la fundamental interpolando log-potencia y se suman bandas de $\pm5$ Hz alrededor de sus múltiplos hasta Nyquist. La relación armónica es $100\sqrt{P_h/P_1}$; incluye ruido en esas bandas y la respuesta del conjunto altavoz/micrófono. El nivel RMS se refiere a amplitud digital uno, no a dB SPL.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Captura&Frecuencia (Hz)&RMS (dBFS)&Armónicos (\%)\\\midrule
+MAX original&999.996&-31.878&1.101\\
+MAX igualado&924.975&-50.861&3.723\\
+DAC + PAM&925.224&-50.519&0.552\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{../figuras/figE31_P11_espectros.pdf}\caption{Par a niveles similares, alrededor de 925 Hz. Cada espectro se normaliza a su pico solo para visualizar sus componentes; los niveles RMS absolutos se comparan en la tabla.}\label{fig:dac31}\end{figure}
+El par igualado difiere en $-0.342$ dB (MAX menos PAM). La toma MAX original de 1 kHz es unos 18.64 dB mayor que el DAC y no constituye ese par. La menor relación armónica del DAC+PAM en estas capturas no establece superioridad general del convertidor de 8 bits. No se registró la distancia exacta ni se verificó su invariancia al recablear; el DAC solicitado a 1 kHz produjo cerca de 925 Hz.
+\clearpage\subsubsection{P12(b,c): latencia, carga y memoria}
+El método \texttt{eco} registra el pulso emitido por la salida y detectado por el micrófono, con umbral 0.0100. Las cuatro observaciones a 32 kHz son 1647, 1648, 1654 y 1647 muestras; media 1649 muestras (51.53125 ms), desviación \emph{muestral} 3.3665 muestras (0.10520 ms) y rango 0.21875 ms. La cifra 0.09 ms de las notas usa desviación poblacional (0.09111 ms), no muestral.
+
+Para 22 cm y velocidad del sonido supuesta de 343 m/s, el trayecto aéreo aporta 0.64140 ms y la estimación restante es 50.88985 ms. La distancia aproximada, el umbral y los transductores limitan esa separación; no se interpreta como latencia digital medida por osciloscopio.
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Modo&CPU0 (\%)&CPU1 (\%)&Heap libre (B)&Mayor bloque (B)\\\midrule
+Monitor&2.6&2.5&160008&94208\\
+Grabar PCM&9.2&1.9&159644&94208\\
+MP3 L2 128&5.0&24.7&135020&73728\\
+MP3 M2 320&10.8&25.8&135020&73728\\
+RAM en espera&2.6&1.2&160228&94208\\
+Wavelet en vivo&1.9&4.9&160228&94208\\\bottomrule\end{tabular}\end{center}
+Cada muestra de carga dura cinco segundos. EQ, potenciómetros y filtros estaban apagados. RAM significa estado activo \emph{en espera}, sin ejecutar \texttt{ram 5}. La segunda canción a 320 kbit/s es M2, distinta de L2 de P11(c); explica la carga de 25.8\% frente a 25.3\%. El mínimo histórico de heap fue 134604 bytes durante reproducción y 155864 en los otros registros. PSRAM libre: cero. Las sumas por tarea pueden diferir 0.1\% por redondeo.
+
+\textbf{Mínimos de pila libre por tarea (bytes).} Cada fila corresponde a la ventana de su modo; no son tamaños de reserva. Se incluyen tareas del sistema, cuyos valores no se comparan con las reservas de las siete tareas del proyecto.
+\begin{center}\small\begin{tabular}{lrrrrrr}\toprule
+Tarea&Mon.&Grab.&L2 128&M2 320&RAM espera&Wavelet\\\midrule
+dsp&4224&4224&4272&4352&4352&4352\\
+ui&5236&4036&4052&3956&5236&5236\\
+botones&3408&3360&3408&3408&3440&3440\\
+pots&2508&2476&2508&2492&2508&2508\\
+oled&1112&1112&1224&1224&1224&1224\\
+i2s\_rx&2384&2384&2384&2384&2384&2384\\
+sd\_io&3580&2204&2412&2396&3580&3580\\
+IDLE0&920&920&920&920&920&920\\
+IDLE1&1028&1028&916&916&1028&1028\\
+ipc0&508&508&508&508&508&508\\
+ipc1&500&500&500&500&500&500\\\bottomrule\end{tabular}\end{center}
+La carga indicada para RAM caracteriza exclusivamente el estado de espera de la ventana registrada.
+\clearpage
+\textbf{CPU por tarea en las seis ventanas (porcentaje de un núcleo).}
+\begin{center}\small\begin{tabular}{lrrrrrr}\toprule
+Tarea&Mon.&Grab.&L2 128&M2 320&RAM espera&Wavelet\\\midrule
+dsp&2.5&1.9&24.6&25.9&1.2&4.9\\
+ui&0.0&0.0&0.0&0.0&0.0&0.0\\
+botones&0.1&0.1&0.1&0.1&0.1&0.1\\
+pots&0.1&0.1&0.1&0.1&0.1&0.1\\
+oled&1.0&1.2&1.1&1.1&0.9&0.9\\
+i2s\_rx&1.4&1.4&1.3&1.3&1.4&0.7\\
+sd\_io&0.0&6.4&2.5&8.2&0.1&0.1\\
+IDLE0&97.4&90.8&95.0&89.2&97.4&98.1\\
+IDLE1&97.5&98.1&75.3&74.2&98.8&95.1\\
+ipc0&0.0&0.0&0.0&0.0&0.0&0.0\\
+ipc1&0.0&0.0&0.0&0.0&0.0&0.0\\\bottomrule\end{tabular}\end{center}
+\subsubsection{P12(d): resistencia y pérdidas de entrada}
+El registro contiene 24 ciclos de Monitor, grabación ADPCM, reproducción, RAM, Wavelet y Tono. Los retardos programados suman al menos 78 s por ciclo; el límite de treinta minutos se comprueba al comenzar cada ciclo. Por ello 24 ciclos implican al menos 1872 s (31.2 min) más sobrecarga, coherentes con la ventana declarada de 11:53 a 12:25, pero no con afirmar exactamente treinta minutos.
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=4.7cm,keepaspectratio]{../figuras/figE31_P12_resistencia.pdf}\caption{Pérdidas de entrada acumuladas por ciclo. La ausencia de fallos reportados por la rutina no equivale a ausencia de pérdida de datos.}\label{fig:resistencia31}\end{figure}
+La rutina declara cero fallos y reinicios; su contador de fallos recoge errores de inicio de grabación/reproducción, no todas las formas de degradación audible. El contador TX no aumentó durante la prueba; el total final 13 también incluye arranque/transiciones. Las 24 grabaciones reportan cero pérdidas, mientras el contador global llega a 291. Sin marcas por fase no se determina su causa ni se convierten todos los bloques a una duración usando una única tasa.
+
+El heap de cierre pasa de 156000 a 154588 bytes; hay un descenso adicional de 216 bytes en el ciclo 12 y luego estabilidad. El mínimo histórico es 72232 bytes. La evidencia no muestra crecimiento continuo en los últimos trece ciclos, pero no demuestra ausencia de fugas en cualquier condición.
+\clearpage\subsubsection{P13(c): energía de las bandas en reproducción}
+L2\_16K.WAV fue generado por remuestreo a 16 kHz de una canción estéreo mezclada a mono, no por cambiar su cabecera. Los veinte mensajes \texttt{ENERGIA} se emiten aproximadamente cada medio segundo. El firmware publica $L_j=10\log_{10}(2E_j/N_j+10^{-12})$, de modo que
+\begin{equation}
+\widehat E_j=\frac{N_j}{2}\left(\frac1{20}\sum_{k=1}^{20}10^{L_{j,k}/10}-10^{-12}\right),\qquad
+q_j=\frac{\widehat E_j}{\sum_i\widehat E_i}.
+\end{equation}
+La corrección del piso $10^{-12}$ es despreciable al redondeo mostrado. Normalizar directamente las potencias por coeficiente produce el 99.0\% de las notas y sobrepondera las bandas de menos coeficientes.
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Banda&Coeficientes&Media de potencia (dB)&Energía relativa (\%)\\\midrule
+a5&32&-7.955&32.932\\
+d5&32&-6.474&46.313\\
+d4&64&-13.869&16.874\\
+d3&128&-23.979&3.291\\
+d2&256&-34.873&0.536\\
+d1&512&-47.750&0.055\\\bottomrule\end{tabular}\end{center}
+La energía bajo 1 kHz es 96.12\% en las tramas observadas. La estimación corresponde al muestreo de veinte tramas de la telemetría, no a la integral energética de toda la canción. Los límites de banda son nominales: los filtros db2 no son rectangulares. La sesión registra cinco bloques de entrada perdidos; la reproducción a 16 kHz con wavelet no tuvo incrementos TX en régimen. El costo de trama fue 274206 ciclos de media y 303255 de máximo a 240 MHz; el retardo añadido por la etapa es 1024/16000 = 64 ms, además del resto de la cadena.
+
+\clearpage\subsubsection{P13(d): voz propia con perturbación conocida}
+La referencia es \texttt{voz.wav}, con el ruido ambiental de su adquisición. Se remuestrea mediante \texttt{scipy.signal.resample\_poly} (1/2), se quita continua y se normaliza a pico 0.5. Se suma ruido gaussiano de \texttt{default\_rng(7)}, generador PCG64, escalado a SNR global exacta de 10 dB. Esa secuencia no es la de \texttt{rng(7)} de MATLAB; el ensayo MATLAB del 31/10, con la misma grabación pero otro ruido y remuestreo, se presenta en el Anexo~\ref{ap:resultados31}.
+
+Se reutilizan las ecuaciones lifting db2 del proyecto, extensión periódica, cinco niveles y tramas de 1024. Para solapamiento, raíz de Hann periódica en análisis/síntesis con salto 512 y relleno en bordes. El umbral usa mediana de $|d_1|/0.6745$ y no modifica $a_5$. Se verificaron reconstrucción inversa, conservación de energía y salida WOLA sin umbral con error menor que $10^{-12}$ en doble precisión. El filtro lineal es Butterworth de orden dos a 4 kHz; su salida se alinea por correlación antes de calcular SNR.
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Método&SNR global (dB)&SNR seg. (dB)\\\midrule
+Entrada con ruido&10.0000&3.5544\\
+Suave por bloques&9.4735&5.1863\\
+Suave solapado&11.5141&6.5219\\
+Duro solapado&13.1447&6.2562\\
+Butterworth 4 kHz alineado&12.6154&5.5936\\\bottomrule\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=7cm,keepaspectratio]{../figuras/figE31_P13_voz.pdf}\caption{Fragmento temporal y comparación objetiva del ensayo con voz propia y ruido añadido. La referencia no es una voz anecoica; no se estima la SNR original del ambiente.}\label{fig:voz31}\end{figure}
+
+La SNR global favorece al umbral duro en este ensayo; la segmentada favorece al suave solapado. Estas métricas ponderan de forma diferente los tramos de distinta energía y no prueban preferencia auditiva. Para escucha, referencia, entrada perturbada, salida suave y paso-bajo se guardan en \path{datos/resultados/revision_erick31/escucha_voz/}, con una misma ganancia de reproducción para evitar confundir nivel con calidad.
+
+\endgroup
